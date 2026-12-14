@@ -8,13 +8,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Second Draft</title>
 <script>
-  /* The GitHub Pages copy has no server behind it, so sign-in, saved designs
-     and drawing cannot work there. Send it to the real site, keeping the page. */
-  if (/\.github\.io$/.test(location.hostname)) {
-    location.replace('https://second-draft-vkj4.onrender.com/' + location.hash);
-  }
-</script>
-<script>
   /* A saved choice from the header switch wins; otherwise the device decides
      (see the prefers-color-scheme block in the CSS). */
   try { var t = localStorage.getItem('sd-theme');
