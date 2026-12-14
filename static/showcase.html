@@ -1234,7 +1234,6 @@
       </video>
       <figcaption>Everything you can do with one photo. Click the video to pause it.</figcaption>
     </figure>
-    <div class="strip" id="heroStrip"></div>
   </div>
 
   <div class="wrap"><hr class="rule"></div>
@@ -2055,10 +2054,6 @@
   }
 
   /* ---- what goes where ---- */
-  $('heroStrip').innerHTML =
-    plate(STYLES[0], 'living') + plate(STYLES[4], 'dining') +
-    plate(STYLES[3], 'kitchen') + plate(STYLES[1], 'bedroom');
-
   /* One look per room, so no two cards are the same picture. */
   var LOOK_ROOMS = ['bedroom','living','dining','kitchen','office','bath'];
   $('looks').innerHTML = STYLES.map(function (s, i) {
