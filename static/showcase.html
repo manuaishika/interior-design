@@ -1119,6 +1119,46 @@
     .demo-ctl { justify-content: center; }
   }
 
+  /* ---------- designs: a swipeable example ---------- */
+  .swipe { padding-top: 2.4rem; }
+  .swipe-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1.5rem; margin-bottom: 1.2rem; }
+  .swipe-head .big { margin: .2rem 0 .4rem; }
+  .swipe-head .lede { max-width: 40rem; margin: 0; }
+  .swipe-nav { display: flex; align-items: center; gap: .6rem; flex-shrink: 0; }
+  .swipe-nav button { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--raise);
+    color: var(--ink); font-size: 1.5rem; line-height: 1; cursor: pointer; }
+  .swipe-nav button:hover { border-color: var(--ink); }
+  .swipe-nav button:disabled { opacity: .35; cursor: default; }
+  .swipe-nav span { font-size: .85rem; color: var(--muted); min-width: 3.2rem; text-align: center; font-variant-numeric: tabular-nums; }
+  .swipe-track { display: grid; grid-auto-flow: column; grid-auto-columns: min(74%, 62rem); gap: 14px; overflow-x: auto;
+    scroll-snap-type: x mandatory; scroll-behavior: smooth; overscroll-behavior-x: contain; scrollbar-width: none;
+    padding: 2px 0 6px; cursor: grab; outline: none; }
+  .swipe-track::-webkit-scrollbar { display: none; }
+  .swipe-track.dragging { cursor: grabbing; scroll-snap-type: none; scroll-behavior: auto; }
+  .sl { position: relative; margin: 0; aspect-ratio: 16/10; border-radius: 14px; overflow: hidden; background: var(--card);
+    scroll-snap-align: center; scroll-snap-stop: always; user-select: none; }
+  .sl img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+  .sl .sl-orig { opacity: 0; transition: opacity .35s; }
+  .sl.orig .sl-orig { opacity: 1; }
+  .sl figcaption { position: absolute; left: 12px; bottom: 12px; display: flex; gap: .6rem; align-items: center;
+    background: rgba(10,10,10,.82); color: #fff; padding: .45rem .8rem; border-radius: 99px; font-size: .85rem; }
+  .sl figcaption b { font-weight: 600; }
+  .sl figcaption span { color: #ADADAD; font-size: .72rem; letter-spacing: .1em; }
+  .sl.orig figcaption b::after { content: ' · original'; font-weight: 400; color: #ADADAD; }
+  .sl-btn { position: absolute; right: 12px; bottom: 12px; background: #fff; color: #0A0A0A; border: 0; border-radius: 99px;
+    padding: .5rem .9rem; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .swipe-dots { display: flex; justify-content: center; gap: 6px; margin-top: .9rem; }
+  .swipe-dots button { width: 8px; height: 8px; padding: 0; border-radius: 99px; border: 0; background: var(--line); cursor: pointer;
+    transition: width .25s, background .25s; }
+  .swipe-dots button.on { width: 24px; background: var(--ink); }
+  @media (max-width: 780px) {
+    .swipe { padding-top: 1.4rem; }
+    .swipe-head { flex-direction: column; align-items: stretch; }
+    .swipe-nav { display: none; }
+    .swipe-track { grid-auto-columns: 88%; gap: 10px; }
+    .sl { aspect-ratio: 4/3; border-radius: 12px; }
+  }
+
   /* ---------- designs: the featured bedroom ---------- */
   .feat { display: grid; grid-template-columns: auto 1fr; gap: clamp(2rem, 6vw, 5rem); align-items: center; padding-top: 2.6rem; }
   .feat .ba { height: min(74vh, 44rem); aspect-ratio: 3/4; border-radius: 4px; cursor: ew-resize; }
@@ -1501,6 +1541,31 @@
 
 <!-- ============================ DESIGNS ============================ -->
 <main class="view hidden" id="v-designs">
+  <section class="wrap swipe" aria-labelledby="swipeName">
+    <div class="swipe-head">
+      <div>
+        <p class="kick">Example · Living room</p>
+        <h2 class="big" id="swipeName">One living room, every way.</h2>
+        <p class="lede">The photo it started from, the redesign, then the same room in each look. Swipe, drag or use the arrows. Tap “Show original” on any look to compare.</p>
+      </div>
+      <div class="swipe-nav">
+        <button type="button" id="swPrev" aria-label="Previous picture">&lsaquo;</button>
+        <span id="swCount">1 / 8</span>
+        <button type="button" id="swNext" aria-label="Next picture">&rsaquo;</button>
+      </div>
+    </div>
+    <div class="swipe-track" id="swTrack" tabindex="0" aria-label="Example designs, swipe to browse">
+      <figure class="sl" data-i="0"><img src="static/examples/living/before.jpg" alt="The photo it started from" loading="lazy" draggable="false"><figcaption><b>As it was</b><span>01</span></figcaption></figure>
+      <figure class="sl" data-i="1"><img src="static/examples/living/after.jpg" alt="Warm modern, full redesign" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Redesign</b><span>02</span></figcaption></figure>
+      <figure class="sl" data-i="2"><img src="static/examples/living/japandi.jpg" alt="Same room · Japandi" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Japandi</b><span>03</span></figcaption></figure>
+      <figure class="sl" data-i="3"><img src="static/examples/living/scandinavian.jpg" alt="Same room · Scandinavian" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Scandinavian</b><span>04</span></figcaption></figure>
+      <figure class="sl" data-i="4"><img src="static/examples/living/mid-century.jpg" alt="Same room · Mid-century" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Mid-century</b><span>05</span></figcaption></figure>
+      <figure class="sl" data-i="5"><img src="static/examples/living/industrial.jpg" alt="Same room · Industrial" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Industrial</b><span>06</span></figcaption></figure>
+      <figure class="sl" data-i="6"><img src="static/examples/living/bohemian.jpg" alt="Same room · Bohemian" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Bohemian</b><span>07</span></figcaption></figure>
+      <figure class="sl" data-i="7"><img src="static/examples/living/modern-luxury.jpg" alt="Same room · Modern luxury" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Modern luxury</b><span>08</span></figcaption></figure>
+    </div>
+    <div class="swipe-dots" id="swDots" role="tablist" aria-label="Choose a picture"></div>
+  </section>
   <section class="wrap feat" aria-labelledby="featName">
     <figure class="ba" id="featBa">
       <img src="static/designs/design-1-after.jpg" alt="The bedroom after its redesign">
@@ -2213,6 +2278,65 @@
     setTimeout(watchDemo, 0);
     if (reduce) { seek(END); set(50); pause(); } else { frame(); }
     window.__reelPaint = frame;
+  })();
+
+  /* ---- designs: the swipeable example. Native swipe on touch, drag with a
+     mouse, arrows, dots and the keyboard all move the same track. ---- */
+  (function () {
+    var track = $('swTrack'); if (!track) return;
+    var slides = Array.prototype.slice.call(track.children), dots = $('swDots'), at = 0;
+    slides.forEach(function (sl, i) {
+      var d = document.createElement('button'); d.type = 'button';
+      d.setAttribute('aria-label', 'Picture ' + (i + 1)); d.onclick = function () { go(i); };
+      dots.appendChild(d);
+    });
+    function go(i) {
+      i = Math.max(0, Math.min(slides.length - 1, i));
+      var sl = slides[i];
+      track.scrollTo({ left: sl.offsetLeft - (track.clientWidth - sl.clientWidth) / 2, behavior: 'smooth' });
+    }
+    function mark() {
+      var mid = track.scrollLeft + track.clientWidth / 2, best = 0, bd = 1e9;
+      slides.forEach(function (sl, i) {
+        var d = Math.abs(sl.offsetLeft + sl.clientWidth / 2 - mid); if (d < bd) { bd = d; best = i; }
+      });
+      at = best;
+      $('swCount').textContent = (at + 1) + ' / ' + slides.length;
+      Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === at); });
+      $('swPrev').disabled = at === 0; $('swNext').disabled = at === slides.length - 1;
+    }
+    var t = null;
+    track.addEventListener('scroll', function () { cancelAnimationFrame(t); t = requestAnimationFrame(mark); }, { passive: true });
+    $('swPrev').onclick = function () { go(at - 1); };
+    $('swNext').onclick = function () { go(at + 1); };
+    track.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
+      if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+    });
+    /* mouse drag; touch uses the browser's own swipe */
+    var x0 = null, s0 = 0, i0 = 0, moved = false;
+    track.addEventListener('pointerdown', function (e) {
+      if (e.pointerType !== 'mouse' || e.target.closest('.sl-btn')) return;
+      x0 = e.clientX; s0 = track.scrollLeft; i0 = at; moved = false; track.classList.add('dragging');
+    });
+    window.addEventListener('pointermove', function (e) {
+      if (x0 === null) return;
+      if (Math.abs(e.clientX - x0) > 4) moved = true;
+      track.scrollLeft = s0 - (e.clientX - x0);
+    });
+    window.addEventListener('pointerup', function (e) {
+      if (x0 === null) return;
+      var dx = e.clientX - x0; x0 = null; track.classList.remove('dragging');
+      go(Math.abs(dx) > 40 ? i0 + (dx < 0 ? 1 : -1) : i0);
+    });
+    /* Show original: fades the photo it started from over the look */
+    track.addEventListener('click', function (e) {
+      var b = e.target.closest('.sl-btn'); if (!b) return;
+      var sl = b.closest('.sl'), on = !sl.classList.contains('orig');
+      sl.classList.toggle('orig', on); b.setAttribute('aria-pressed', String(on));
+      b.textContent = on ? 'Show the design' : 'Show original';
+    });
+    mark();
   })();
 
   /* ---- project: cards per space, each opens every photo with a slider ---- */
