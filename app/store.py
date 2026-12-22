@@ -229,6 +229,19 @@ def _url(raw: str) -> str:
         raw = "postgresql://" + raw[len("postgres://"):]
     if raw.startswith("postgresql://"):
         raw = "postgresql+asyncpg://" + raw[len("postgresql://"):]
+    if raw.startswith("postgresql+asyncpg://") and "?" in raw:
+        # Neon and Supabase hand out libpq options (?sslmode=require&
+        # channel_binding=require) that asyncpg rejects as unknown keywords.
+        # asyncpg spells the first one ssl= and has no second.
+        from urllib.parse import parse_qsl, urlencode
+        base, query = raw.split("?", 1)
+        opts = []
+        for k, v in parse_qsl(query):
+            if k == "sslmode":
+                opts.append(("ssl", v))
+            elif k != "channel_binding":
+                opts.append((k, v))
+        raw = base + ("?" + urlencode(opts) if opts else "")
     if raw.startswith("sqlite://") and "+aiosqlite" not in raw:
         raw = raw.replace("sqlite://", "sqlite+aiosqlite://", 1)
     return raw

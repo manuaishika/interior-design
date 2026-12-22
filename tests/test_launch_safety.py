@@ -104,3 +104,17 @@ def test_the_page_can_read_a_reply_that_is_not_json():
     text = (Path(__file__).resolve().parent.parent / "static" / "showcase.html").read_text()
     assert "async function readJson(r)" in text
     assert "await r.json();\n      if (!r.ok) throw new Error(d.detail || 'Could not draw')" not in text
+
+
+def test_neon_style_database_urls_work_with_asyncpg():
+    from app.store import _url
+    got = _url("postgresql://u:p@ep-x.neon.tech/db?sslmode=require&channel_binding=require")
+    assert got == "postgresql+asyncpg://u:p@ep-x.neon.tech/db?ssl=require"
+    assert _url("postgres://u:p@h/db") == "postgresql+asyncpg://u:p@h/db"
+
+
+def test_vercel_entry_point_uses_whatever_engine_has_a_key():
+    from pathlib import Path
+    text = (Path(__file__).resolve().parent.parent / "api" / "index.py").read_text()
+    assert 'setdefault("BACKEND", "hosted")' not in text
+    assert "/tmp/second-draft.db" in text

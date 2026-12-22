@@ -1,0 +1,6 @@
+docs/
+client/
+tests/
+notebooks/
+*.db
+*.xlsx
