@@ -118,3 +118,23 @@ def test_vercel_entry_point_uses_whatever_engine_has_a_key():
     text = (Path(__file__).resolve().parent.parent / "api" / "index.py").read_text()
     assert 'setdefault("BACKEND", "hosted")' not in text
     assert "/tmp/second-draft.db" in text
+
+
+def test_the_site_opens_in_dark_mode_and_remembers_a_switch():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for page in ("static/showcase.html", "docs/index.html", "static/privacy.html", "static/terms.html"):
+        head = (root / page).read_text().split("<style>")[0].replace(" ", "")
+        assert "setAttribute('data-theme','dark')" in head, page
+        assert "getItem('sd-mode')==='light'" in head, page
+    assert "setItem('sd-mode'" in (root / "static" / "showcase.html").read_text()
+
+
+def test_the_villa_project_is_gone():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for page in ("static/showcase.html", "docs/index.html"):
+        text = (root / page).read_text()
+        assert "villa" not in text.lower() and "Redesign in progress" not in text
+    assert not (root / "static" / "projects").exists()
+    assert not (root / "docs" / "static" / "projects").exists()

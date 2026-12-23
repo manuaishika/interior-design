@@ -2,8 +2,8 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Privacy — Second Draft</title>
-<script>try{var t=localStorage.getItem('sd-theme');if(t==='dark'||t==='light')document.documentElement.setAttribute('data-theme',t)}catch(e){}</script>
-<meta name="color-scheme" content="light dark">
+<script>document.documentElement.setAttribute('data-theme','dark');try{if(localStorage.getItem('sd-mode')==='light')document.documentElement.setAttribute('data-theme','light')}catch(e){}</script>
+<meta name="color-scheme" content="dark light">
 <style>
   :root { --bg:#FFFFFF; --ink:#0A0A0A; --muted:#6B6B6B; --line:#E2E2E2; --accent:#0A0A0A; }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --bg:#0A0A0A; --ink:#F5F5F5; --muted:#9A9A9A; --line:#2A2A2A; --accent:#F5F5F5; } } :root[data-theme="dark"] { --bg:#0A0A0A; --ink:#F5F5F5; --muted:#9A9A9A; --line:#2A2A2A; --accent:#F5F5F5; }
