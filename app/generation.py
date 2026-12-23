@@ -48,9 +48,30 @@ STYLES: dict[str, str] = {
         "mid-century modern interior, walnut furniture with tapered legs, "
         "muted olive and mustard accents, clean low-profile silhouettes"
     ),
+    # A refined residential reading, not a warehouse: light brick or greige
+    # texture paint, one wall material at a time.
     "industrial": (
-        "industrial loft interior, exposed brick, blackened steel, reclaimed "
-        "wood, leather seating, factory pendant lighting"
+        "modern industrial interior, refined and residential rather than a "
+        "rustic warehouse: one light wall finish (washed brick, concrete "
+        "effect or greige texture paint), black steel shelving, warm oak, "
+        "cognac or camel upholstery, geometric black metal lighting"
+    ),
+    "modern-minimal": (
+        "modern minimal interior, warm grey large-format panels with fine "
+        "shadow gaps, low clean-lined furniture, one muted accent colour such "
+        "as slate blue, stone tables, opal glass and black metal lighting"
+    ),
+    "classical": (
+        "classical European interior, symmetrical picture-frame wall "
+        "mouldings, rolled-arm upholstery on turned wooden legs, walnut and "
+        "marble tables, antique brass lights with pleated shades, muted sage, "
+        "ivory and taupe, elegant and not ornate"
+    ),
+    "contemporary-modern": (
+        "contemporary modern interior, travertine and walnut veneer walls, "
+        "soft curved furniture in ivory boucle, organic stone and wood "
+        "tables, champagne-metal sculptural lighting, one deep accent such as "
+        "teal"
     ),
     "japandi": (
         "Japandi interior, low natural wood furniture, neutral earth palette, "
@@ -61,8 +82,11 @@ STYLES: dict[str, str] = {
         "one or two houseplants at most, warm terracotta and ochre palette"
     ),
     "modern-luxury": (
-        "modern luxury interior, marble and brass accents, deep velvet "
-        "upholstery, sculptural lighting, refined neutral palette"
+        "modern luxury interior, full-height champagne-taupe panels with fine "
+        "fluting, a hint of Calacatta marble with brushed-gold trims, vertical "
+        "accent lights, tailored velvet upholstery, marble and smoked-glass "
+        "tables, a statement glass chandelier, one rich accent such as muted "
+        "wine"
     ),
 }
 
@@ -396,6 +420,44 @@ FURNITURE: dict[str, str] = {
 }
 
 
+# The studio's materials board. The page shows each as a close-up; this is what
+# the pick means to whoever draws it. Ids match static/materials/<id>.jpg.
+MATERIALS: dict[str, str] = {
+    "calacatta-marble": "Calacatta marble, white with grey and gold veins, polished",
+    "travertine": "honed beige travertine with fine linear pitting",
+    "concrete": "light concrete-effect panels with small tie holes",
+    "walnut": "straight-grain walnut veneer, matt lacquer",
+    "oak": "natural oak with a visible cathedral grain, matt oil",
+    "oak-louvre": "vertical oak louvre panels, slim slats on a dark backing",
+    "fluted-panel": "finely fluted wall panels in a champagne-taupe finish",
+    "wall-moulding": "classical picture-frame wall mouldings, painted",
+    "white-brick": "light washed exposed brick",
+    "texture-paint": "seamless greige texture paint with a soft mineral look",
+    "palm-wallpaper": "a tonal palm-leaf wallpaper in warm grey-beige",
+    "brushed-brass": "brushed brass",
+    "black-steel": "matt black steel",
+    "chrome": "polished chrome",
+    "smoked-glass": "bronze smoked glass",
+    "cognac-leather": "cognac aniline leather",
+    "ivory-boucle": "ivory boucle fabric",
+    "wine-velvet": "muted wine-red velvet",
+}
+MAX_MATERIALS = 3
+
+
+def tidy_materials(materials) -> list[str]:
+    """Known ids only, in the order picked, no repeats, at most three: more
+    than that on one wall is the clutter the board exists to avoid."""
+    if isinstance(materials, str):
+        materials = materials.split(",")
+    out: list[str] = []
+    for m in materials or []:
+        m = str(m).strip().lower()
+        if m in MATERIALS and m not in out:
+            out.append(m)
+    return out[:MAX_MATERIALS]
+
+
 def tidy_focus(focus) -> list[str]:
     """Only the ids this file knows, in its own order, no repeats."""
     if isinstance(focus, str):
@@ -404,11 +466,12 @@ def tidy_focus(focus) -> list[str]:
     return [k for k in FOCUS if k in wanted]
 
 
-def focus_clause(focus, furniture: str = "") -> str:
+def focus_clause(focus, furniture: str = "", materials=None) -> str:
     """The redesign brief built from the studio's answers, or "" for none."""
     focus = tidy_focus(focus)
     furniture = (furniture or "").strip().lower()
-    if not focus and furniture not in FURNITURE:
+    materials = tidy_materials(materials)
+    if not focus and furniture not in FURNITURE and not materials:
         return ""
     out = ""
     if focus:
@@ -418,15 +481,23 @@ def focus_clause(focus, furniture: str = "") -> str:
                 "redesign: give them the most care, real materials and good "
                 "detailing. Parts of the room that are not on this list stay "
                 "as they are now.")
+        if not {"false-ceiling", "cove-light"} & set(focus):
+            out += " The ceiling stays exactly as it is."
+        if "floor" not in focus:
+            out += " The flooring stays exactly as it is."
     if furniture in FURNITURE:
         out += (" " if out else "") + "Furniture: " + FURNITURE[furniture]
+    if materials:
+        out += ((" " if out else "") + "Materials the client picked, each one "
+                "clearly visible in the result: "
+                + "; ".join(MATERIALS[m] for m in materials) + ".")
     return out
 
 
 def build_prompt(
     style: str, extra: str = "", contents: str = "", keep: str = "",
     room: str = "", depth: str = "", plan: str = "", views: int = 0,
-    focus=None, furniture: str = "",
+    focus=None, furniture: str = "", materials=None, concept: str = "",
 ) -> str:
     """Compose the generation prompt.
 
@@ -453,12 +524,14 @@ def build_prompt(
     verb = "photographed as" if key in ("none", "brief") else "restyled in"
     full = (depth or "").strip().lower() == "renovate"
     prompt = f"Redesign this room as {base}.\n\n"
-    brief_text = focus_clause(focus, furniture)
+    brief_text = focus_clause(focus, furniture, materials)
     if brief_text:
         # The client said what to change, so that is the job: said first, in
         # place of the generic "change every layer" instruction, which would
         # contradict a client who wants their sofa kept.
         prompt += brief_text + "\n\n"
+        if concept.strip():
+            prompt += concept.strip() + "\n\n"
     elif full:
         # Said first, before the list of what must not change: a model reads
         # the opening as the job and the rest as its limits, and putting the

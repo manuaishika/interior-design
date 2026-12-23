@@ -1,0 +1,125 @@
+<!doctype html>
+<html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@500;600;700&display=block" rel="stylesheet">
+<style>
+  /* "One room, five looks", 30 seconds. PAGE=looks.html python render.py ...
+     Works at 16:9 and 9:16: --u is a hundredth of the short side. Every photo
+     is the same camera, so a wipe changes only the room. */
+  :root { --u: 1vh; --bone:#F4F4F4; --ink:#0A0A0A; --mute:#A8A8A8; --line:rgba(255,255,255,.2); }
+  @media (max-aspect-ratio: 1/1) { :root { --u: 1vw; } }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 100%; height: 100%; background: var(--ink); overflow: hidden; }
+  body { font-family: "Instrument Sans", sans-serif; color: var(--bone); -webkit-font-smoothing: antialiased; }
+  h1, h2, .nm { font-family: "Schibsted Grotesk", sans-serif; font-weight: 600; letter-spacing: -.035em; }
+  .photo { position: absolute; left: calc(9*var(--u)); top: calc(5*var(--u)); height: calc(90*var(--u)); aspect-ratio: 1088/1446;
+    border-radius: calc(1.8*var(--u)); overflow: hidden; background: #1a1a1a; }
+  .zoom { position: absolute; inset: 0; transform-origin: 45% 55%; }
+  .photo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+  .ln { position: absolute; top: 0; bottom: 0; width: calc(.4*var(--u)); margin-left: calc(-.2*var(--u)); background: #fff; opacity: 0; box-shadow: 0 0 calc(2*var(--u)) rgba(0,0,0,.4); }
+  .tag { position: absolute; top: calc(2.4*var(--u)); left: calc(2.4*var(--u)); background: rgba(10,10,10,.85); font-size: calc(2*var(--u)); font-weight: 600;
+    letter-spacing: .16em; padding: calc(.9*var(--u)) calc(1.6*var(--u)); border-radius: calc(.8*var(--u)); }
+  .tag.r { left: auto; right: calc(2.4*var(--u)); }
+  .side { position: absolute; left: calc(86*var(--u)); right: calc(10*var(--u)); top: calc(5*var(--u)); height: calc(90*var(--u)); }
+  .sh { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); padding-bottom: calc(12*var(--u)); }
+  .sh h2 { font-size: calc(9.2*var(--u)); line-height: 1; }
+  .sh .sub { font-size: calc(3*var(--u)); color: var(--mute); margin-top: calc(1.8*var(--u)); line-height: 1.4; }
+  .pal { display: flex; gap: calc(1.2*var(--u)); margin: calc(3.6*var(--u)) 0 calc(2.6*var(--u)); }
+  .pal div { flex: 1; font-size: calc(1.95*var(--u)); color: var(--mute); text-align: center; white-space: nowrap; }
+  .pal i { display: block; height: calc(8.6*var(--u)); border-radius: calc(1.2*var(--u)); margin-bottom: calc(1*var(--u)); box-shadow: inset 0 0 0 1px rgba(255,255,255,.14); }
+  .li { font-size: calc(2.75*var(--u)); line-height: 1.35; padding: calc(1.35*var(--u)) 0; border-top: 1px solid var(--line); display: flex; gap: calc(2*var(--u)); }
+  .li b { flex: 0 0 calc(17*var(--u)); font-weight: 600; } .li span { color: #CFCFCF; }
+  .ok { font-size: calc(3.3*var(--u)); padding: calc(1.6*var(--u)) 0; border-top: 1px solid var(--line); display: flex; align-items: center; gap: calc(1.8*var(--u)); }
+  .ok i { width: calc(3.4*var(--u)); height: calc(3.4*var(--u)); border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-style: normal; font-size: calc(2*var(--u)); font-weight: 700; }
+  .chips { position: absolute; left: 0; right: 0; bottom: 0; display: flex; flex-wrap: wrap; gap: calc(1*var(--u)); }
+  .chip { position: relative; font-size: calc(2.15*var(--u)); font-weight: 500; padding: calc(1.15*var(--u)) calc(2*var(--u)); border-radius: 99px; border: 1px solid rgba(255,255,255,.35); }
+  .chip u { position: absolute; inset: -1px; border-radius: 99px; background: #fff; color: #000; display: grid; place-items: center; text-decoration: none; opacity: 0; }
+  .mats { display: flex; gap: calc(1.8*var(--u)); margin-top: calc(4*var(--u)); }
+  .mt { flex: 1; font-size: calc(2.5*var(--u)); font-weight: 600; }
+  .mt .im { position: relative; aspect-ratio: 1; border-radius: calc(1.4*var(--u)); overflow: hidden; margin-bottom: calc(1.3*var(--u)); }
+  .mt img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .mt .rg { position: absolute; inset: 0; border: calc(.6*var(--u)) solid #fff; border-radius: calc(1.4*var(--u)); opacity: 0; }
+  .mt .rg::after { content: '✓'; position: absolute; right: calc(1.2*var(--u)); top: calc(1.2*var(--u)); width: calc(4*var(--u)); height: calc(4*var(--u)); border-radius: 50%; background: #fff; color: #000; display: grid; place-items: center; font-size: calc(2.2*var(--u)); }
+  .full { position: absolute; inset: 0; background: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .full h1 { font-size: calc(17*var(--u)); line-height: 1; font-weight: 700; }
+  .full p { font-size: calc(3.4*var(--u)); color: var(--mute); margin-top: calc(3*var(--u)); }
+  .row { display: flex; gap: calc(1.6*var(--u)); margin-bottom: calc(6*var(--u)); }
+  .row div { width: calc(30*var(--u)); font-size: calc(2.4*var(--u)); color: #D8D8D8; }
+  .row img { width: 100%; aspect-ratio: 3/4; object-fit: cover; border-radius: calc(1.3*var(--u)); display: block; margin-bottom: calc(1.2*var(--u)); }
+  .full h2 { font-size: calc(9*var(--u)); }
+
+  @media (max-aspect-ratio: 1/1) {
+    .photo { left: 0; top: 0; width: 100%; height: 55vh; aspect-ratio: auto; border-radius: 0; }
+    .photo img { object-position: 50% 82%; }
+    .tag { top: calc(6*var(--u)); left: calc(5*var(--u)); font-size: calc(2.8*var(--u)); } .tag.r { right: calc(5*var(--u)); }
+    .side { left: 0; right: 0; top: auto; bottom: 0; height: 47vh; padding: 0; background: linear-gradient(to bottom, rgba(10,10,10,0), var(--ink) 5vh); }
+    .sh { top: 5.2vh; transform: none; bottom: auto; left: calc(6*var(--u)); right: calc(6*var(--u)); padding: 0; }
+    .sh h2 { font-size: calc(7.8*var(--u)); white-space: nowrap; } .sh .sub { font-size: calc(3.7*var(--u)); }
+    .pal div { font-size: calc(2.35*var(--u)); } .pal i { height: calc(9*var(--u)); }
+    .li { font-size: calc(3.4*var(--u)); } .li b { flex-basis: calc(21*var(--u)); } .ok { font-size: calc(4*var(--u)); }
+    .chips { left: calc(6*var(--u)); right: calc(6*var(--u)); bottom: calc(6*var(--u)); } .chip { font-size: calc(2.7*var(--u)); }
+    .mt { font-size: calc(3.3*var(--u)); } .mt .im { aspect-ratio: 4/3; } .li { padding: calc(1.15*var(--u)) 0; }
+    .full h1 { font-size: calc(15*var(--u)); } .full p { font-size: calc(4*var(--u)); }
+    .full h2 { font-size: calc(8.4*var(--u)); }
+    .row { flex-wrap: wrap; justify-content: center; width: 92%; } .row div { width: calc(28*var(--u)); font-size: calc(3*var(--u)); }
+  }
+
+  @keyframes in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes out { to { opacity: 0; } }
+  @keyframes up { from { opacity: 0; transform: translateY(calc(3*var(--u))); } to { opacity: 1; transform: none; } }
+  @keyframes pop { from { opacity: 0; transform: scale(.86); } to { opacity: 1; transform: none; } }
+  @keyframes wipe { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  @keyframes run { 0% { left: 0; opacity: 1; } 96% { opacity: 1; } 100% { left: 100%; opacity: 0; } }
+  @keyframes push { from { transform: scale(1); } to { transform: scale(1.07); } }
+</style></head><body>
+<div class="photo" id="photo"><div class="zoom" id="zoom"></div></div>
+<div class="side" id="side"></div>
+<script>
+const A='../../static/examples/apartment/', M='../../static/materials/';
+/* t = when this look is tapped; one look is picked at a time */
+const L=[
+ {k:'modern-minimal',n:'Modern minimal',t:5.2,e:9.0,p:[['Warm grey','#B9B0A6'],['Slate blue','#5F7383'],['Charcoal','#3A3836'],['Stone','#D8D0C4'],['Opal','#EFEBE4']],
+  s:[['Wall','Warm grey panels, thin shadow gaps'],['Sofa','Low, muted slate blue'],['Light','One concealed vertical line']]},
+ {k:'classical',n:'Classical',t:9.0,e:12.6,p:[['Ivory','#F0EADC'],['Sage','#8E9A7B'],['Taupe','#B5A596'],['Walnut','#5B3A28'],['Brass','#A98246']],
+  s:[['Wall','Picture-frame mouldings'],['Sofa','Rolled arms, buttoned back'],['Light','Antique brass, pleated shades']]},
+ {k:'modern-industrial',n:'Modern industrial',t:12.6,e:16.2,p:[['Concrete','#A9A39A'],['Brick','#D3C7B8'],['Cognac','#A4623A'],['Oak','#A87B4F'],['Steel','#2B2A29']],
+  s:[['Wall','Light washed brick'],['Woodwork','Built-in steel and oak bookshelf'],['Sofa','Cognac leather']]},
+ {k:'contemporary-modern',n:'Contemporary modern',t:19.0,e:22.6,p:[['Travertine','#E0D8CA'],['Walnut','#785E48'],['Ivory','#EFECE4'],['Deep teal','#42615F'],['Champagne','#BBA481']],
+  s:[['Wall','Travertine beside walnut veneer'],['Woodwork','Long rounded niche, lit inside'],['Sofa','Curved, ivory bouclé']]},
+ {k:'modern-luxe',n:'Modern luxe',t:22.6,e:26.0,p:[['Champagne','#D5CDC3'],['Calacatta','#F1EEE7'],['Gold','#B59A6F'],['Taupe','#A8998C'],['Wine','#73434C']],
+  s:[['Wall','Tall fluted panels'],['Accent','One slender marble strip, gold trims'],['Light','Two vertical light lines']]}];
+const $=(h,p)=>{const d=document.createElement('div');d.innerHTML=h.trim();const e=d.firstChild;p.appendChild(e);return e;};
+const an=(e,...a)=>{e.style.animation=a.map(x=>x+(/both|forwards/.test(x)?'':' both')+' cubic-bezier(.2,.7,.2,1)').join(', ');return e;};
+const zoom=document.getElementById('zoom'),photo=document.getElementById('photo'),side=document.getElementById('side');
+/* photo stack: the before is at the bottom and nothing covers it until the first tap */
+$(`<img src="${A}before.jpg">`,zoom);
+L.forEach(l=>{const w=l.t+.35;an($(`<img src="${A}${l.k}.jpg">`,zoom),`wipe 1.1s ${w}s`);an($('<div class="ln"></div>',photo),`run 1.1s ${w}s forwards`);});
+zoom.style.animation='push 24s 1.8s both linear';
+an($('<div class="tag">BEFORE</div>',photo),'in .4s 2.1s','out .25s 5.75s forwards');
+an($('<div class="tag r">AFTER</div>',photo),'in .3s 6.4s');
+/* before */
+const b=$('<div class="sh"><h2>Your room, as it is.</h2><p class="sub">These stay exactly where they are.</p><div style="margin-top:calc(3*var(--u))"></div></div>',side);
+an(b,'in .5s 2.0s','out .3s 5.1s forwards');
+['Ceiling','Floor','Doors','Windows'].forEach((x,i)=>an($(`<div class="ok"><i>✓</i>${x}</div>`,b.lastChild),`up .4s ${2.6+i*.35}s`));
+/* one sheet per look */
+L.forEach(l=>{const s=$(`<div class="sh"><h2>${l.n}</h2><div class="pal"></div><div class="ls"></div></div>`,side);
+ an(s,`in .4s ${l.t+.4}s`,`out .25s ${l.e-.05}s forwards`);
+ l.p.forEach((c,i)=>an($(`<div><i style="background:${c[1]}"></i>${c[0]}</div>`,s.children[1]),`pop .35s ${l.t+.6+i*.1}s`));
+ l.s.forEach((c,i)=>an($(`<div class="li"><b>${c[0]}</b><span>${c[1]}</span></div>`,s.children[2]),`up .4s ${l.t+1.15+i*.2}s`));});
+/* materials: picked first, then the look that uses them */
+const m=$('<div class="sh"><h2>Or start with materials.</h2><p class="sub">Pick up to three. The design is built around them.</p><div class="mats"></div></div>',side);
+an(m,'in .4s 16.3s','out .25s 19.2s forwards');
+[['travertine','Travertine'],['walnut','Walnut veneer'],['brushed-brass','Brushed brass']].forEach((x,i)=>{
+ const e=an($(`<div class="mt"><div class="im"><img src="${M}${x[0]}.jpg"><div class="rg"></div></div>${x[1]}</div>`,m.lastChild),`pop .4s ${16.6+i*.12}s`);
+ an(e.querySelector('.rg'),`in .15s ${17.4+i*.45}s`);});
+/* chips */
+const c=an($('<div class="chips"></div>',side),'in .5s 4.4s');
+L.forEach(l=>{const e=$(`<div class="chip">${l.n}<u>${l.n}</u></div>`,c);an(e.lastChild,`in .12s ${l.t}s`,`out .12s ${l.e}s forwards`);});
+/* title, all together, end */
+const t=$('<div class="full"><h1></h1></div>',document.body);an(t,'out .35s 1.75s forwards');
+['One room.','Five looks.'].forEach((x,i)=>an($(`<span style="display:block">${x}</span>`,t.firstChild),`up .45s ${.05+i*.75}s`));
+const all=$('<div class="full"><div class="row"></div><h2>One room. Your choice.</h2></div>',document.body);an(all,'in .35s 25.9s');
+L.forEach((l,i)=>an($(`<div><img src="${A}${l.k}.jpg">${l.n}</div>`,all.firstChild),`up .45s ${26.1+i*.12}s`));
+an(all.lastChild,'up .5s 26.9s');
+const end=$('<div class="full"><h1>Second Draft.</h1><p>Your room, its second draft.</p></div>',document.body);an(end,'in .4s 28.1s');
+an(end.children[0],'up .5s 28.2s');an(end.children[1],'up .5s 28.6s');
+</script></body></html>

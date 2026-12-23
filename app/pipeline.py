@@ -13,7 +13,7 @@ import random
 
 from PIL import Image
 
-from . import checking, planning, store
+from . import checking, concept, planning, store
 from .config import (DEFAULT_PROFILE, Settings, is_locked, resolve_backend,
                      tier_of)
 from .describe import count_instances, describe_room, keep_clause
@@ -158,7 +158,8 @@ async def _furnish_contents(
 
 async def _run_free(data, style, settings, *, extra_prompt, variants, room="",
                     contents="", keep="", depth="", variant_offset=0,
-                    references=None, focus=None, furniture=""):
+                    references=None, focus=None, furniture="",
+                    materials=None):
     """The free path: no segmentation, no mask, one image model.
 
     There is nothing to segment because there is nothing to mask — the whole
@@ -174,7 +175,13 @@ async def _run_free(data, style, settings, *, extra_prompt, variants, room="",
     photo = image_to_png_bytes(image)
     # With the client's own brief there is no generic plan: the plan insists
     # every layer and every piece changes, which is not what they asked for.
-    plan = None if (focus or furniture) else await _plan_for(
+    briefed = bool(focus or furniture or materials)
+    design = await concept.make_concept(
+        [data] + [r for r in (references or []) if r], style=style, room=room,
+        focus=focus, furniture=furniture, materials=materials,
+        extra=extra_prompt, option=variant_offset,
+        settings=settings) if briefed else None
+    plan = None if briefed else await _plan_for(
         data, references, style, room, depth, keep, extra_prompt,
         variant_offset, settings)
     plan_text = planning.render_plan(plan, room in COMMERCIAL_ROOMS)
@@ -182,7 +189,8 @@ async def _run_free(data, style, settings, *, extra_prompt, variants, room="",
     # must not tell it that several were supplied.
     prompt = build_prompt(style, extra_prompt, room=room, contents=contents,
                           keep=keep, depth=depth, plan=plan_text,
-                          focus=focus, furniture=furniture)
+                          focus=focus, furniture=furniture,
+                          materials=materials, concept=concept.render(design))
 
     # variant_offset lets the page ask for one design at a time instead of
     # waiting for a whole batch to finish before showing the first — see
@@ -208,6 +216,7 @@ async def _run_free(data, style, settings, *, extra_prompt, variants, room="",
             prompt=prompt,
             variant_index=variant_offset + index,
             changes=planning.changes_of(plan),
+            concept=design,
         ))
 
     if not generations:
@@ -223,7 +232,7 @@ async def _run_free(data, style, settings, *, extra_prompt, variants, room="",
 async def _run_openai(data, style, settings, *, extra_prompt, variants, room="",
                       contents="", keep="", depth="", variant_offset=0,
                       items=None, references=None, tier="", focus=None,
-                      furniture=""):
+                      furniture="", materials=None):
     """One OpenAI key. No Replicate anywhere.
 
     GPT-4o says where the doors, windows and walkways are; those boxes become
@@ -279,14 +288,21 @@ async def _run_openai(data, style, settings, *, extra_prompt, variants, room="",
     # Without this the model is told to draw "a bedroom" and draws the average
     # one: the desk and the television it was never told about simply are not
     # in the picture it paints.
-    plan = None if (focus or furniture) else await _plan_for(
+    briefed = bool(focus or furniture or materials)
+    design = await concept.make_concept(
+        [data] + [r for r in (references or []) if r], style=style, room=room,
+        focus=focus, furniture=furniture, materials=materials,
+        extra=extra_prompt, option=variant_offset,
+        settings=settings) if briefed else None
+    plan = None if briefed else await _plan_for(
         data, references, style, room, depth, keep, extra_prompt,
         variant_offset, settings)
     plan_text = planning.render_plan(plan, room in COMMERCIAL_ROOMS)
     prompt = build_prompt(style, extra_prompt, room=room, contents=contents,
                           keep=keep, depth=depth, plan=plan_text,
                           views=len(references or []),
-                          focus=focus, furniture=furniture)
+                          focus=focus, furniture=furniture,
+                          materials=materials, concept=concept.render(design))
     # variant_offset: see _run_free's docstring note — one request per
     # design still needs count(=1) requests to land on different wording.
     quality = tier_of(tier)["quality"]
@@ -308,10 +324,10 @@ async def _run_openai(data, style, settings, *, extra_prompt, variants, room="",
                 quality=quality)
 
     async def one(i: int) -> tuple[bytes, str]:
-        # A plan already makes each option its own design (the planner is
+        # A plan or a concept already makes each option its own design (the planner is
         # given the option number), and this nudge is one more sentence after
         # the client's own words, so it only runs without one.
-        text = prompt if plan else before_client(
+        text = prompt if (plan or design) else before_client(
             prompt, openai_images.VARIATIONS[
                 (variant_offset + i) % len(openai_images.VARIATIONS)])
         result = await draw(text)
@@ -319,7 +335,8 @@ async def _run_openai(data, style, settings, *, extra_prompt, variants, room="",
         # the faults named; the first attempt is kept if the redraw fails.
         faults = await checking.check(original_png, result, depth=depth,
                                       plan_text=plan_text, settings=settings,
-                                      focus=focus, furniture=furniture)
+                                      focus=focus, furniture=furniture,
+                                      materials=materials)
         if not faults:
             return result, ""
         try:
@@ -354,6 +371,7 @@ async def _run_openai(data, style, settings, *, extra_prompt, variants, room="",
             prompt=prompt,
             variant_index=variant_offset + index,
             changes=planning.changes_of(plan),
+            concept=design,
             checked=checked,
         ))
 
@@ -573,6 +591,7 @@ async def run_pipeline(
     replace_mask_ids: set[str] | None = None,
     focus: list[str] | None = None,
     furniture: str = "",
+    materials: list[str] | None = None,
 ) -> tuple[RoomAnalysis, list[GenerationResult]]:
     """Full flow. Returns the analysis JSON and N rendered design options.
 
@@ -598,14 +617,15 @@ async def run_pipeline(
                                keep=keep, depth=profile or "",
                                variant_offset=variant_offset,
                                references=references, focus=focus,
-                               furniture=furniture)
+                               furniture=furniture, materials=materials)
     if _is_openai(settings):
         return await _run_openai(data, style, settings,
                                  extra_prompt=extra_prompt, variants=variants,
                                  room=room, contents=contents, keep=keep,
                                  depth=profile or "", variant_offset=variant_offset,
                                  items=items, references=references, tier=tier,
-                                 focus=focus, furniture=furniture)
+                                 focus=focus, furniture=furniture,
+                                 materials=materials)
 
     count = settings.default_variants if variants is None else variants
     count = max(1, min(count, settings.max_variants))

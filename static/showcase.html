@@ -278,6 +278,7 @@
     .controls.wiz .step[data-g="photos"]  { order: 3; }
     .controls.wiz .step[data-g="change"]  { order: 4; }
     .controls.wiz .step[data-g="look"]    { order: 5; }
+    .controls.wiz .step[data-g="materials"] { order: 5; }
     .controls.wiz .focus .fg { grid-template-columns: 1fr; gap: .25rem; }
     .controls.wiz .focus .fg > span { padding-top: 0; }
     .controls.wiz .step[data-part="note"] { order: 5; border-bottom: 0;
@@ -750,14 +751,14 @@
   .bill button.on { background: var(--ink); color: var(--on-ink); }
   .bill button span { font-size: .72rem; font-weight: 600; margin-left: .35rem; opacity: .85; }
   .fine { font-size: .8rem; color: var(--muted); margin: 1rem 0 0; }
-  .cmp-wrap { overflow-x: auto; margin-top: 1.2rem; }
-  .cmp { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 34rem; }
-  .cmp th, .cmp td { padding: .75rem .8rem; border-bottom: 1px solid var(--line); text-align: center; }
-  .cmp thead th { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.15rem; border-bottom: 1px solid var(--ink); }
-  .cmp th[scope="row"] { text-align: left; font-weight: 400; width: 44%; }
-  .cmp .grp th { text-align: left; font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
+  table.cmp-wrap { overflow-x: auto; margin-top: 1.2rem; }
+  table.cmp { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 34rem; }
+  table.cmp th, table.cmp td { padding: .75rem .8rem; border-bottom: 1px solid var(--line); text-align: center; }
+  table.cmp thead th { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.15rem; border-bottom: 1px solid var(--ink); }
+  table.cmp th[scope="row"] { text-align: left; font-weight: 400; width: 44%; }
+  table.cmp .grp th { text-align: left; font-size: .68rem; letter-spacing: .2em; text-transform: uppercase; color: var(--muted);
     font-weight: 600; padding-top: 1.6rem; border-bottom: 1px solid var(--line); }
-  .cmp td.y { font-weight: 700; } .cmp td.no { color: var(--muted); }
+  table.cmp td.y { font-weight: 700; } table.cmp td.no { color: var(--muted); }
   .faq { margin-top: 1rem; border-top: 1px solid var(--line); max-width: 46rem; }
   .faq details { border-bottom: 1px solid var(--line); padding: 1rem 0; }
   .faq summary { cursor: pointer; font-weight: 500; list-style: none; display: flex; justify-content: space-between; gap: 1rem; }
@@ -798,7 +799,7 @@
   .peek-head b { font-family: var(--display);
     font-weight: var(--display-weight); font-size: 1.15rem; letter-spacing: -.01em; }
   .peek-head span { font-size: .72rem; color: var(--clay); }
-  .peek-shots { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; }
+  .peek-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: .4rem; }
   .peek-shots figure { margin: 0; border: 1px solid var(--line); overflow: hidden; }
   .peek-shots img, .peek-shots svg { display: block; width: 100%;
     aspect-ratio: 4/3; object-fit: cover; }
@@ -814,7 +815,9 @@
   .saved-card .bin { position: absolute; top: .4rem; right: .4rem; border: 0;
     background: rgba(0,0,0,.7); color: #F5F5F5; font-size: .68rem;
     padding: .2rem .5rem; border-radius: 2px; cursor: pointer; }
-  .shot-row { display: flex; gap: .45rem; margin-top: .55rem; }
+  .shot-row { display: flex; flex-wrap: wrap; gap: .45rem; margin-top: .55rem; }
+  /* with designs to show, start at the top rather than centring them */
+  .has-design .pane-tab[data-tab="designs"] { justify-content: flex-start; }
   .shots .keep { flex: 1; border-radius: 2px; padding: .5rem .6rem;
     font-size: .78rem; text-align: center; text-decoration: none;
     line-height: 1.5; }
@@ -1064,7 +1067,7 @@
     #v-studio .controls { padding: 1.1rem 1.3rem 1.3rem; gap: 1.6rem; }
     #v-studio .controls .col { gap: .5rem; }
     #v-studio .controls .step[data-part="note"] { flex: 1; display: flex; flex-direction: column; }
-    #v-studio .controls .step[data-part="note"] textarea.brief { flex: 1; min-height: 120px; font-size: .95rem; }
+    #v-studio .controls .step[data-part="note"] textarea.brief { flex: none; min-height: 130px; font-size: .95rem; }
     #v-studio .controls .drop { min-height: 0; padding: .5rem .8rem; }
     #v-studio .controls .drop b { font-size: .95rem; }
     #v-studio .controls .step[data-g="look"] { flex: 1; }
@@ -1169,6 +1172,8 @@
   .swipe-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 3px; margin-bottom: 1rem; }
   .swipe-tabs button { background: none; border: 0; border-radius: 99px; padding: .45rem 1rem; font: inherit; font-size: .85rem;
     color: var(--muted); cursor: pointer; }
+  .swipe-tabs button { white-space: nowrap; }
+  .band .cta, .band .cta:hover { background: #fff; color: #0A0A0A; }
   .swipe-tabs button.on { background: var(--ink); color: var(--on-ink); }
   .swipe-track.portrait { grid-auto-columns: min(34%, 26rem); }
   .swipe-track.portrait .sl { aspect-ratio: 3/4; }
@@ -1185,9 +1190,64 @@
     .swipe { padding-top: 1.4rem; }
     .swipe-head { flex-direction: column; align-items: stretch; }
     .swipe-nav { display: none; }
+    .swipe-tabs button { padding: .45rem .7rem; font-size: .8rem; }
     .swipe-track { grid-auto-columns: 88%; gap: 10px; }
     .swipe-track.portrait { grid-auto-columns: 78%; }
     .sl { aspect-ratio: 4/3; border-radius: 12px; }
+  }
+
+  /* ---------- looks on the first page ---------- */
+  .lks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 1.2rem; align-items: start; }
+  .lk { display: block; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; }
+  .lk-pic { display: block; aspect-ratio: 4/5; border-radius: 12px; overflow: hidden; background: var(--card); }
+  .lk-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
+  .lk:hover .lk-pic img { transform: scale(1.03); }
+  .lk-pal { display: flex; gap: 4px; margin: .7rem 0 .6rem; }
+  .lk-pal i { flex: 1; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.22); }
+  .lk b { display: block; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.15rem; letter-spacing: -.02em; }
+  .lk em { display: block; font-style: normal; font-size: .78rem; margin-top: .15rem; }
+  .lk small { display: block; font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+  .lk:focus-visible, .mat:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+
+  /* ---------- materials board ---------- */
+  #matCount { color: var(--ink); letter-spacing: 0; text-transform: none; margin-left: .4rem; }
+  .mats { display: grid; gap: .7rem; }
+  .mg > span { display: block; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: .3rem; }
+  .mrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; align-items: start; }
+  .mat { position: relative; background: none; border: 0; padding: 0; text-align: left; font: inherit; color: var(--ink); cursor: pointer; }
+  .mat img { display: block; width: 100%; aspect-ratio: 4/3; object-fit: cover; border-radius: 8px; box-shadow: 0 0 0 1px var(--line); }
+  .mat b { display: block; font-size: .74rem; font-weight: 600; margin-top: .3rem; line-height: 1.2; }
+  .mat em { display: block; font-style: normal; font-size: .68rem; color: var(--muted); line-height: 1.25; }
+  .mat.on img { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
+  .mat.on::after { content: '\2713'; position: absolute; top: 6px; right: 6px; width: 20px; height: 20px; border-radius: 50%;
+    display: grid; place-items: center; background: #fff; color: #0A0A0A; font-size: .72rem; font-weight: 700; }
+  .mat:disabled { opacity: .4; cursor: default; }
+
+  /* ---------- concept sheet: under a design, and in the catalogue ---------- */
+  .csheet { --cs-line: var(--line); --cs-mute: var(--muted); margin-top: 1.4rem; border: 1px solid var(--cs-line); border-radius: 14px;
+    padding: 1.4rem 1.5rem; color: var(--ink); }
+  .csheet.on-dark { --cs-line: rgba(255,255,255,.18); --cs-mute: #B5B5B5; color: #F2F2F2; margin-top: .9rem; padding: 1.1rem; }
+  .csheet h4 { margin: 0; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.35rem; letter-spacing: -.02em; }
+  .cs-top p { margin: .35rem 0 0; color: var(--cs-mute); max-width: 60ch; line-height: 1.55; }
+  .cs-pal { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .6rem; margin: 1.1rem 0; }
+  .cs-pal span { font-size: .76rem; text-align: center; color: var(--cs-mute); }
+  .cs-pal i { display: block; height: 54px; border-radius: 9px; margin-bottom: .35rem; box-shadow: inset 0 0 0 1px rgba(128,128,128,.25); }
+  .cs-list { margin: 0; columns: 2; column-gap: 2.2rem; }
+  .cs-list div { break-inside: avoid; padding: .55rem 0; border-top: 1px solid var(--cs-line); }
+  .cs-list dt { font-weight: 600; font-size: .86rem; }
+  .cs-list dd { margin: .1rem 0 0; font-size: .86rem; color: var(--cs-mute); line-height: 1.5; }
+  .cs-note { margin: .7rem 0 0; font-size: .8rem; color: var(--cs-mute); }
+  .cs-note b { color: inherit; font-weight: 600; }
+  .on-dark .cs-list { columns: 1; }
+  @media (max-width: 780px) {
+    .lks { grid-template-columns: repeat(2, 1fr); gap: 1.5rem .8rem; }
+    .lk b { font-size: 1rem; }
+    .lk small { display: none; }
+    .csheet { padding: 1rem; }
+    .cs-pal { gap: .35rem; }
+    .cs-pal i { height: 40px; }
+    .cs-pal span { font-size: .64rem; }
+    .cs-list { columns: 1; }
   }
 
   /* ---------- designs: the featured bedroom ---------- */
@@ -1299,11 +1359,11 @@
       <button class="link" type="button" data-go="designs">See a real redesign &rarr;</button>
     </p>
     <figure class="vid">
-      <video id="homeVideo" autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="static/videos/what-you-can-do.jpg"
-             aria-label="Everything you can do with Second Draft">
-        <source src="static/videos/what-you-can-do.mp4" type="video/mp4">
+      <video id="homeVideo" autoplay muted loop playsinline disablepictureinpicture preload="auto" poster="static/videos/one-room-five-looks.jpg"
+             aria-label="One living room redesigned in five looks">
+        <source src="static/videos/one-room-five-looks.mp4" type="video/mp4">
       </video>
-      <figcaption>Everything you can do with one photo. Click the video to pause it.</figcaption>
+      <figcaption>One living room, five looks. Click the video to pause it.</figcaption>
     </figure>
   </div>
 
@@ -1311,13 +1371,12 @@
 
   <div class="wrap">
     <div class="sec-head">
-      <h2 class="sec">Six looks, drawn out</h2>
+      <h2 class="sec">Pick a look</h2>
     </div>
     <p class="lede" style="max-width:56ch;margin-top:-.6rem;margin-bottom:1.6rem">
-       Style names are jargon. These are the colours, materials and shapes behind
-       the words — each one on a different room, so you can see what actually
-       changes.</p>
-    <div class="strip three" id="looks"></div>
+       Each one comes with its own colours, wall design and materials. The first
+       five are the same living room, so you can see how much a look changes.</p>
+    <div class="lks" id="looks"></div>
   </div>
 
   <div class="wrap"><hr class="rule"></div>
@@ -1433,6 +1492,13 @@
               <div class="peek-head"><b id="lookName"></b><span id="lookMade"></span></div>
               <div class="peek-shots" id="lookShots"></div>
             </div>
+          </div>
+
+          <div class="step" data-g="materials">
+            <h3 class="q">Any materials you love?</h3>
+            <p class="qhint">Pick up to three and the design is built around them. Or skip this and let the look decide.</p>
+            <p class="lab">Materials <span id="matCount"></span></p>
+            <div class="mats" id="matBox"></div>
           </div>
 
           <div class="step" data-g="final" data-part="go">
@@ -1573,7 +1639,7 @@
   <div class="wrap">
     <p class="kick">Gallery</p>
     <h1 class="big">Every look, on every room.</h1>
-    <p class="lede">Thirty-six combinations of room and direction. These are
+    <p class="lede">Every combination of room and look. These are
        drawings, not photographs — finished renders of real rooms land here once
        the engine is switched on.</p>
     <div class="filters" id="filters" style="margin-top:2.2rem"></div>
@@ -1597,10 +1663,21 @@
       </div>
     </div>
     <div class="swipe-tabs" id="swTabs" role="tablist" aria-label="Choose a room">
-      <button type="button" role="tab" class="on" aria-selected="true" data-set="living">Living room</button>
+      <button type="button" role="tab" class="on" aria-selected="true" data-set="apartment">City apartment</button>
+      <button type="button" role="tab" aria-selected="false" data-set="living">Living room</button>
       <button type="button" role="tab" aria-selected="false" data-set="lounge">Family lounge</button>
     </div>
-    <div class="swipe-track landscape" data-set="living" tabindex="0" aria-label="Living room examples, swipe to browse">
+    <div class="swipe-track portrait" data-set="apartment" tabindex="0" aria-label="City apartment examples, swipe to browse">
+      <figure class="sl" data-i="0" data-key="before"><img src="static/examples/apartment/before.jpg" alt="City apartment, As it was" loading="lazy" draggable="false"><figcaption><span class="cat-no">01 / 08</span><b>As it was</b><em>Beige walls, a checked sofa, marble table</em></figcaption></figure>
+      <figure class="sl" data-i="1" data-key="modern-minimal"><img src="static/examples/apartment/modern-minimal.jpg" alt="City apartment, Modern minimal" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/apartment/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">02 / 08</span><b>Modern minimal</b><em>shadow-gap panels · slate-blue wool · stone</em></figcaption></figure>
+      <figure class="sl" data-i="2" data-key="contemporary-modern"><img src="static/examples/apartment/contemporary-modern.jpg" alt="City apartment, Contemporary modern" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/apartment/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">03 / 08</span><b>Contemporary modern</b><em>travertine · walnut veneer · ivory bouclé · lit niche</em></figcaption></figure>
+      <figure class="sl" data-i="3" data-key="modern-luxe"><img src="static/examples/apartment/modern-luxe.jpg" alt="City apartment, Modern luxe" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/apartment/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">04 / 08</span><b>Modern luxe</b><em>fluted panels · a hint of marble · brushed gold · velvet</em></figcaption></figure>
+      <figure class="sl" data-i="4" data-key="modern-industrial"><img src="static/examples/apartment/modern-industrial.jpg" alt="City apartment, Modern industrial" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/apartment/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">05 / 08</span><b>Modern industrial</b><em>washed brick · steel and oak bookshelf · cognac leather</em></figcaption></figure>
+      <figure class="sl" data-i="5" data-key="modern-industrial-texture"><img src="static/examples/apartment/modern-industrial-texture.jpg" alt="City apartment, Industrial · Texture paint" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/apartment/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">06 / 08</span><b>Industrial · Texture paint</b><em>greige texture paint · black shelving · camel fabric</em></figcaption></figure>
+      <figure class="sl" data-i="6" data-key="modern-industrial-concrete"><img src="static/examples/apartment/modern-industrial-concrete.jpg" alt="City apartment, Industrial · Concrete" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/apartment/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">07 / 08</span><b>Industrial · Concrete</b><em>concrete-effect panels · black shelving · olive fabric</em></figcaption></figure>
+      <figure class="sl" data-i="7" data-key="classical"><img src="static/examples/apartment/classical.jpg" alt="City apartment, Classical" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/apartment/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">08 / 08</span><b>Classical</b><em>wall mouldings · walnut · marble · antique brass</em></figcaption></figure>
+    </div>
+    <div class="swipe-track landscape hidden" data-set="living" tabindex="0" aria-label="Living room examples, swipe to browse">
       <figure class="sl" data-i="0"><img src="static/examples/living/before.jpg" alt="Living room, As it was" loading="lazy" draggable="false"><figcaption><span class="cat-no">01 / 08</span><b>As it was</b><em>The photo it started from</em></figcaption></figure>
       <figure class="sl" data-i="1"><img src="static/examples/living/after.jpg" alt="Living room, Warm modern" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">02 / 08</span><b>Warm modern</b><em>velvet · walnut · brass · cove light</em></figcaption></figure>
       <figure class="sl" data-i="2"><img src="static/examples/living/japandi.jpg" alt="Living room, Japandi" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">03 / 08</span><b>Japandi</b><em>pale oak · linen · paper lantern</em></figcaption></figure>
@@ -1619,6 +1696,7 @@
       <figure class="sl" data-i="5"><img src="static/examples/lounge/industrial-loft.jpg" alt="Family lounge, Industrial loft" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/lounge/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">06 / 06</span><b>Industrial loft</b><em>leather · bronze · black steel shelving</em></figcaption></figure>
     </div>
     <div class="swipe-dots" id="swDots" role="tablist" aria-label="Choose a picture"></div>
+    <div class="csheet hidden" id="swSheet" aria-live="polite"></div>
   </section>
   <section class="wrap feat" aria-labelledby="featName">
     <figure class="ba" id="featBa">
@@ -1890,31 +1968,54 @@
      The six looks. Each carries the colours and materials it is built
      from, plus the handful of traits that make its drawing its own.
      ------------------------------------------------------------------ */
+  /* Each look: a named palette, what it is made of, and photographs of it in a
+     real room. `scene` is the drawing used only if a photograph fails. */
   var STYLES = [
-    { id: 'japandi', name: 'Japandi', colours: ['#E8E2D6','#C9B79A','#6E6A61','#38403A'],
+    { id: 'modern-minimal', name: 'Modern minimal', colours: ['#B9B0A6','#5F7383','#3A3836','#D8D0C4','#EFEBE4'],
+      names: ['Warm grey','Slate blue','Charcoal','Stone','Opal'],
+      made: 'shadow-gap panels · slate-blue wool · stone · black metal',
+      photos: ['static/examples/apartment/modern-minimal.jpg'],
+      scene: { wall:'panel', win:'tall', lamp:'globe', rug:'plain', legs:'block', soft:false, plant:false } },
+    { id: 'contemporary-modern', name: 'Contemporary modern', colours: ['#E0D8CA','#785E48','#EFECE4','#42615F','#BBA481'],
+      names: ['Travertine','Walnut','Ivory','Deep teal','Champagne'],
+      made: 'travertine · walnut veneer · ivory bouclé · lit niche',
+      photos: ['static/examples/apartment/contemporary-modern.jpg'],
+      scene: { wall:'panel', win:'tall', lamp:'globe', rug:'round', legs:'block', soft:true, plant:false } },
+    { id: 'modern-luxury', name: 'Modern luxe', colours: ['#D5CDC3','#F1EEE7','#B59A6F','#A8998C','#73434C'],
+      names: ['Champagne grey','Calacatta marble','Brushed gold','Taupe','Muted wine'],
+      made: 'fluted panels · a hint of marble · brushed gold · velvet',
+      photos: ['static/examples/apartment/modern-luxe.jpg','static/examples/living/modern-luxury.jpg'],
+      scene: { wall:'panel', win:'tall', lamp:'chandelier', rug:'round', legs:'block', soft:true, plant:false } },
+    { id: 'industrial', name: 'Modern industrial', colours: ['#A9A39A','#D3C7B8','#A4623A','#A87B4F','#2B2A29'],
+      names: ['Concrete','Washed brick','Cognac','Oak','Black steel'],
+      made: 'washed brick · built-in steel shelving · cognac leather · oak',
+      photos: ['static/examples/apartment/modern-industrial.jpg','static/examples/apartment/modern-industrial-texture.jpg','static/examples/apartment/modern-industrial-concrete.jpg'],
+      scene: { wall:'brick', win:'grid', lamp:'cone', rug:'plain', legs:'block', soft:false, plant:false } },
+    { id: 'classical', name: 'Classical', colours: ['#F0EADC','#8E9A7B','#B5A596','#5B3A28','#A98246'],
+      names: ['Ivory','Sage','Taupe','Walnut','Brass'],
+      made: 'wall mouldings · walnut · marble · antique brass',
+      photos: ['static/examples/apartment/classical.jpg'],
+      scene: { wall:'panel', win:'arch', lamp:'chandelier', rug:'plain', legs:'taper', soft:true, plant:false } },
+    { id: 'japandi', name: 'Japandi', colours: ['#E8E2D6','#C9B79A','#B8AE9F','#6E6A61','#38403A'],
+      names: ['Paper','Pale oak','Linen','Clay grey','Charcoal'],
       made: 'pale oak · linen · paper · charcoal',
-      scene: { wall:'plain', win:'tall', lamp:'globe', rug:'plain', legs:'platform',
-               soft:false, plant:true } },
-    { id: 'scandinavian', name: 'Scandinavian', colours: ['#F6F4F0','#DCD3C6','#A9B6BE','#6E7681'],
+      photos: ['static/examples/living/japandi.jpg'],
+      scene: { wall:'plain', win:'tall', lamp:'globe', rug:'plain', legs:'platform', soft:false, plant:true } },
+    { id: 'scandinavian', name: 'Scandinavian', colours: ['#F6F4F0','#DCD3C6','#C8AE8B','#A9B6BE','#6E7681'],
+      names: ['Soft white','Wool','Birch','Pale blue','Slate'],
       made: 'birch · wool · white walls · soft blue',
-      scene: { wall:'plain', win:'grid', lamp:'cone', rug:'round', legs:'taper',
-               soft:true, plant:true } },
-    { id: 'mid-century-modern', name: 'Mid-century', colours: ['#E7DCC7','#B98B4E','#7C7A3C','#3E3730'],
+      photos: ['static/examples/living/scandinavian.jpg'],
+      scene: { wall:'plain', win:'grid', lamp:'cone', rug:'round', legs:'taper', soft:true, plant:true } },
+    { id: 'mid-century-modern', name: 'Mid-century', colours: ['#E7DCC7','#8A5A35','#C8962E','#6B6A35','#B08D57'],
+      names: ['Cream','Walnut','Mustard','Olive','Brass'],
       made: 'walnut · mustard · olive · brass',
-      scene: { wall:'plain', win:'tall', lamp:'sunburst', rug:'plain', legs:'taper',
-               soft:false, plant:true } },
-    { id: 'industrial', name: 'Industrial', colours: ['#8E5B45','#4A4744','#2B2A28','#A9814F'],
-      made: 'brick · blackened steel · leather',
-      scene: { wall:'brick', win:'grid', lamp:'cone', rug:'plain', legs:'block',
-               soft:false, plant:false } },
-    { id: 'bohemian', name: 'Bohemian', colours: ['#C8794E','#D8A552','#8C9B6B','#6E4433'],
+      photos: ['static/examples/living/mid-century.jpg'],
+      scene: { wall:'plain', win:'tall', lamp:'sunburst', rug:'plain', legs:'taper', soft:false, plant:true } },
+    { id: 'bohemian', name: 'Bohemian', colours: ['#C8794E','#D8A552','#C9A97C','#8C9B6B','#6E4433'],
+      names: ['Terracotta','Ochre','Rattan','Leaf','Earth'],
       made: 'rattan · terracotta · plants · ochre',
-      scene: { wall:'plain', win:'arch', lamp:'globe', rug:'stripes', legs:'block',
-               soft:true, plant:true } },
-    { id: 'modern-luxury', name: 'Modern luxury', colours: ['#EFEBE4','#C2A15E','#2E3440','#5B4257'],
-      made: 'marble · brass · velvet · deep navy',
-      scene: { wall:'panel', win:'tall', lamp:'chandelier', rug:'round', legs:'block',
-               soft:true, plant:false } }
+      photos: ['static/examples/living/bohemian.jpg'],
+      scene: { wall:'plain', win:'arch', lamp:'globe', rug:'stripes', legs:'block', soft:true, plant:true } }
   ];
 
   /* The six the gallery can draw. Kept separate from what the studio offers,
@@ -1951,14 +2052,8 @@
     { id: 'other',       name: 'Somewhere else — say so in the comments' }
   ];
 
-  /* Reference photographs, when there are any. Until then the drawing stands
-     in, so the popup is never an empty box. */
-  var PHOTO_COUNT = 3;
-  function photosFor(id) {
-    var out = [];
-    for (var i = 1; i <= PHOTO_COUNT; i++) out.push('looks/' + id + '-' + i + '.jpg');
-    return out;
-  }
+  /* Photographs of a look. The drawing stands in if one fails to load. */
+  function photosFor(look) { return look.photos || []; }
   /* Not looks, but they belong in the same list: one for a room that wants
      resolving rather than restyling, one for someone who would rather describe
      what they want than pick a label. */
@@ -2173,10 +2268,15 @@
   }
 
   /* ---- what goes where ---- */
-  /* One look per room, so no two cards are the same picture. */
-  var LOOK_ROOMS = ['bedroom','living','dining','kitchen','office','bath'];
-  $('looks').innerHTML = STYLES.map(function (s, i) {
-    return plate(s, LOOK_ROOMS[i], true);
+  /* The looks on the first page: a photograph, its named colours, what it is
+     made of. A tap opens the studio with that look picked. */
+  $('looks').innerHTML = STYLES.map(function (s) {
+    return '<button type="button" class="lk" data-go="studio" data-look="' + s.id + '">' +
+      '<span class="lk-pic"><img src="' + s.photos[0] + '" alt="A living room in the ' + s.name + ' look" loading="lazy"></span>' +
+      '<span class="lk-pal">' + s.colours.map(function (c, k) {
+        return '<i style="background:' + c + '" title="' + s.names[k] + '"></i>';
+      }).join('') + '</span>' +
+      '<b>' + s.name + '</b><em>' + s.names.join(' · ') + '</em><small>' + s.made + '</small></button>';
   }).join('');
 
   /* ---- pricing: monthly / yearly, and getting in touch ---- */
@@ -2339,6 +2439,15 @@
      tabs switch rooms. ---- */
   (function () {
     var tabs = $('swTabs'); if (!tabs) return;
+    /* the design concept behind each apartment picture */
+    var CONCEPTS = {"modern-minimal": {"title": "Modern minimal", "summary": "Lighter greys and a muted blue sofa set against the dark floor, so the room feels calm and not cold.", "palette": [{"name": "Warm grey", "hex": "#B9B0A6"}, {"name": "Slate blue", "hex": "#5F7383"}, {"name": "Charcoal", "hex": "#3A3836"}, {"name": "Stone", "hex": "#D8D0C4"}, {"name": "Opal", "hex": "#EFEBE4"}], "elements": [{"name": "Feature wall", "detail": "Large-format warm grey panels with thin vertical shadow gaps and one concealed vertical light."}, {"name": "Sofa", "detail": "Low-profile sofa in muted slate blue with clean lines."}, {"name": "Coffee table", "detail": "Oval stone top on a solid sculptural base."}, {"name": "Lighting", "detail": "Black metal fixture with opal glass globes, and a slim floor lamp."}, {"name": "Curtains", "detail": "Full-height, soft grey, with sheers."}, {"name": "Artwork", "detail": "One oversized abstract in grey and blue."}, {"name": "Rug", "detail": "Textured warm grey, to lift the dark floor."}], "kept": ["ceiling", "dark herringbone floor", "doors", "windows"], "check": "Panel divisions and the sofa length against the real wall."}, "contemporary-modern": {"title": "Contemporary modern", "summary": "Curves run through the sofa, the wall niche, the tables and the lights, so everything belongs together.", "palette": [{"name": "Travertine", "hex": "#E0D8CA"}, {"name": "Walnut", "hex": "#785E48"}, {"name": "Ivory", "hex": "#EFECE4"}, {"name": "Deep teal", "hex": "#42615F"}, {"name": "Champagne", "hex": "#BBA481"}], "elements": [{"name": "Feature wall", "detail": "Travertine-effect cladding meeting full-height walnut veneer, with a long rounded niche lit from inside."}, {"name": "Sofa", "detail": "Rounded arms, ivory textured upholstery."}, {"name": "Coffee tables", "detail": "Two organic shapes, one walnut and one stone."}, {"name": "Lighting", "detail": "Sculptural champagne-metal chandelier and an arched lamp on a stone base."}, {"name": "Accent seating", "detail": "Deep teal, for one strong colour."}, {"name": "Rug", "detail": "Tonal waves instead of a geometric pattern."}], "kept": ["ceiling", "dark herringbone floor", "doors", "windows"], "check": "The niche needs a built-out panel, so confirm the depth available."}, "modern-luxe": {"title": "Modern luxe", "summary": "Tall vertical panels draw the eye up. Marble and gold are used as thin accents, so it feels rich and not heavy.", "palette": [{"name": "Champagne grey", "hex": "#D5CDC3"}, {"name": "Calacatta marble", "hex": "#F1EEE7"}, {"name": "Brushed gold", "hex": "#B59A6F"}, {"name": "Taupe", "hex": "#A8998C"}, {"name": "Muted wine", "hex": "#73434C"}], "elements": [{"name": "Feature wall", "detail": "Full-height champagne-taupe panels with fine fluting in the centre."}, {"name": "Marble accent", "detail": "One slender Calacatta strip with brushed-gold trims."}, {"name": "Accent lights", "detail": "Two off-centre vertical light lines, warm white."}, {"name": "Sofa", "detail": "Tailored taupe velvet on a metal plinth."}, {"name": "Coffee tables", "detail": "Oval marble on brass, with a smoked-glass side table."}, {"name": "Chandelier", "detail": "Textured glass tubes on a champagne-gold ring."}, {"name": "Accent seating", "detail": "Muted wine velvet."}], "kept": ["ceiling", "dark herringbone floor", "doors", "windows"], "check": "Panel widths, and wiring for the two light lines."}, "modern-industrial": {"title": "Modern industrial · Brick", "summary": "A refined, city version of industrial: light brick, not red, because the floor is already dark.", "palette": [{"name": "Concrete", "hex": "#A9A39A"}, {"name": "Washed brick", "hex": "#D3C7B8"}, {"name": "Cognac", "hex": "#A4623A"}, {"name": "Oak", "hex": "#A87B4F"}, {"name": "Black steel", "hex": "#2B2A29"}], "elements": [{"name": "Feature wall", "detail": "One continuous wall of light washed brick."}, {"name": "Bookshelf", "detail": "Slim full-height black steel frame, oak shelves, closed storage below, lights under the shelves."}, {"name": "Sofa", "detail": "Cognac leather on an exposed metal base."}, {"name": "Coffee table", "detail": "Solid wood on a black steel frame."}, {"name": "Lighting", "detail": "Geometric black fixture, an adjustable floor lamp and a picture light."}, {"name": "Artwork", "detail": "One large black and white architectural print."}], "kept": ["ceiling", "dark herringbone floor", "doors", "windows"], "check": "Bookshelf depth and sofa length."}, "modern-industrial-texture": {"title": "Modern industrial · Texture paint", "summary": "No brick and no artwork. The shelving is the focal point, and a warm sofa balances the black metal.", "palette": [{"name": "Greige", "hex": "#C9C0B4"}, {"name": "Camel", "hex": "#A07A52"}, {"name": "Smoked wood", "hex": "#4B3B32"}, {"name": "Linen", "hex": "#E3DBCF"}, {"name": "Black steel", "hex": "#2B2A29"}], "elements": [{"name": "Feature wall", "detail": "Seamless light greige texture paint."}, {"name": "Woodwork", "detail": "Asymmetrical black metal wall shelves with one built-in light."}, {"name": "Sofa", "detail": "Warm camel-brown fabric on a black base."}, {"name": "Coffee tables", "detail": "Two round nesting tables in smoked wood and metal."}, {"name": "Lighting", "detail": "Black linear fixture with opal globes, and a dome floor lamp."}], "kept": ["ceiling", "dark herringbone floor", "doors", "windows"], "check": "Shelf height above the sofa, for head room."}, "modern-industrial-concrete": {"title": "Modern industrial · Concrete", "summary": "Large, quiet panels let the shelving stand out. The concrete is kept light so the room stays open.", "palette": [{"name": "Concrete", "hex": "#B3ACA2"}, {"name": "Olive grey", "hex": "#55534A"}, {"name": "Smoked wood", "hex": "#4B3B32"}, {"name": "Linen", "hex": "#E3DBCF"}, {"name": "Black steel", "hex": "#2B2A29"}], "elements": [{"name": "Feature wall", "detail": "Large concrete-effect panels with fine shuttering joints."}, {"name": "Woodwork", "detail": "Asymmetrical black metal wall shelves with one built-in light."}, {"name": "Sofa", "detail": "Muted olive-grey fabric on a black metal base."}, {"name": "Coffee tables", "detail": "Round nesting tables in smoked wood and metal."}, {"name": "Lighting", "detail": "Black linear fixture with opal globes."}], "kept": ["ceiling", "dark herringbone floor", "doors", "windows"], "check": "Shelf height above the sofa, and panel joints."}, "classical": {"title": "Classical", "summary": "Elegant European classical, not heavy Victorian. The dark floor and black frames contrast with the pale mouldings.", "palette": [{"name": "Ivory", "hex": "#F0EADC"}, {"name": "Sage", "hex": "#8E9A7B"}, {"name": "Taupe", "hex": "#B5A596"}, {"name": "Walnut", "hex": "#5B3A28"}, {"name": "Brass", "hex": "#A98246"}], "elements": [{"name": "Feature wall", "detail": "Picture-frame mouldings in symmetrical proportions."}, {"name": "Sofa", "detail": "Rolled arms and a buttoned back, on wooden legs."}, {"name": "Coffee table", "detail": "Oval marble top with classical walnut detailing."}, {"name": "Lighting", "detail": "Antique brass chandelier and floor lamp with pleated shades."}, {"name": "Artwork", "detail": "A landscape in a decorative gold frame."}, {"name": "Curtains", "detail": "Tailored drapes with tiebacks over sheers."}, {"name": "Rug", "detail": "Muted, Persian-inspired."}], "kept": ["ceiling", "dark herringbone floor", "doors", "windows"], "check": "The slim ceiling moulding is optional if you want the junction left plain."}};
+    var shown = null;
+    function sheet() {
+      var key = slides[at] && slides[at].getAttribute('data-key'), c = CONCEPTS[key];
+      if (shown === key) return; shown = key;
+      $('swSheet').classList.toggle('hidden', !c);
+      if (c) $('swSheet').innerHTML = conceptSheet(c);
+    }
     var dots = $('swDots'), track = null, slides = [], at = 0;
     function use(set) {
       Array.prototype.forEach.call(document.querySelectorAll('.swipe-track'), function (t) {
@@ -2356,7 +2465,7 @@
         d.setAttribute('aria-label', 'Picture ' + (i + 1)); d.onclick = function () { go(i); };
         dots.appendChild(d);
       });
-      track.scrollLeft = 0; mark();
+      track.scrollLeft = 0; shown = undefined; mark();
     }
     function go(i) {
       i = Math.max(0, Math.min(slides.length - 1, i));
@@ -2372,6 +2481,7 @@
       $('swCount').textContent = (at + 1) + ' / ' + slides.length;
       Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === at); });
       $('swPrev').disabled = at === 0; $('swNext').disabled = at === slides.length - 1;
+      sheet();
     }
     var t = null, x0 = null, s0 = 0, i0 = 0;
     Array.prototype.forEach.call(document.querySelectorAll('.swipe-track'), function (tr) {
@@ -2408,7 +2518,7 @@
     tabs.addEventListener('click', function (e) {
       var b = e.target.closest('[data-set]'); if (b) use(b.getAttribute('data-set'));
     });
-    use('living');
+    use('apartment');
   })();
 
   /* ---- project: cards per space, each opens every photo with a slider ---- */
@@ -2706,8 +2816,8 @@
     return '<option value="' + r.id + '">' + r.name + '</option>';
   }).join('');
   $('roomSel').onchange = function () {
-    // On a phone the list is the home or business one (see wizRooms).
-    var pool = (wiz && wiz.on) ? wizRooms() : ROOM_TYPES;
+    // The list is the home or business one on every screen (see wizRooms).
+    var pool = wiz ? wizRooms() : ROOM_TYPES;
     room = pool.filter(function (r) {
       return r.id === $('roomSel').value;
     })[0] || ROOM_TYPES[0];
@@ -2772,7 +2882,7 @@
       return;
     }
 
-    photosFor(look.id).forEach(function (src, i) {
+    photosFor(look).forEach(function (src, i) {
       var frame = document.createElement('figure');
       var drawing = scene(look, PEEK_ROOMS[i % PEEK_ROOMS.length]);
       var photo = document.createElement('img');
@@ -2796,7 +2906,7 @@
     $('peekMade').textContent = look.plain ? '' : look.made;
     peekFrames(look, $('peekShots'));
     $('peekFoot').textContent = look.plain ? ''
-      : 'Reference rooms. Drawings stand in until photographs are added.';
+      : look.names.join(' · ');
     $('peek').classList.remove('hidden');
     place(anchor || $('stylePills').querySelector('.pill.on'));
   }
@@ -4138,6 +4248,21 @@
     return box;
   }
 
+  /* The concept a design was drawn from: its colours by name, what each part
+     became, and what to measure. It is the brief itself, not a description
+     written afterwards. The same sheet is used in the catalogue. */
+  function conceptSheet(c) {
+    function t(x) { var d = document.createElement('div'); d.textContent = x || ''; return d.innerHTML; }
+    var pal = (c.palette || []).filter(function (p) { return /^#[0-9a-f]{6}$/i.test(p.hex); });
+    return '<div class="cs-top"><h4>' + t(c.title) + '</h4>' + (c.summary ? '<p>' + t(c.summary) + '</p>' : '') + '</div>' +
+      (pal.length ? '<div class="cs-pal">' + pal.map(function (p) {
+        return '<span><i style="background:' + p.hex + '"></i>' + t(p.name) + '</span>'; }).join('') + '</div>' : '') +
+      '<dl class="cs-list">' + (c.elements || []).map(function (el) {
+        return '<div><dt>' + t(el.name) + '</dt><dd>' + t(el.detail) + '</dd></div>'; }).join('') + '</dl>' +
+      (c.kept && c.kept.length ? '<p class="cs-note"><b>Kept as it is:</b> ' + t(c.kept.join(', ')) + '</p>' : '') +
+      (c.check ? '<p class="cs-note"><b>Check on site:</b> ' + t(c.check) + '</p>' : '');
+  }
+
   function appendDesign(g, i, saving, caption, beforeBlob) {
     var figure = document.createElement('figure');
     // Each design remembers the photo it was actually drawn from — shot 0
@@ -4206,6 +4331,12 @@
     figure.appendChild(frame);
     figure.appendChild(cap);
     figure.appendChild(row);
+    if (g.concept && g.concept.elements) {
+      var sheet = document.createElement('div');
+      sheet.className = 'csheet on-dark';
+      sheet.innerHTML = conceptSheet(g.concept);
+      figure.appendChild(sheet);
+    }
     figure.appendChild(designFeedback(g));
     $('shots').appendChild(figure);
     lastDesign = g.image_base64;
@@ -4426,6 +4557,7 @@
     f.append('extra_prompt', $('text').value);
     f.append('focus', focusSel.join(','));
     f.append('furniture', furniture.id);
+    f.append('materials', matSel.join(','));
 
     try {
       var r = await fetch(api('/api/generate'), { method: 'POST', body: f, credentials: 'include' });
@@ -4722,7 +4854,7 @@
     { id: 'replace', name: 'Replace it' }
   ];
   var focusSel = ['false-ceiling', 'cove-light', 'panelling', 'tv-unit', 'warm-light', 'curtains'];
-  var furniture = FURNITURE_MODES[1];
+  var furniture = FURNITURE_MODES[2];
   function drawFocus() {
     $('focusBox').innerHTML = FOCUS_GROUPS.map(function (g) {
       return '<div class="fg"><span>' + g.name + '</span><div class="pills">' + g.items.map(function (it) {
@@ -4741,6 +4873,47 @@
   pillRow($('furnPills'), FURNITURE_MODES, furniture, function (x) { furniture = x; refresh(); }, true);
 
   /* ---- laptop: one line that says where you are and what comes next ---- */
+  /* ---- materials board: real close-ups, not names on buttons. Up to three,
+     because more than that on one wall is what makes a room look busy. The
+     ids are the server's (generation.MATERIALS). ---- */
+  var MAT_GROUPS = [
+    ['Stone', [['calacatta-marble', 'Calacatta marble', 'grey and gold veins'], ['travertine', 'Travertine', 'honed, linear pits'], ['concrete', 'Concrete effect', 'light, tie holes']]],
+    ['Wood', [['walnut', 'Walnut veneer', 'straight grain, matt'], ['oak', 'Natural oak', 'cathedral grain'], ['oak-louvre', 'Oak louvre', 'vertical slats']]],
+    ['Walls', [['fluted-panel', 'Fluted panel', 'champagne taupe'], ['wall-moulding', 'Wall moulding', 'picture frame'], ['white-brick', 'Washed brick', 'light, exposed'],
+               ['texture-paint', 'Texture paint', 'seamless greige'], ['palm-wallpaper', 'Palm wallpaper', 'tonal beige']]],
+    ['Metal and glass', [['brushed-brass', 'Brushed brass', 'warm gold'], ['black-steel', 'Black steel', 'matt'], ['chrome', 'Chrome', 'polished'], ['smoked-glass', 'Smoked glass', 'bronze tint']]],
+    ['Fabric', [['cognac-leather', 'Cognac leather', 'aniline'], ['ivory-boucle', 'Ivory bouclé', 'soft loop'], ['wine-velvet', 'Wine velvet', 'muted red']]]
+  ];
+  var MAT_MAX = 3, matSel = [];
+  function drawMats() {
+    $('matCount').textContent = matSel.length + ' of ' + MAT_MAX + ' picked';
+    $('matBox').innerHTML = MAT_GROUPS.map(function (g) {
+      return '<div class="mg"><span>' + g[0] + '</span><div class="mrow">' + g[1].map(function (m) {
+        var on = matSel.indexOf(m[0]) >= 0;
+        return '<button type="button" class="mat' + (on ? ' on' : '') + '" data-mat="' + m[0] + '" aria-pressed="' + on + '"' +
+          (!on && matSel.length >= MAT_MAX ? ' disabled' : '') + '><img src="static/materials/' + m[0] + '.jpg" alt="" loading="lazy">' +
+          '<b>' + m[1] + '</b><em>' + m[2] + '</em></button>';
+      }).join('') + '</div></div>';
+    }).join('');
+  }
+  $('matBox').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-mat]'); if (!b) return;
+    var id = b.getAttribute('data-mat'), at = matSel.indexOf(id);
+    if (at >= 0) matSel.splice(at, 1); else if (matSel.length < MAT_MAX) matSel.push(id);
+    drawMats(); refresh();
+  });
+  drawMats();
+
+  /* A look card on the first page picks that look on the way to the studio. */
+  $('looks').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-look]'); if (!b) return;
+    var l = LOOKS.filter(function (x) { return x.id === b.getAttribute('data-look'); })[0];
+    if (!l) return;
+    style = l; pillRow($('stylePills'), LOOKS, style, pickLook, true);
+    if (TOUCH) showLookCard(l);
+    wizSave();
+  });
+
   function deskGuide() {
     if (!focusSel || !$('deskGuide')) return;
     var photos = haveEnough();
@@ -4759,7 +4932,7 @@
   }
 
   var WIZ_KEY = 'second-draft-answers';
-  var WIZ_STEPS = ['setting', 'depth', 'room', 'photos', 'change', 'look', 'final'];
+  var WIZ_STEPS = ['setting', 'depth', 'room', 'photos', 'change', 'look', 'materials', 'final'];
   var SETTINGS = [
     { id: 'home',     name: 'Home' },
     { id: 'business', name: 'Business' }
@@ -4840,6 +5013,7 @@
       ['setting', wiz.setting === 'business' ? 'Business' : 'Home'],
       ['depth', depth.name], ['room', room.name], ['look', style.name],
       ['change', focusSel.length + (focusSel.length === 1 ? ' change' : ' changes')],
+      ['materials', matSel.length ? matSel.length + (matSel.length === 1 ? ' material' : ' materials') : 'No materials'],
       ['photos', n + (n === 1 ? ' photo' : ' photos')]
     ];
     $('wizSum').innerHTML = items.map(function (it) {

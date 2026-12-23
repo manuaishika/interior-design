@@ -134,15 +134,18 @@ class TestMetaEndpoints:
         assert 'id="looks"' in html
         assert "function scene(" in html
         assert "viewBox=\"0 0 300 220\"" in html
-        assert html.count("scene: {") == 6
+        assert html.count("scene: {") == 9
+        # and photographed: every look has at least one picture of a real room
+        assert html.count("photos: ['static/examples/") == 9
 
     def test_no_two_looks_are_the_same_picture(self, client):
-        """Six identical bedrooms in six palettes all read as one picture, so
-        each look is drawn on a different kind of room, and the gallery carries
-        every combination."""
+        """The first page shows a photograph per look, each a different file,
+        and the drawn gallery still carries every room."""
         html = client.get("/").text
         assert "function furniture(" in html
-        assert "LOOK_ROOMS" in html
+        import re
+        leads = re.findall(r"photos: \['([^']+)'", html)
+        assert len(leads) == 9 and len(set(leads)) == 9
         for kind in ("living", "dining", "kitchen", "office", "bath"):
             assert "'" + kind + "'" in html
         assert 'id="explore"' in html
@@ -158,12 +161,10 @@ class TestMetaEndpoints:
         assert "data-go" not in peek and "href" not in peek
 
     def test_reference_photos_fall_back_to_drawings(self, client):
-        """Photographs are not here yet and half a set may arrive first, so the
-        fallback is per-image and silent rather than a broken frame."""
+        """If a photograph fails to load, the drawing takes its place."""
         html = client.get("/").text
         assert "photosFor" in html
         assert "photo.onerror" in html
-        assert "looks/" in html
 
     def test_the_studio_takes_more_than_the_six_drawable_rooms(self, client):
         """The reader is a vision model, not a list of six. A stairway or a

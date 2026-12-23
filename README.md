@@ -10,8 +10,9 @@ Render server, see [DEPLOY.md](DEPLOY.md)).
 
 ## What it does
 
-- **Redesign from photos.** Six looks (Scandinavian, Mid-century, Industrial,
-  Japandi, Bohemian, Modern luxury), or "stick to the brief" and write your own.
+- **Redesign from photos.** Nine looks (Modern minimal, Contemporary modern,
+  Modern luxe, Modern industrial, Classical, Japandi, Scandinavian, Mid-century,
+  Bohemian), or "stick to the brief" and write your own.
   Sixteen room types, each with what that room must contain (a nursery is not
   just a style).
 - **Two depths.** *Light restyle* keeps the furniture and changes the finish

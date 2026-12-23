@@ -49,9 +49,9 @@ class TestTheLaptopPageIsUntouched:
 
 
 class TestTheQuestions:
-    def test_seven_cards_in_order_with_home_or_business_first(self):
+    def test_eight_cards_in_order_with_home_or_business_first(self):
         assert ("var WIZ_STEPS = ['setting', 'depth', 'room', 'photos', "
-                "'change', 'look', 'final'];") in page()
+                "'change', 'look', 'materials', 'final'];") in page()
 
     def test_markup_has_a_group_per_question(self):
         source = page()

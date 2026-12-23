@@ -100,6 +100,9 @@ class GenerationResult(BaseModel):
     # What the design changed, one line per piece ("desk -> a walnut writing
     # desk"), from the redesign plan. Empty for a light restyle.
     changes: list[str] = Field(default_factory=list)
+    # The design concept it was drawn from (app/concept.py): title, summary,
+    # palette, elements, kept, check. None when there was no client brief.
+    concept: dict | None = None
     # What the self-check did: "" if it did not run or passed, otherwise what
     # it fixed by redrawing.
     checked: str = ""

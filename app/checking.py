@@ -36,6 +36,7 @@ Answer as JSON only:
   "counts_ok": true,
   "unchanged_pieces": [""],
   "unchanged_layers": [""],
+  "changed_base": [""],
   "invented": [""],
   "problems": [""]}}
 
@@ -56,6 +57,10 @@ Answer as JSON only:
   them), "ceiling", "floor", "lighting", "window dressing" (curtains or
   blinds), "soft furnishings". Empty if each visibly changed. For a light
   restyle leave this empty.
+- changed_base: "ceiling" if the ceiling's shape or finish differs from the
+  original, "floor" if the flooring itself (not a rug on it) is a different
+  material or colour. Different light on them does not count. Empty if both
+  are the same.
 - invented: things that should not be there: a second bed, a duplicated object,
   melted or distorted furniture, text, a watermark, more than two plants.
 - problems: the faults to fix, as short imperative sentences ("Keep one bed
@@ -76,9 +81,10 @@ _FOCUS_LAYERS = {
 }
 
 
-def _expected(depth: str, plan_text: str, focus=None, furniture: str = "") -> str:
+def _expected(depth: str, plan_text: str, focus=None, furniture: str = "",
+              materials=None) -> str:
     from .generation import focus_clause
-    brief = focus_clause(focus, furniture)
+    brief = focus_clause(focus, furniture, materials)
     if brief:
         return ("This redesign followed the client's own brief:\n" + brief + "\n"
                 "Only judge unchanged_pieces if the brief says to replace the "
@@ -94,7 +100,8 @@ def _expected(depth: str, plan_text: str, focus=None, furniture: str = "") -> st
             "finishes, textiles and light. Do not list unchanged_pieces.\n")
 
 
-def verdict(raw: dict | None, depth: str, focus=None, furniture: str = "") -> list[str]:
+def verdict(raw: dict | None, depth: str, focus=None, furniture: str = "",
+            materials=None) -> list[str]:
     """The faults serious enough to redraw for, or [] for a pass.
 
     Serious means: the viewpoint moved, structure or counts broke, something
@@ -120,7 +127,8 @@ def verdict(raw: dict | None, depth: str, focus=None, furniture: str = "") -> li
     from .generation import tidy_focus
     focus = tidy_focus(focus)
     furniture = (furniture or "").strip().lower()
-    briefed = bool(focus) or furniture in ("keep", "restyle", "replace")
+    briefed = (bool(focus) or bool(materials)
+               or furniture in ("keep", "restyle", "replace"))
     if briefed:
         # The client's brief decides what had to change. Furniture they kept
         # is not a fault; a layer they did not ask for is not a fault.
@@ -134,6 +142,17 @@ def verdict(raw: dict | None, depth: str, focus=None, furniture: str = "") -> li
         layers = [str(x).strip().lower() for x in (raw.get("unchanged_layers") or [])
                   if str(x).strip()]
         missed = [l for l in layers if any(w in l for w in wanted)]
+        # The other way round: the ceiling and floor are the base the client
+        # expects back untouched unless they ticked them.
+        moved = [str(x).strip().lower() for x in (raw.get("changed_base") or [])
+                 if str(x).strip()]
+        moved = [b for b in ("ceiling", "floor")
+                 if focus and any(b in m for m in moved) and not
+                 (b == "floor" and "floor" in focus
+                  or b == "ceiling" and b in wanted)]
+        if moved:
+            faults.append("Put these back exactly as they are in the original "
+                          "photograph: " + ", ".join(moved) + ".")
         if missed:
             faults.append("The client asked for these to change and they still "
                           "look as they were: " + ", ".join(missed[:4]) + ".")
@@ -169,19 +188,20 @@ def verdict(raw: dict | None, depth: str, focus=None, furniture: str = "") -> li
 
 
 async def check(original: bytes, result: bytes, *, depth: str, plan_text: str,
-                settings: Settings, focus=None, furniture: str = "") -> list[str]:
+                settings: Settings, focus=None, furniture: str = "",
+                materials=None) -> list[str]:
     """Faults in this design worth redrawing for. [] means ship it — and also
     means "could not check", by design."""
     if not settings.self_check:
         return []
     try:
         raw = await planning.ask_json(
-            JUDGE.format(expected=_expected(depth, plan_text, focus, furniture)),
+            JUDGE.format(expected=_expected(depth, plan_text, focus, furniture, materials)),
             [original, result], settings, seed=7, max_tokens=700)
     except Exception as exc:        # noqa: BLE001 — advisory, see module docstring
         log.warning("Self-check unavailable (%s); shipping the design", exc)
         return []
-    faults = verdict(raw, depth, focus, furniture)
+    faults = verdict(raw, depth, focus, furniture, materials)
     if faults:
         log.info("Self-check found %d fault(s): %s", len(faults), faults)
     return faults
