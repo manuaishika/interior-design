@@ -33,9 +33,11 @@ class TestTheLaptopPageIsUntouched:
         source = page()
         base = source[source.index(".step { display: contents; }"):]
         base = base[:base.index("@media")]
-        for hidden in (".step .q", ".step .qhint", ".wiz-nav",
-                       ".wiz-sum", '.step[data-g="setting"]'):
+        for hidden in (".step .q", ".step .qhint", ".wiz-nav", ".wiz-sum"):
             assert hidden in base
+        # Home or business is asked on a laptop too now: the room list
+        # follows it everywhere.
+        assert '.step[data-g="setting"] { display: none; }' not in base
 
     def test_cards_only_hide_things_once_the_script_asks_for_it(self):
         """Hiding hangs off `.controls.wiz`, a class the script adds. If the
@@ -47,9 +49,9 @@ class TestTheLaptopPageIsUntouched:
 
 
 class TestTheQuestions:
-    def test_six_cards_in_order_with_home_or_business_first(self):
+    def test_seven_cards_in_order_with_home_or_business_first(self):
         assert ("var WIZ_STEPS = ['setting', 'depth', 'room', 'photos', "
-                "'look', 'final'];") in page()
+                "'change', 'look', 'final'];") in page()
 
     def test_markup_has_a_group_per_question(self):
         source = page()
@@ -287,7 +289,9 @@ class TestTheLaptopStudioFitsOneScreen:
         css = self.block("@media (min-width: 1100px) {")
         assert "#v-studio .controls .col { display: flex; flex-direction: column;" in css
         assert "flex-direction: row;" in css
-        assert '.step[data-g="setting"] { display: none; }' in css
+        # the home-or-business question spans the top on a laptop
+        assert '.step[data-g="setting"] { flex: 0 0 100%; }' in css or \
+            '#v-studio .controls .step[data-g="setting"] { flex: 0 0 100%; }' in css
         assert ".col { display: contents; }" in page()
 
     def test_a_short_laptop_screen_still_fits_without_scrolling(self):

@@ -65,7 +65,25 @@ something wrong just because you would have designed it differently.
 """
 
 
-def _expected(depth: str, plan_text: str) -> str:
+# Which judged layer each studio answer is about, so a layer the client did
+# not ask to change is never a reason to redraw.
+_FOCUS_LAYERS = {
+    "false-ceiling": "ceiling", "cove-light": "ceiling",
+    "wall-colour": "walls", "wallpaper": "walls", "panelling": "walls",
+    "floor": "floor", "rug": "floor",
+    "warm-light": "lighting", "fixtures": "lighting",
+    "curtains": "window dressing",
+}
+
+
+def _expected(depth: str, plan_text: str, focus=None, furniture: str = "") -> str:
+    from .generation import focus_clause
+    brief = focus_clause(focus, furniture)
+    if brief:
+        return ("This redesign followed the client's own brief:\n" + brief + "\n"
+                "Only judge unchanged_pieces if the brief says to replace the "
+                "furniture, and only list unchanged_layers that the brief asked "
+                "to change.\n")
     if (depth or "").strip().lower() == "renovate":
         out = ("This was a FULL redesign: the loose furniture was meant to be "
                "replaced with different pieces.\n")
@@ -76,7 +94,7 @@ def _expected(depth: str, plan_text: str) -> str:
             "finishes, textiles and light. Do not list unchanged_pieces.\n")
 
 
-def verdict(raw: dict | None, depth: str) -> list[str]:
+def verdict(raw: dict | None, depth: str, focus=None, furniture: str = "") -> list[str]:
     """The faults serious enough to redraw for, or [] for a pass.
 
     Serious means: the viewpoint moved, structure or counts broke, something
@@ -99,7 +117,27 @@ def verdict(raw: dict | None, depth: str) -> list[str]:
     if invented:
         faults.append("Remove: " + "; ".join(invented[:3]) + ".")
 
-    if (depth or "").strip().lower() == "renovate":
+    from .generation import tidy_focus
+    focus = tidy_focus(focus)
+    furniture = (furniture or "").strip().lower()
+    briefed = bool(focus) or furniture in ("keep", "restyle", "replace")
+    if briefed:
+        # The client's brief decides what had to change. Furniture they kept
+        # is not a fault; a layer they did not ask for is not a fault.
+        wanted = {_FOCUS_LAYERS[f] for f in focus if f in _FOCUS_LAYERS}
+        left = [str(x).strip() for x in (raw.get("unchanged_pieces") or [])
+                if str(x).strip()]
+        if furniture == "replace" and len(left) >= 2:
+            faults.append("These are still the old pieces and must be replaced "
+                          "with genuinely different designs: "
+                          + "; ".join(left[:4]) + ".")
+        layers = [str(x).strip().lower() for x in (raw.get("unchanged_layers") or [])
+                  if str(x).strip()]
+        missed = [l for l in layers if any(w in l for w in wanted)]
+        if missed:
+            faults.append("The client asked for these to change and they still "
+                          "look as they were: " + ", ".join(missed[:4]) + ".")
+    elif (depth or "").strip().lower() == "renovate":
         left = [str(x).strip() for x in (raw.get("unchanged_pieces") or [])
                 if str(x).strip()]
         if len(left) >= 2:
@@ -131,19 +169,19 @@ def verdict(raw: dict | None, depth: str) -> list[str]:
 
 
 async def check(original: bytes, result: bytes, *, depth: str, plan_text: str,
-                settings: Settings) -> list[str]:
+                settings: Settings, focus=None, furniture: str = "") -> list[str]:
     """Faults in this design worth redrawing for. [] means ship it — and also
     means "could not check", by design."""
     if not settings.self_check:
         return []
     try:
         raw = await planning.ask_json(
-            JUDGE.format(expected=_expected(depth, plan_text)),
+            JUDGE.format(expected=_expected(depth, plan_text, focus, furniture)),
             [original, result], settings, seed=7, max_tokens=700)
     except Exception as exc:        # noqa: BLE001 — advisory, see module docstring
         log.warning("Self-check unavailable (%s); shipping the design", exc)
         return []
-    faults = verdict(raw, depth)
+    faults = verdict(raw, depth, focus, furniture)
     if faults:
         log.info("Self-check found %d fault(s): %s", len(faults), faults)
     return faults

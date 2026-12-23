@@ -31,7 +31,7 @@ from urllib.parse import quote, unquote
 
 from .config import (DEFAULT_TIER, LOCK_PROFILES, Settings, TIERS,
                      get_settings, resolve_backend)
-from .generation import STYLES, GenerationError
+from .generation import FURNITURE, STYLES, GenerationError, tidy_focus
 from .imaging import load_mask
 from .models import AnalyzeResponse, GenerateResponse
 from .pipeline import analyze_room, edit_design, prepare_image, run_pipeline
@@ -821,6 +821,8 @@ async def generate_endpoint(
     profile: str | None = Form(None),
     keep_mask_ids: str | None = Form(None),
     replace_mask_ids: str | None = Form(None),
+    focus: str = Form(""),
+    furniture: str = Form(""),
 ):
     """Upload -> analyze -> masked generation.
 
@@ -858,6 +860,8 @@ async def generate_endpoint(
             profile=profile,
             keep_mask_ids=_parse_ids(keep_mask_ids),
             replace_mask_ids=_parse_ids(replace_mask_ids),
+            focus=tidy_focus(focus),
+            furniture=furniture if furniture in FURNITURE else "",
         )
     except ValueError as exc:
         raise HTTPException(400, str(exc)) from exc

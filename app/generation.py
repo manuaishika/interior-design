@@ -273,6 +273,10 @@ DEPTHS: dict[str, str] = {
         "What stays: the structure and fixed items listed below, what the room "
         "is for, and any piece the client has said to keep. Every function the "
         "room has now it must still have.\n\n"
+        "The fixed finishes and built-in woodwork matter most and get the "
+        "most care: the false ceiling and its lighting, the wall treatment "
+        "(panelling, fluting, wallpaper), and joinery such as a TV unit, "
+        "shelving and wardrobes in real materials with good detailing.\n\n"
         "This also covers what the room is missing, not only what it "
         "already owns: if there is nowhere to put things away, add real "
         "storage — a wardrobe, shelving, a chest, whatever actually suits "
@@ -361,9 +365,68 @@ def depth_clause(depth: str) -> str:
     return DEPTHS.get((depth or "").strip().lower(), "")
 
 
+# What the client asked to change, from the studio's "What should change?"
+# question. The firm behind this does fit-out — ceilings, walls, woodwork —
+# more than furniture, so a person who never types a good prompt still gets
+# the finishes worked on, in words a designer would use.
+FOCUS: dict[str, str] = {
+    "false-ceiling": "a false ceiling (a stepped or tray gypsum ceiling, with coving)",
+    "cove-light": "cove lighting hidden in the ceiling edge, plus recessed downlights",
+    "wall-colour": "a new wall colour throughout",
+    "wallpaper": "a wallpaper or textured feature wall",
+    "panelling": "wall panelling or fluted / slatted wood on the main wall",
+    "tv-unit": "a built-in TV unit in fine woodwork, with concealed lighting",
+    "storage": "built-in storage and wardrobes in matching woodwork",
+    "shelving": "built-in shelving or display niches with integrated lighting",
+    "floor": "new flooring",
+    "rug": "a new large rug",
+    "warm-light": "warmer, layered lighting (lamps and wall lights)",
+    "fixtures": "new light fittings (pendant or chandelier)",
+    "curtains": "new curtains or blinds",
+}
+FURNITURE: dict[str, str] = {
+    "keep": ("Keep every piece of loose furniture exactly as it is: the same "
+             "sofa, chairs, tables and beds, same design, same fabric, same "
+             "place. Only cushions and throws may change."),
+    "restyle": ("Keep each piece of furniture where it is and keep its shape, "
+                "but give it new upholstery, colour or finish that suits the "
+                "new scheme."),
+    "replace": ("Replace the loose furniture with new pieces that suit the "
+                "scheme, sized for the room and placed where the old ones were."),
+}
+
+
+def tidy_focus(focus) -> list[str]:
+    """Only the ids this file knows, in its own order, no repeats."""
+    if isinstance(focus, str):
+        focus = [f.strip() for f in focus.split(",")]
+    wanted = {str(f).strip().lower() for f in (focus or [])}
+    return [k for k in FOCUS if k in wanted]
+
+
+def focus_clause(focus, furniture: str = "") -> str:
+    """The redesign brief built from the studio's answers, or "" for none."""
+    focus = tidy_focus(focus)
+    furniture = (furniture or "").strip().lower()
+    if not focus and furniture not in FURNITURE:
+        return ""
+    out = ""
+    if focus:
+        out += ("THE CLIENT'S BRIEF. Change these, clearly and fully, so each "
+                "one is obvious at a glance: " + "; ".join(FOCUS[k] for k in focus)
+                + ". The fixed finishes and woodwork are the heart of this "
+                "redesign: give them the most care, real materials and good "
+                "detailing. Parts of the room that are not on this list stay "
+                "as they are now.")
+    if furniture in FURNITURE:
+        out += (" " if out else "") + "Furniture: " + FURNITURE[furniture]
+    return out
+
+
 def build_prompt(
     style: str, extra: str = "", contents: str = "", keep: str = "",
     room: str = "", depth: str = "", plan: str = "", views: int = 0,
+    focus=None, furniture: str = "",
 ) -> str:
     """Compose the generation prompt.
 
@@ -390,7 +453,13 @@ def build_prompt(
     verb = "photographed as" if key in ("none", "brief") else "restyled in"
     full = (depth or "").strip().lower() == "renovate"
     prompt = f"Redesign this room as {base}.\n\n"
-    if full:
+    brief_text = focus_clause(focus, furniture)
+    if brief_text:
+        # The client said what to change, so that is the job: said first, in
+        # place of the generic "change every layer" instruction, which would
+        # contradict a client who wants their sofa kept.
+        prompt += brief_text + "\n\n"
+    elif full:
         # Said first, before the list of what must not change: a model reads
         # the opening as the job and the rest as its limits, and putting the
         # limits first made the job a polish.
@@ -418,7 +487,7 @@ def build_prompt(
         # is untouched. A desk may become a better desk. It may not become a
         # side table, and it may not quietly disappear — which is what happens
         # when the model is never told the desk was there.
-        if full:
+        if full and (furniture or "").strip().lower() not in ("keep", "restyle"):
             prompt += (
                 f" Keep exactly as they are: {keep.strip()}. These stay as "
                 "the same pieces in the same places, and the new design is "

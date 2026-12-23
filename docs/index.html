@@ -259,7 +259,12 @@
      so a broken script can never leave a blank form. */
   .step { display: contents; }
   .step .q, .step .qhint, .wiz-nav, .wiz-sum,
-  .step[data-g="setting"] { display: none; }
+  .deskguide { display: none; }
+  .focus { display: grid; gap: .45rem; }
+  .focus .fg { display: grid; grid-template-columns: 1fr; gap: .2rem; }
+  .focus .fg > span { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
+  .focus .pill { font-size: .8rem; padding: .35rem .7rem; }
+  .focus .fg .pills { margin: 0; }
   @media (max-width: 760px) {
     .controls.wiz { display: flex; flex-direction: column; padding: .7rem;
       border-right: 0; scroll-margin-top: 4rem; }
@@ -271,7 +276,10 @@
     .controls.wiz .step[data-g="depth"]   { order: 1; }
     .controls.wiz .step[data-g="room"]    { order: 2; }
     .controls.wiz .step[data-g="photos"]  { order: 3; }
-    .controls.wiz .step[data-g="look"]    { order: 4; }
+    .controls.wiz .step[data-g="change"]  { order: 4; }
+    .controls.wiz .step[data-g="look"]    { order: 5; }
+    .controls.wiz .focus .fg { grid-template-columns: 1fr; gap: .25rem; }
+    .controls.wiz .focus .fg > span { padding-top: 0; }
     .controls.wiz .step[data-part="note"] { order: 5; border-bottom: 0;
       border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 0; }
     .controls.wiz .step[data-part="go"]   { order: 6; border-top: 0;
@@ -999,6 +1007,16 @@
      other. Same min-width as the two-column layout, so a phone (which stacks
      and uses question cards) is untouched. */
   .col { display: contents; }
+  @media (min-width: 761px) {
+    .deskguide { display: block; margin: 0 0 .2rem; padding: .6rem .8rem; border: 1px solid var(--line);
+      border-radius: 10px; font-size: .86rem; background: var(--bg); }
+    .deskguide b { font-weight: 600; }
+    .deskguide .dg-steps { display: flex; gap: .35rem; margin-top: .45rem; flex-wrap: wrap; }
+    .deskguide .dg-steps span { font-size: .72rem; padding: .18rem .55rem; border-radius: 99px; border: 1px solid var(--line);
+      color: var(--muted); }
+    .deskguide .dg-steps span.done { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
+    .deskguide .dg-steps span.now { border-color: var(--ink); color: var(--ink); font-weight: 600; }
+  }
   @media (min-width: 860px) {
     #v-studio.view { padding: 1.1rem 0 1.3rem; }
     #v-studio .kick { margin-bottom: .3rem; }
@@ -1027,13 +1045,15 @@
     #v-studio .wrap { max-width: 1440px; }
     /* The top bar follows, so its edges line up with the studio's. */
     body:has(#v-studio:not(.hidden)) .top .wrap { max-width: 1440px; }
-    #v-studio .panel-body { grid-template-columns: 560px minmax(0,1fr); }
+    #v-studio .panel-body { grid-template-columns: 640px minmax(0,1fr); }
     #v-studio .controls { flex-direction: row; gap: 1.3rem; overflow-y: visible;
       padding-bottom: 1rem; }
     #v-studio .controls .col { display: flex; flex-direction: column; flex: 1 1 0;
       min-width: 0; }
     #v-studio .controls .step { display: block; }
-    #v-studio .controls .step[data-g="setting"] { display: none; }
+    #v-studio .controls { flex-wrap: wrap; }
+    #v-studio .controls .deskguide, #v-studio .controls .step[data-g="setting"] { flex: 0 0 100%; }
+    #v-studio .controls .step[data-g="setting"] .lab { margin-top: 0; }
     #v-studio .controls #go { position: static; box-shadow: none; margin-top: .6rem; }
     #v-studio .controls .wiz-nav { display: none; }
   }
@@ -1143,10 +1163,20 @@
   .sl figcaption { position: absolute; left: 12px; bottom: 12px; display: flex; gap: .6rem; align-items: center;
     background: rgba(10,10,10,.82); color: #fff; padding: .45rem .8rem; border-radius: 99px; font-size: .85rem; }
   .sl figcaption b { font-weight: 600; }
-  .sl figcaption span { color: #ADADAD; font-size: .72rem; letter-spacing: .1em; }
   .sl.orig figcaption b::after { content: ' · original'; font-weight: 400; color: #ADADAD; }
   .sl-btn { position: absolute; right: 12px; bottom: 12px; background: #fff; color: #0A0A0A; border: 0; border-radius: 99px;
     padding: .5rem .9rem; font: inherit; font-size: .8rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.3); }
+  .swipe-tabs { display: inline-flex; border: 1px solid var(--line); border-radius: 99px; padding: 3px; margin-bottom: 1rem; }
+  .swipe-tabs button { background: none; border: 0; border-radius: 99px; padding: .45rem 1rem; font: inherit; font-size: .85rem;
+    color: var(--muted); cursor: pointer; }
+  .swipe-tabs button.on { background: var(--ink); color: var(--on-ink); }
+  .swipe-track.portrait { grid-auto-columns: min(34%, 26rem); }
+  .swipe-track.portrait .sl { aspect-ratio: 3/4; }
+  .swipe-track.hidden { display: none; }
+  .sl figcaption { flex-direction: column; align-items: flex-start; gap: .1rem; border-radius: 12px; padding: .55rem .85rem; max-width: calc(100% - 9rem); }
+  .sl figcaption .cat-no { font-size: .64rem; letter-spacing: .16em; color: #ADADAD; }
+  .sl figcaption b { font-size: 1rem; }
+  .sl figcaption em { font-style: normal; font-size: .74rem; color: #D4D4D4; }
   .swipe-dots { display: flex; justify-content: center; gap: 6px; margin-top: .9rem; }
   .swipe-dots button { width: 8px; height: 8px; padding: 0; border-radius: 99px; border: 0; background: var(--line); cursor: pointer;
     transition: width .25s, background .25s; }
@@ -1156,6 +1186,7 @@
     .swipe-head { flex-direction: column; align-items: stretch; }
     .swipe-nav { display: none; }
     .swipe-track { grid-auto-columns: 88%; gap: 10px; }
+    .swipe-track.portrait { grid-auto-columns: 78%; }
     .sl { aspect-ratio: 4/3; border-radius: 12px; }
   }
 
@@ -1322,9 +1353,11 @@
                CSS). On anything wider every .step is display:contents, so
                this is the same flat column it always was, and the first
                step and every .q are not shown at all. -->
+          <p class="deskguide" id="deskGuide"></p>
           <div class="step" data-g="setting">
             <h3 class="q">Is this a home or a business?</h3>
             <p class="qhint">It decides which rooms we offer next.</p>
+            <p class="lab">Home or business?</p>
             <div class="pills choice" id="settingPills"></div>
           </div>
 
@@ -1362,6 +1395,15 @@
               </button>
             </div>
             <p class="need" id="need"></p>
+          </div>
+
+          <div class="step" data-g="change">
+            <h3 class="q">What should change?</h3>
+            <p class="qhint">Pick what to work on. Ceilings, walls and woodwork are where a redesign shows most.</p>
+            <p class="lab">What should change?</p>
+            <div class="focus" id="focusBox"></div>
+            <p class="lab">Your furniture</p>
+            <div class="pills" id="furnPills"></div>
           </div>
 
           <div class="step" data-g="final" data-part="note">
@@ -1544,9 +1586,9 @@
   <section class="wrap swipe" aria-labelledby="swipeName">
     <div class="swipe-head">
       <div>
-        <p class="kick">Example · Living room</p>
-        <h2 class="big" id="swipeName">One living room, every way.</h2>
-        <p class="lede">The photo it started from, the redesign, then the same room in each look. Swipe, drag or use the arrows. Tap “Show original” on any look to compare.</p>
+        <p class="kick">The catalogue</p>
+        <h2 class="big" id="swipeName">One room, every way.</h2>
+        <p class="lede">The photo each room started from, then the same room in each look, with what it is made of. Swipe, drag or use the arrows. Tap “Show original” to compare.</p>
       </div>
       <div class="swipe-nav">
         <button type="button" id="swPrev" aria-label="Previous picture">&lsaquo;</button>
@@ -1554,15 +1596,27 @@
         <button type="button" id="swNext" aria-label="Next picture">&rsaquo;</button>
       </div>
     </div>
-    <div class="swipe-track" id="swTrack" tabindex="0" aria-label="Example designs, swipe to browse">
-      <figure class="sl" data-i="0"><img src="static/examples/living/before.jpg" alt="The photo it started from" loading="lazy" draggable="false"><figcaption><b>As it was</b><span>01</span></figcaption></figure>
-      <figure class="sl" data-i="1"><img src="static/examples/living/after.jpg" alt="Warm modern, full redesign" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Redesign</b><span>02</span></figcaption></figure>
-      <figure class="sl" data-i="2"><img src="static/examples/living/japandi.jpg" alt="Same room · Japandi" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Japandi</b><span>03</span></figcaption></figure>
-      <figure class="sl" data-i="3"><img src="static/examples/living/scandinavian.jpg" alt="Same room · Scandinavian" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Scandinavian</b><span>04</span></figcaption></figure>
-      <figure class="sl" data-i="4"><img src="static/examples/living/mid-century.jpg" alt="Same room · Mid-century" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Mid-century</b><span>05</span></figcaption></figure>
-      <figure class="sl" data-i="5"><img src="static/examples/living/industrial.jpg" alt="Same room · Industrial" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Industrial</b><span>06</span></figcaption></figure>
-      <figure class="sl" data-i="6"><img src="static/examples/living/bohemian.jpg" alt="Same room · Bohemian" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Bohemian</b><span>07</span></figcaption></figure>
-      <figure class="sl" data-i="7"><img src="static/examples/living/modern-luxury.jpg" alt="Same room · Modern luxury" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><b>Modern luxury</b><span>08</span></figcaption></figure>
+    <div class="swipe-tabs" id="swTabs" role="tablist" aria-label="Choose a room">
+      <button type="button" role="tab" class="on" aria-selected="true" data-set="living">Living room</button>
+      <button type="button" role="tab" aria-selected="false" data-set="lounge">Family lounge</button>
+    </div>
+    <div class="swipe-track landscape" data-set="living" tabindex="0" aria-label="Living room examples, swipe to browse">
+      <figure class="sl" data-i="0"><img src="static/examples/living/before.jpg" alt="Living room, As it was" loading="lazy" draggable="false"><figcaption><span class="cat-no">01 / 08</span><b>As it was</b><em>The photo it started from</em></figcaption></figure>
+      <figure class="sl" data-i="1"><img src="static/examples/living/after.jpg" alt="Living room, Warm modern" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">02 / 08</span><b>Warm modern</b><em>velvet · walnut · brass · cove light</em></figcaption></figure>
+      <figure class="sl" data-i="2"><img src="static/examples/living/japandi.jpg" alt="Living room, Japandi" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">03 / 08</span><b>Japandi</b><em>pale oak · linen · paper lantern</em></figcaption></figure>
+      <figure class="sl" data-i="3"><img src="static/examples/living/scandinavian.jpg" alt="Living room, Scandinavian" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">04 / 08</span><b>Scandinavian</b><em>birch · wool · soft blue</em></figcaption></figure>
+      <figure class="sl" data-i="4"><img src="static/examples/living/mid-century.jpg" alt="Living room, Mid-century" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">05 / 08</span><b>Mid-century</b><em>walnut · mustard · olive</em></figcaption></figure>
+      <figure class="sl" data-i="5"><img src="static/examples/living/industrial.jpg" alt="Living room, Industrial" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">06 / 08</span><b>Industrial</b><em>exposed brick · leather · black steel</em></figcaption></figure>
+      <figure class="sl" data-i="6"><img src="static/examples/living/bohemian.jpg" alt="Living room, Bohemian" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">07 / 08</span><b>Bohemian</b><em>rattan · terracotta · plants</em></figcaption></figure>
+      <figure class="sl" data-i="7"><img src="static/examples/living/modern-luxury.jpg" alt="Living room, Modern luxury" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/living/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">08 / 08</span><b>Modern luxury</b><em>marble panel · brass · velvet</em></figcaption></figure>
+    </div>
+    <div class="swipe-track portrait hidden" data-set="lounge" tabindex="0" aria-label="Family lounge examples, swipe to browse">
+      <figure class="sl" data-i="0"><img src="static/examples/lounge/before.jpg" alt="Family lounge, As it was" loading="lazy" draggable="false"><figcaption><span class="cat-no">01 / 06</span><b>As it was</b><em>The photo it started from</em></figcaption></figure>
+      <figure class="sl" data-i="1"><img src="static/examples/lounge/warm-natural.jpg" alt="Family lounge, Warm natural" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/lounge/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">02 / 06</span><b>Warm natural</b><em>oak slats · cane panel · jute</em></figcaption></figure>
+      <figure class="sl" data-i="2"><img src="static/examples/lounge/soft-arches.jpg" alt="Family lounge, Soft arches" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/lounge/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">03 / 06</span><b>Soft arches</b><em>arched wall trim · linen · terracotta</em></figcaption></figure>
+      <figure class="sl" data-i="3"><img src="static/examples/lounge/classic.jpg" alt="Family lounge, Classic" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/lounge/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">04 / 06</span><b>Classic</b><em>wall mouldings · gilt frames · olive velvet</em></figcaption></figure>
+      <figure class="sl" data-i="4"><img src="static/examples/lounge/tropical-modern.jpg" alt="Family lounge, Tropical modern" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/lounge/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">05 / 06</span><b>Tropical modern</b><em>palm wallpaper · cove light · coffee nook</em></figcaption></figure>
+      <figure class="sl" data-i="5"><img src="static/examples/lounge/industrial-loft.jpg" alt="Family lounge, Industrial loft" loading="lazy" draggable="false"><img class="sl-orig" src="static/examples/lounge/before.jpg" alt="" loading="lazy"><button type="button" class="sl-btn" aria-pressed="false">Show original</button><figcaption><span class="cat-no">06 / 06</span><b>Industrial loft</b><em>leather · bronze · black steel shelving</em></figcaption></figure>
     </div>
     <div class="swipe-dots" id="swDots" role="tablist" aria-label="Choose a picture"></div>
   </section>
@@ -2280,16 +2334,30 @@
     window.__reelPaint = frame;
   })();
 
-  /* ---- designs: the swipeable example. Native swipe on touch, drag with a
-     mouse, arrows, dots and the keyboard all move the same track. ---- */
+  /* ---- designs: the catalogue. Native swipe on touch, drag with a mouse,
+     arrows, dots and the keyboard all move the visible room's track; the
+     tabs switch rooms. ---- */
   (function () {
-    var track = $('swTrack'); if (!track) return;
-    var slides = Array.prototype.slice.call(track.children), dots = $('swDots'), at = 0;
-    slides.forEach(function (sl, i) {
-      var d = document.createElement('button'); d.type = 'button';
-      d.setAttribute('aria-label', 'Picture ' + (i + 1)); d.onclick = function () { go(i); };
-      dots.appendChild(d);
-    });
+    var tabs = $('swTabs'); if (!tabs) return;
+    var dots = $('swDots'), track = null, slides = [], at = 0;
+    function use(set) {
+      Array.prototype.forEach.call(document.querySelectorAll('.swipe-track'), function (t) {
+        t.classList.toggle('hidden', t.getAttribute('data-set') !== set);
+      });
+      Array.prototype.forEach.call(tabs.children, function (b) {
+        var on = b.getAttribute('data-set') === set;
+        b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on));
+      });
+      track = document.querySelector('.swipe-track[data-set="' + set + '"]');
+      slides = Array.prototype.slice.call(track.children);
+      dots.innerHTML = '';
+      slides.forEach(function (sl, i) {
+        var d = document.createElement('button'); d.type = 'button';
+        d.setAttribute('aria-label', 'Picture ' + (i + 1)); d.onclick = function () { go(i); };
+        dots.appendChild(d);
+      });
+      track.scrollLeft = 0; mark();
+    }
     function go(i) {
       i = Math.max(0, Math.min(slides.length - 1, i));
       var sl = slides[i];
@@ -2305,38 +2373,42 @@
       Array.prototype.forEach.call(dots.children, function (d, i) { d.classList.toggle('on', i === at); });
       $('swPrev').disabled = at === 0; $('swNext').disabled = at === slides.length - 1;
     }
-    var t = null;
-    track.addEventListener('scroll', function () { cancelAnimationFrame(t); t = requestAnimationFrame(mark); }, { passive: true });
-    $('swPrev').onclick = function () { go(at - 1); };
-    $('swNext').onclick = function () { go(at + 1); };
-    track.addEventListener('keydown', function (e) {
-      if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
-      if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
-    });
-    /* mouse drag; touch uses the browser's own swipe */
-    var x0 = null, s0 = 0, i0 = 0, moved = false;
-    track.addEventListener('pointerdown', function (e) {
-      if (e.pointerType !== 'mouse' || e.target.closest('.sl-btn')) return;
-      x0 = e.clientX; s0 = track.scrollLeft; i0 = at; moved = false; track.classList.add('dragging');
+    var t = null, x0 = null, s0 = 0, i0 = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('.swipe-track'), function (tr) {
+      tr.addEventListener('scroll', function () {
+        if (tr !== track) return; cancelAnimationFrame(t); t = requestAnimationFrame(mark);
+      }, { passive: true });
+      tr.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowRight') { e.preventDefault(); go(at + 1); }
+        if (e.key === 'ArrowLeft') { e.preventDefault(); go(at - 1); }
+      });
+      /* mouse drag; touch uses the browser's own swipe */
+      tr.addEventListener('pointerdown', function (e) {
+        if (e.pointerType !== 'mouse' || e.target.closest('.sl-btn')) return;
+        x0 = e.clientX; s0 = tr.scrollLeft; i0 = at; tr.classList.add('dragging');
+      });
+      /* Show original: fades the photo it started from over the look */
+      tr.addEventListener('click', function (e) {
+        var b = e.target.closest('.sl-btn'); if (!b) return;
+        var sl = b.closest('.sl'), on = !sl.classList.contains('orig');
+        sl.classList.toggle('orig', on); b.setAttribute('aria-pressed', String(on));
+        b.textContent = on ? 'Show the design' : 'Show original';
+      });
     });
     window.addEventListener('pointermove', function (e) {
-      if (x0 === null) return;
-      if (Math.abs(e.clientX - x0) > 4) moved = true;
-      track.scrollLeft = s0 - (e.clientX - x0);
+      if (x0 === null) return; track.scrollLeft = s0 - (e.clientX - x0);
     });
     window.addEventListener('pointerup', function (e) {
       if (x0 === null) return;
       var dx = e.clientX - x0; x0 = null; track.classList.remove('dragging');
       go(Math.abs(dx) > 40 ? i0 + (dx < 0 ? 1 : -1) : i0);
     });
-    /* Show original: fades the photo it started from over the look */
-    track.addEventListener('click', function (e) {
-      var b = e.target.closest('.sl-btn'); if (!b) return;
-      var sl = b.closest('.sl'), on = !sl.classList.contains('orig');
-      sl.classList.toggle('orig', on); b.setAttribute('aria-pressed', String(on));
-      b.textContent = on ? 'Show the design' : 'Show original';
+    $('swPrev').onclick = function () { go(at - 1); };
+    $('swNext').onclick = function () { go(at + 1); };
+    tabs.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-set]'); if (b) use(b.getAttribute('data-set'));
     });
-    mark();
+    use('living');
   })();
 
   /* ---- project: cards per space, each opens every photo with a slider ---- */
@@ -3429,6 +3501,7 @@
       ? 'New furniture and finishes. Two photos, wide and from a corner — '
         + 'it can only redesign what is actually in frame.'
       : 'Same furniture, new finish. One photo.';
+    deskGuide();
     wizSync();
   }
   function say(t, bad) {
@@ -4352,6 +4425,8 @@
       })));
     }
     f.append('extra_prompt', $('text').value);
+    f.append('focus', focusSel.join(','));
+    f.append('furniture', furniture.id);
 
     try {
       var r = await fetch(api('/api/generate'), { method: 'POST', body: f, credentials: 'include' });
@@ -4630,8 +4705,62 @@
      one ended, and the last card lists them as chips you can tap to change.
      Once a run starts the results move above the cards (.has-run).
      ------------------------------------------------------------------ */
+  /* ---- what should change: the client's brief, built from taps. The firm
+     does fit-out (ceilings, walls, woodwork) more than furniture, so those
+     come first and are picked by default; a person who never writes a good
+     prompt still gets a good brief. Sent as `focus` and `furniture`. ---- */
+  var FOCUS_GROUPS = [
+    { name: 'Ceiling',  items: [['false-ceiling', 'False ceiling'], ['cove-light', 'Cove lighting']] },
+    { name: 'Walls',    items: [['wall-colour', 'New colour'], ['wallpaper', 'Wallpaper'], ['panelling', 'Panelling or fluting']] },
+    { name: 'Woodwork', items: [['tv-unit', 'TV unit'], ['storage', 'Storage and wardrobes'], ['shelving', 'Shelving']] },
+    { name: 'Floor',    items: [['floor', 'New flooring'], ['rug', 'New rug']] },
+    { name: 'Light',    items: [['warm-light', 'Warmer light'], ['fixtures', 'New light fittings']] },
+    { name: 'Curtains', items: [['curtains', 'New curtains']] }
+  ];
+  var FURNITURE_MODES = [
+    { id: 'keep',    name: 'Keep my furniture' },
+    { id: 'restyle', name: 'Keep it, new fabric' },
+    { id: 'replace', name: 'Replace it' }
+  ];
+  var focusSel = ['false-ceiling', 'cove-light', 'panelling', 'tv-unit', 'warm-light', 'curtains'];
+  var furniture = FURNITURE_MODES[1];
+  function drawFocus() {
+    $('focusBox').innerHTML = FOCUS_GROUPS.map(function (g) {
+      return '<div class="fg"><span>' + g.name + '</span><div class="pills">' + g.items.map(function (it) {
+        return '<button type="button" class="pill' + (focusSel.indexOf(it[0]) >= 0 ? ' on' : '') +
+          '" data-focus="' + it[0] + '" aria-pressed="' + (focusSel.indexOf(it[0]) >= 0) + '">' + it[1] + '</button>';
+      }).join('') + '</div></div>';
+    }).join('');
+  }
+  $('focusBox').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-focus]'); if (!b) return;
+    var id = b.getAttribute('data-focus'), at = focusSel.indexOf(id);
+    if (at >= 0) focusSel.splice(at, 1); else focusSel.push(id);
+    drawFocus(); refresh();
+  });
+  drawFocus();
+  pillRow($('furnPills'), FURNITURE_MODES, furniture, function (x) { furniture = x; refresh(); }, true);
+
+  /* ---- laptop: one line that says where you are and what comes next ---- */
+  function deskGuide() {
+    if (!focusSel || !$('deskGuide')) return;
+    var photos = haveEnough();
+    var steps = [
+      ['Space', true], ['Photos', photos], ['What changes', true],
+      ['Look', true], ['Draw', false]
+    ];
+    var next = !photos
+      ? (shots.length || currentPhotoBlob ? 'Add one more photo from another corner (or pick Light restyle).' : 'Add a photo of the room.')
+      : 'Check what should change and pick a look, then press <b>Reimagine this room</b>.';
+    var at = photos ? 4 : 1;
+    $('deskGuide').innerHTML = '<b>Step ' + (at + 1) + ' of 5.</b> ' + next + '<span class="dg-steps">' +
+      steps.map(function (st, i) {
+        return '<span class="' + (i < at ? 'done' : (i === at ? 'now' : '')) + '">' + (i + 1) + ' ' + st[0] + '</span>';
+      }).join('') + '</span>';
+  }
+
   var WIZ_KEY = 'second-draft-answers';
-  var WIZ_STEPS = ['setting', 'depth', 'room', 'photos', 'look', 'final'];
+  var WIZ_STEPS = ['setting', 'depth', 'room', 'photos', 'change', 'look', 'final'];
   var SETTINGS = [
     { id: 'home',     name: 'Home' },
     { id: 'business', name: 'Business' }
@@ -4711,6 +4840,7 @@
     var items = [
       ['setting', wiz.setting === 'business' ? 'Business' : 'Home'],
       ['depth', depth.name], ['room', room.name], ['look', style.name],
+      ['change', focusSel.length + (focusSel.length === 1 ? ' change' : ' changes')],
       ['photos', n + (n === 1 ? ' photo' : ' photos')]
     ];
     $('wizSum').innerHTML = items.map(function (it) {
@@ -4779,8 +4909,8 @@
   function wizApply() {
     wiz.on = Boolean(MQ && MQ.matches);
     $('controls').classList.toggle('wiz', wiz.on);
-    if (wiz.on) { wizFillRooms(); wizShow(false); }
-    else if (wiz.filled) { wizRestoreRooms(); }
+    wizFillRooms();
+    if (wiz.on) { wizShow(false); }
     wiz.filled = wiz.on;
   }
   // Results above the questions, so nobody scrolls to find what they asked
