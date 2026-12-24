@@ -1842,7 +1842,7 @@
     <div class="cmp-wrap">
       <table class="cmp">
         <thead><tr><th></th><th>Free</th><th>Pro</th><th>Plus</th></tr></thead>
-        <tbody><tr class="grp"><th colspan="4">Designs</th></tr><tr><th scope="row">Designs per day</th><td>20</td><td>60</td><td>150</td></tr><tr><th scope="row">Designs per run</th><td>1 to 3</td><td>1 to 3</td><td>1 to 3</td></tr><tr><th scope="row">Image quality</th><td>Standard</td><td>High</td><td>Highest</td></tr><tr><th scope="row">Full redesign and light restyle</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Home and business spaces, every look or your own brief</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Checked against your photo before you see it</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Changing one spot</th></tr><tr><th scope="row">Circle an area or type a change</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Before and after compare, and download</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Saving and sharing</th></tr><tr><th scope="row">Saved history of your designs and chats</th><td>With an account</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Send a design to a designer on WhatsApp</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Support</th></tr><tr><th scope="row">Priority replies</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Early access to new features</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Coming soon</th></tr><tr><th scope="row">3D room view and walkthrough</th><td class="no">&mdash;</td><td>Soon</td><td>Soon</td></tr><tr><th scope="row">Whole-home projects: every room in one scheme</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr><tr><th scope="row">Team seats for design firms</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr></tbody>
+        <tbody><tr class="grp"><th colspan="4">Designs</th></tr><tr><th scope="row">Designs per day</th><td>20</td><td>60</td><td>150</td></tr><tr><th scope="row">Designs per run</th><td>1 to 3</td><td>1 to 3</td><td>1 to 3</td></tr><tr><th scope="row">Image quality</th><td>Standard</td><td>High</td><td>Highest</td></tr><tr><th scope="row">Full redesign and light restyle</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Home and business spaces, every look or your own brief</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Checked against your photo before you see it</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Changing one spot</th></tr><tr><th scope="row">Circle an area or type a change</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Before and after compare, and download</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Saving and sharing</th></tr><tr><th scope="row">Saved history of your designs and chats</th><td>With an account</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Contact us about a design</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Support</th></tr><tr><th scope="row">Priority replies</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Early access to new features</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Coming soon</th></tr><tr><th scope="row">3D room view and walkthrough</th><td class="no">&mdash;</td><td>Soon</td><td>Soon</td></tr><tr><th scope="row">Whole-home projects: every room in one scheme</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr><tr><th scope="row">Team seats for design firms</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr></tbody>
       </table>
     </div>
 
@@ -2293,8 +2293,44 @@
       return true;
     }
     window.__speak = speak;
+    /* Paid plans, when payments are switched on: Dodo's own page takes the
+       card. Coming back grants nothing; the plan arrives with the session. */
+    var PAID = ['pro', 'plus'];
+    function planNote(t) { $('planNote').textContent = t; }
+    window.__plans = function () {
+      Array.prototype.forEach.call(document.querySelectorAll('.js-plan'), function (b) {
+        var n = b.getAttribute('data-plan');
+        b.textContent = account && PAID.indexOf(account.tier) >= 0
+          ? (account.tier === n.toLowerCase() ? 'Manage plan' : 'Switch to ' + n) : 'Get ' + n;
+      });
+    };
+    async function pay(b) {
+      var has = account && PAID.indexOf(account.tier) >= 0;
+      if (!account) { planNote('Sign in first, so the plan goes on your account.'); $('login').onclick(); return; }
+      var f = new FormData();
+      if (!has) { f.append('plan', b.getAttribute('data-plan').toLowerCase()); f.append('period', yearly ? 'year' : 'month'); }
+      b.disabled = true; planNote('Opening the secure payment page…');
+      try {
+        var r = await fetch(api(has ? '/api/billing' : '/api/checkout'), { method: 'POST', body: f, credentials: 'include' });
+        var d = await readJson(r);
+        if (!r.ok) throw new Error(typeof d.detail === 'string' ? d.detail : 'The payment page did not open.');
+        location.href = d.url;
+      } catch (e) { planNote((e && e.message) || 'The payment page did not open.'); }
+      b.disabled = false;
+    }
+    if (/[?&]paid=1/.test(location.search)) {
+      history.replaceState(null, '', location.pathname + location.hash);
+      planNote('Checking your payment…');
+      var tries = 0;
+      (function wait() {
+        if (account && PAID.indexOf(account.tier) >= 0) { planNote('Your ' + tier.label + ' plan is on. Thank you.'); return; }
+        if (tries++ > 9) { planNote('No plan yet. If you paid, it turns on as soon as the payment is confirmed. If you did not, nothing was charged.'); return; }
+        setTimeout(function () { loadSession().then(wait); }, 2000);
+      })();
+    }
     document.addEventListener('click', function (e) {
       var plan = e.target.closest('.js-plan');
+      if (plan && payOn) { pay(plan); return; }
       if (plan) {
         var text = 'Hi ' + ((contact && contact.business) || 'there') + ', I would like the ' +
           plan.getAttribute('data-plan') + ' plan on Second Draft (' + (yearly ? 'yearly' : 'monthly') + ').';
@@ -2990,7 +3026,7 @@
   // that needs an access code still shows Sign in, since that is how it opens.
   var SIGN_IN_OFF = false;
   function signInVisible() { return !SIGN_IN_OFF || needsCode || Boolean(account); }
-  var tier = null;
+  var tier = null, payOn = false;
   // A WhatsApp number to hand finished designs to, when the deployment has
   // one. Null means nobody is set to answer, so the button never shows.
   var contact = null;
@@ -3022,6 +3058,7 @@
         googleReady = Boolean(s.google_available);
         tier = s.tier || null;
         contact = s.contact || null;
+        payOn = Boolean(s.payments); window.__plans();
         applyTierCap();
         showDoor();
         if (historyOpen) { loadHistoryPanel(); }
@@ -3031,7 +3068,7 @@
            anyone in or save anything. Say so, rather than let the form fail. */
         noServer = true;
         needsCode = false; signedIn = true; account = null;
-        tier = null;
+        tier = null; payOn = false;
         applyTierCap();
         showDoor();
       });

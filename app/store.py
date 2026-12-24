@@ -84,13 +84,17 @@ class User(Base):
     password_hash: Mapped[str | None] = mapped_column(String(255), default=None)
     google_id: Mapped[str | None] = mapped_column(String(64), unique=True,
                                                   index=True, default=None)
-    # What this account is allowed to draw at — see config.TIERS. No payments
-    # yet, so this is set by hand in the database; the column exists so that
-    # is already where quality and design count are read from, not from one
+    # What this account is allowed to draw at — see config.TIERS. A paid
+    # plan is set by app/payments.py when Dodo confirms it. This column is
+    # where quality and design count are read from, not from one
     # Settings value shared by everyone who opens the studio.
     tier: Mapped[str] = mapped_column(String(16), default="free")
     # "customer" (a person redesigning their own space) or "firm" (an interior
     # or fit-out business, which also gives a company name). Chosen at sign-up.
+    # The subscription that pays for `tier`, and when we last heard about it.
+    sub_id: Mapped[str | None] = mapped_column(String(64), index=True, default=None)
+    sub_at: Mapped[str | None] = mapped_column(String(40), default=None)
+    customer_id: Mapped[str | None] = mapped_column(String(64), default=None)
     kind: Mapped[str] = mapped_column(String(16), default="customer")
     company: Mapped[str] = mapped_column(String(160), default="")
     created_at: Mapped[dt.datetime] = mapped_column(DateTime(timezone=True),
@@ -294,6 +298,10 @@ def _add_missing_columns(sync_conn) -> None:
             sync_conn.execute(text(
                 "ALTER TABLE users ADD COLUMN company VARCHAR(160) "
                 "DEFAULT ''"))
+        for name, size in (("sub_id", 64), ("sub_at", 40), ("customer_id", 64)):
+            if name not in existing:
+                sync_conn.execute(text(
+                    f"ALTER TABLE users ADD COLUMN {name} VARCHAR({size})"))
 
 
 async def create_tables() -> None:

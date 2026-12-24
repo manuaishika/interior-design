@@ -117,9 +117,9 @@ class TestThePricingPageSellsWhatExists:
             assert f">{gone}<" not in pricing and f"<li>{gone}</li>" not in pricing
 
     def test_paid_plans_go_to_a_message_not_a_checkout(self):
-        """There is no payment provider connected, so Get Pro and Get Plus
-        open WhatsApp with the plan typed in, and say so when there is no
-        number. Nothing here may pretend to take a payment."""
+        """Until payments are switched on, Get Pro and Get Plus open WhatsApp
+        with the plan typed in, and say so when there is no number. The page
+        itself never takes a card: Dodo's own page does."""
         pricing = page()[page().index('id="v-pricing"'):page().index("</main>", page().index('id="v-pricing"'))]
         assert pricing.count('class="cta js-plan"') == 2
         for fake in ("stripe", "razorpay", "checkout", "<form"):

@@ -126,6 +126,16 @@ class Settings(BaseSettings):
     # international form (971501234567 — any spaces or "+" are stripped).
     # Blank and the button does not appear.
     whatsapp_number: str = ""
+    # --- paid plans (Dodo Payments) -----------------------------------------
+    # All six or nothing: see payments.configured. "test" takes test cards only.
+    dodo_mode: str = "test"
+    dodo_api_key: str = ""
+    dodo_webhook_key: str = ""
+    dodo_pro_monthly: str = ""
+    dodo_pro_yearly: str = ""
+    dodo_plus_monthly: str = ""
+    dodo_plus_yearly: str = ""
+
     # Named in the message WhatsApp opens with, nowhere else.
     business_name: str = "Eleganza Interiors"
     # What the cost estimate is priced in, and for where. A budget in rupees
@@ -276,6 +286,9 @@ class Settings(BaseSettings):
 # turns into an open bill.
 TIERS: dict[str, dict] = {
     "free":     {"quality": "medium", "variants": 3, "label": "Free", "daily": 20},
+    # What the pricing page sells. Set by app/payments.py, never by hand.
+    "pro":      {"quality": "high",   "variants": 3, "label": "Pro", "daily": 60},
+    "plus":     {"quality": "xhigh",  "variants": 3, "label": "Plus", "daily": 150},
     "room":     {"quality": "high",   "variants": 3, "label": "One Room", "daily": None},
     "home":     {"quality": "high",   "variants": 4, "label": "Whole Home", "daily": None},
     "studio":   {"quality": "xhigh",  "variants": 4, "label": "Studio", "daily": None},

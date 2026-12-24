@@ -25,7 +25,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
 
-from . import auth, catalogue, google_login, store
+from . import auth, catalogue, google_login, payments, store
 from .openai_images import image_models as openai_images_chain
 from urllib.parse import quote, unquote
 
@@ -382,6 +382,7 @@ async def session_state(request: Request):
         "google_available": google_login.configured(settings),
         "tier": _tier_card(tier),
         "contact": _contact(settings),
+        "payments": payments.configured(settings),
     }
 
 
@@ -392,6 +393,76 @@ def _contact(settings) -> dict | None:
     if not number:
         return None
     return {"whatsapp": number, "business": settings.business_name}
+
+
+def _site(request: Request) -> str:
+    scheme = "https" if auth.over_https(request) else request.url.scheme
+    return f"{scheme}://{request.url.netloc}"
+
+
+async def _payer(request: Request, settings: Settings, db):
+    if not payments.configured(settings):
+        raise HTTPException(503, "Paid plans are not open yet.")
+    who = auth.current_user_id(request, settings)
+    user = await store.by_id(db, who) if who is not None else None
+    if user is None:
+        raise HTTPException(401, "Sign in first, so the plan goes on your account.")
+    return user
+
+
+@app.post("/api/checkout")
+async def checkout(request: Request, plan: str = Form(...), period: str = Form("month")):
+    """The address of Dodo's payment page for one plan."""
+    settings = get_settings()
+    if plan not in payments.PLANS or period not in payments.PERIODS:
+        raise HTTPException(400, "Choose Pro or Plus.")
+    async with store.session() as db:
+        user = await _payer(request, settings, db)
+        if user.tier in payments.PLANS and user.sub_id:
+            # A second checkout would bill them twice.
+            raise HTTPException(409, "You already have a plan. Use Manage plan to change it.")
+        try:
+            url = await payments.checkout_url(
+                settings, user, plan, period, _site(request) + "/?paid=1#/pricing")
+        except payments.PaymentError as exc:
+            raise HTTPException(502, str(exc)) from exc
+    return {"url": url}
+
+
+@app.post("/api/billing")
+async def billing(request: Request):
+    """The address of the page where someone changes or cancels their plan."""
+    settings = get_settings()
+    async with store.session() as db:
+        user = await _payer(request, settings, db)
+        if not user.customer_id:
+            raise HTTPException(404, "There is no paid plan on this account.")
+        try:
+            return {"url": await payments.portal_url(settings, user.customer_id)}
+        except payments.PaymentError as exc:
+            raise HTTPException(502, str(exc)) from exc
+
+
+@app.post("/api/webhooks/dodo", include_in_schema=False)
+async def dodo_webhook(request: Request):
+    """Dodo telling us a plan started, renewed or ended. Signed, or refused.
+    A database error is left to become a 500, so Dodo sends it again."""
+    settings = get_settings()
+    if not payments.configured(settings):
+        raise HTTPException(404)
+    body = await request.body()
+    if len(body) > 256 * 1024 or not payments.verify(settings.dodo_webhook_key, request.headers, body):
+        raise HTTPException(401, "Bad signature")
+    try:
+        event = json.loads(body)
+    except ValueError as exc:
+        raise HTTPException(400, "Not JSON") from exc
+    if not isinstance(event, dict):
+        raise HTTPException(400, "Not an event")
+    async with store.session() as db:
+        did = await payments.apply(db, settings, event)
+    log.info("Dodo %s: %s", event.get("type"), did)
+    return {"received": True}
 
 
 @app.post("/api/signup")
@@ -461,8 +532,7 @@ async def logout(response: Response):
 
 def _redirect_uri(request: Request) -> str:
     """Must match, character for character, what is registered with Google."""
-    scheme = "https" if auth.over_https(request) else request.url.scheme
-    return f"{scheme}://{request.url.netloc}/api/auth/google/callback"
+    return _site(request) + "/api/auth/google/callback"
 
 
 @app.get("/api/auth/google")
