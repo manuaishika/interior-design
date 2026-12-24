@@ -63,10 +63,10 @@ def test_how_it_works_has_the_draggable_walkthrough_and_home_has_the_video():
         how = text[text.index('id="v-how"'):text.index('id="v-pricing"')]
         assert 'id="reelPhoto"' in how and "sliderDrag(photo)" in text
         home = text[text.index('id="v-home"'):text.index('id="v-studio"')]
-        assert "static/videos/one-room-five-looks.mp4" in home
+        assert "static/videos/second-draft-film.mp4" in home
         designs = text[text.index('id="v-designs"'):text.index('id="v-how"')]
         assert 'id="reel"' not in designs and 'id="catPic"' in designs
-    for name in ("one-room-five-looks.mp4", "one-room-five-looks.jpg"):
+    for name in ("second-draft-film.mp4", "second-draft-film.jpg"):
         assert (root / "static" / "videos" / name).exists()
         assert (root / "docs" / "static" / "videos" / name).exists()
 

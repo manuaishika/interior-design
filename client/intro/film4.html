@@ -21,6 +21,32 @@ h2,.big{font-family:"Schibsted Grotesk",sans-serif;font-weight:700;letter-spacin
 @keyframes up{from{opacity:0;transform:translateY(3vh)}to{opacity:1;transform:none}}
 @keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}} @keyframes run{0%{left:0;opacity:1}97%{opacity:1}100%{left:100%;opacity:0}}
 @keyframes push{from{transform:scale(1)}to{transform:scale(1.05)}} @keyframes tap{0%,100%{transform:none;box-shadow:none}45%{transform:scale(.95);box-shadow:0 0 6vh rgba(255,255,255,.6)}}
+
+/* Tall version (9:16): picture on top, words under it, clear of the bars that WhatsApp and Instagram draw at both ends. */
+.q,.end{display:none}
+@media (max-aspect-ratio:1/1){
+ .q,.end{display:block;position:absolute;inset:0}
+ .photo{left:0;top:0;width:100vw;height:66vh;aspect-ratio:auto;border-radius:0} .photo img{object-position:50% 72%}
+ .tag{top:12vh;font-size:3vw;padding:1.3vw 3vw}
+ .side{left:6.5vw;right:6.5vw;top:68.5vh;bottom:auto;display:block}
+ .side h2{font-size:8.2vw;white-space:nowrap} .side p{font-size:3.9vw;margin-top:1.8vw;white-space:nowrap}
+ .pal{width:auto;height:8.5vw;margin-top:3.4vw;border-radius:2vw}
+ .side.cst{top:auto;bottom:12vh} .card{width:auto;padding:5vw 5.4vw 4.6vw;border-radius:3.4vw} .card h2{font-size:6.4vw;margin-bottom:2vw}
+ .rw{font-size:3.9vw;padding:2.2vw 0} .tot{font-size:3.4vw;padding-top:2.6vw} .tot div{height:9.6vw} .tot b{font-size:8vw} .card small{font-size:3vw}
+ .cu{display:inline-block;margin-top:4vw;font-size:4.8vw;padding:2.8vw 7vw}
+ .mid{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;flex-direction:column}
+ .big{font-size:19vw} .mid p{color:#A8A8A8;font-size:4.2vw;margin-top:4vw}
+ .shot{position:relative;width:84vw;height:84vw;border-radius:5vw;overflow:hidden;box-shadow:0 0 0 1.4vw #1d1d1d,0 0 16vw rgba(255,255,255,.06)} .shot img{width:100%;height:100%;object-fit:cover}
+ .btn{position:absolute;left:50%;bottom:5vw;width:14vw;height:14vw;margin-left:-7vw;border-radius:50%;background:#fff;box-shadow:0 0 0 1vw rgba(255,255,255,.4)} .fl{position:absolute;inset:0;background:#fff;opacity:0}
+ .br{position:absolute;left:8vw;top:21vh;font-weight:600;font-size:4vw} .br::before{content:'●';font-size:2.4vw;margin-right:2vw;vertical-align:.5vw}
+ .pn{position:absolute;left:6.5vw;right:6.5vw;top:26vh;min-height:42vh;background:#DAD6D0;color:#0A0A0A;border-radius:5vw;padding:7vw 6vw 5vw} .pn h2{font-size:7.2vw;margin-bottom:6vw;white-space:nowrap}
+ .op{position:relative;background:#0A0A0A;color:#fff;border-radius:3vw;padding:5vw 4.4vw;font-size:5vw;font-weight:600;margin-bottom:3.4vw;overflow:hidden} .op small{display:block;font-weight:400;font-size:3.7vw;opacity:.75;margin-top:1.2vw}
+ .op u{position:absolute;inset:0;background:#fff;color:#0A0A0A;text-decoration:none;padding:inherit;border-radius:3vw;box-shadow:inset 0 0 0 .5vw #0A0A0A} .two{display:grid;grid-template-columns:1fr 1fr;gap:0 3.4vw}
+ .num{position:relative;height:30vw} .num b{position:absolute;inset:0;text-align:center;font-family:"Schibsted Grotesk";font-size:26vw;line-height:30vw}
+ .go{background:#fff;border-radius:20vw;text-align:center;font-weight:600;font-size:5.4vw;padding:4.6vw;margin-top:9vw;box-shadow:inset 0 0 0 .4vw #0A0A0A}
+   .ck{position:absolute;left:8vw;top:33vh} .ck div{font-size:5.1vw;white-space:nowrap;font-weight:500;margin-bottom:7vw} .ck i{display:inline-grid;place-items:center;width:7.4vw;height:7.4vw;border-radius:50%;background:#fff;color:#000;font-style:normal;font-size:4vw;margin-right:4vw}
+ .lv{position:absolute;left:0;top:0;width:100vw;height:66vh;overflow:hidden} .lv img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+}
 </style></head><body><script>
 const E='../../static/examples/';
 const el=(h,p=document.body)=>{const d=document.createElement('div');d.innerHTML=h.trim();return p.appendChild(d.firstChild)};
@@ -52,7 +78,7 @@ room(12,29,'lounge','Another room.<br>Same idea.','The ceiling, the window and t
 ].map((l,i)=>({...l,t:14+i*2,e:16+i*2})));
 /* the last look's own prices, adding up as each one lands */
 const R=[['Main wall',3500,7000],['Built-in joinery',6000,11000],['Seating',6000,12000],['Ceiling light',2000,4500],['Table, rug and fitting',8000,14000]],f=n=>n.toLocaleString('en-US');
-const cw=an(el('<div class="side"><div class="card"><h2>What it would cost</h2></div></div>'),'up .4s 20.05s','out .25s 25.75s forwards'),cd=cw.firstChild;
+const cw=an(el('<div class="side cst"><div class="card"><h2>What it would cost</h2></div></div>'),'up .4s 20.05s','out .25s 25.75s forwards'),cd=cw.firstChild;
 R.forEach((r,i)=>an(el(`<div class="rw"><span>${r[0]}</span><span>AED ${f(r[1])} – ${f(r[2])}</span></div>`,cd),`up .3s ${20.5+i*.5}s`));
 const tt=an(el('<div class="tot">Total, adding up<div></div></div>',cd),'in .3s 20.5s');let a=0,b=0;
 R.forEach((r,i)=>{a+=r[1];b+=r[2];an(el(`<b>AED ${f(a)} – ${f(b)}</b>`,tt.lastChild),`in .01s ${20.5+i*.5}s`,...(i<R.length-1?[`out .01s ${21+i*.5}s forwards`]:[]))});
@@ -60,4 +86,27 @@ an(el('<small>Example estimate. Not a quotation.</small>',cd),'in .3s 23.2s');
 /* contact */
 const k=an(el('<div class="abs" style="inset:0"><div class="side"><h2>Then build it<br>for real.</h2><div class="cu">Contact us</div></div></div>'),'in .25s 26s','out .2s 28.75s forwards');
 an(k.querySelector('h2'),'up .4s 26.1s');k.querySelector('.cu').style.animation='up .4s 26.5s both, tap .5s 27.5s';
+
+/* Tall version only: film 3's opening and end title, laid out again for a phone screen. The part above moves to 19 s. */
+if(innerHeight>innerWidth){
+ document.getAnimations().forEach(x=>x.effect.updateTiming({delay:x.effect.getTiming().delay+19000}));
+ const V=E+'living/',Q=(a,b,h)=>an(el(`<div class="q">${h}</div>`),`in .2s ${a}s`,`out .18s ${b-.18}s forwards`);
+ const m=Q(.4,2,'<div class="mid"><h2 class="big">One<br>photo.</h2></div>');an(m.querySelector('h2'),'up .5s .5s');
+ const s=Q(2,4,`<div class="mid"><div class="shot"><img src="${V}before.jpg"><div class="btn"></div><div class="fl"></div></div></div>`);
+ an(s.querySelector('.shot'),'up .45s 2s');s.querySelector('.btn').style.animation='tap .4s 3s both';s.querySelector('.fl').style.animation='flash .5s 3.15s both';
+ document.head.appendChild(document.createElement('style')).textContent='@keyframes flash{0%,100%{opacity:0}20%{opacity:.9}}';
+ const op=(n,x,t)=>`<div class="op">${n}${x?'<small>'+x+'</small>':''}${t?`<u data-t="${t}">${n}${x?'<small>'+x+'</small>':''}</u>`:''}</div>`;
+ const pn=(a,b,h,c)=>{const e=Q(a,b,`<div class="br">Second Draft</div><div class="pn"><h2>${h}</h2>${c}</div>`);an(e.querySelector('.pn'),`up .35s ${a}s`);e.querySelectorAll('[data-t]').forEach(u=>an(u,`in .1s ${u.dataset.t}s`));return e};
+ pn(4,6,'Home or business?',op('Home','',5)+op('Business'));
+ pn(6,8,'How far are we going?',op('Full redesign','New furniture, walls, ceiling, light',7)+op('Light restyle','Keep the furniture, new finishes'));
+ pn(8,10,'What should change?','<div class="two">'+op('Ceiling','',8.5)+op('Walls','',8.85)+op('Woodwork','',9.2)+op('Floor')+op('Light','',9.55)+op('Curtains')+'</div>');
+ const n=pn(10,12,'How many designs?','<div class="num"><b>1</b><b>2</b><b>3</b></div><div class="go">Reimagine this room</div>'),N=n.querySelectorAll('.num b');
+ an(N[0],'out .01s 10.6s forwards');an(N[1],'in .01s 10.6s','out .01s 11s forwards');an(N[2],'in .01s 11s');n.querySelector('.go').style.animation='tap .4s 11.45s both';
+ const c=Q(12,14,'<div class="br">Second Draft</div><div class="ck">'+['Reading the room','Planning every layer','Drawing','Checking against your photo'].map(x=>`<div><i>✓</i>${x}</div>`).join('')+'</div>');
+ c.querySelectorAll('.ck div').forEach((d,i)=>an(d,`up .3s ${12.15+i*.42}s`));
+ const l=Q(14,19,`<div class="lv"><img src="${V}before.jpg"><img class="af" src="${V}after.jpg"><div class="ln"></div><div class="tag" style="left:4vw">BEFORE</div><div class="tag" style="right:4vw">AFTER</div></div><div class="side"><h2>Your room today.</h2></div><div class="side s2"><h2 style="white-space:normal">Same room.<br>New life.</h2></div>`);
+ an(l.querySelector('.af'),'wipe 1s 16s');an(l.querySelector('.ln'),'run 1s 16s forwards');const g=l.querySelectorAll('.tag');an(g[0],'in .3s 14.1s','out .2s 16.2s forwards');an(g[1],'in .3s 16.9s');
+ an(l.querySelector('.side'),'up .4s 14.1s','out .2s 15.9s forwards');an(l.querySelector('.s2'),'up .45s 16.8s');
+ const z=an(el('<div class="end"><div class="mid"><h2 class="big" style="font-size:14.5vw">Second Draft.</h2><p>Your room, its second draft.</p></div></div>'),'in .2s 48s');an(z.querySelector('h2'),'up .5s 48.05s');an(z.querySelector('p'),'up .5s 49s');
+}
 </script></body></html>
