@@ -168,3 +168,21 @@ def test_the_catalogue_prices_every_design_and_says_it_is_an_example():
     designs = text[text.index('id="v-designs"'):text.index('id="v-how"')]
     assert "Example figures" in designs and "not a quotation" in designs
     assert "Contact us" in designs
+
+
+def test_the_first_page_video_is_sized_to_the_page():
+    """Its three rules once went out with an unrelated block, and the video
+    pushed the first page wider than a phone."""
+    from pathlib import Path
+    text = (Path(__file__).resolve().parent.parent / "static" / "showcase.html").read_text()
+    assert ".vid video { width: 100%;" in text
+
+
+def test_how_it_works_is_a_stack_of_cards_that_talk():
+    from pathlib import Path
+    text = (Path(__file__).resolve().parent.parent / "static" / "showcase.html").read_text()
+    how = text[text.index('id="v-how"'):text.index('id="v-pricing"')]
+    assert how.count('class="pcd"') == 6
+    assert how.count('class="you') >= 6 and how.count('class="us') >= 6
+    # the sums in the conversation are the catalogue's own
+    assert "36,500 to 66,000" in how and "31,500 to 57,000" in how

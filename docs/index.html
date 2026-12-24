@@ -726,11 +726,30 @@
   /* ---------- how it works ---------- */
   /* One column, at a readable measure. This was two, with a pair of large
      drawings filling the other half that illustrated none of it. */
-  .passes { display: grid; gap: 0; max-width: 60ch; margin-top: 2.8rem; }
-  .pass { border-top: 1px solid var(--line); padding: 1.1rem 0 1.4rem; }
-  .pass .n { font-size: .68rem; letter-spacing: .18em; color: var(--clay); font-weight: 600; }
-  .pass h3 { font-size: 1.4rem; margin: .45rem 0 .4rem; }
-  .pass p { margin: 0; color: var(--muted); font-size: .89rem; }
+  /* How it works: cards that stack as you scroll. Each one stays put while the
+     next slides over it, and dims as it is covered (--dim, set on scroll). */
+  .pcd-h { margin-top: 1rem; }
+  .pcds { margin-top: 1.4rem; }
+  .pcd { --dim: 0; position: sticky; top: calc(var(--hdr) + 20px + var(--n, 0) * 12px); display: grid; grid-template-columns: 1fr 1.1fr;
+    gap: 1.4rem 3rem; align-items: center; min-height: 23rem; margin-bottom: 9vh; padding: 2rem 2.4rem; border-radius: 18px;
+    background: var(--raise); border: 1px solid var(--line); overflow: hidden; }
+  .pcd > * { opacity: calc(1 - var(--dim) * .78); }
+  .pcd .n { font-size: .72rem; letter-spacing: .18em; font-weight: 600; color: var(--muted); }
+  .pcd h3 { font-size: 1.9rem; letter-spacing: -.02em; margin: .5rem 0 .5rem; }
+  .pcd-t p { margin: 0; color: var(--muted); max-width: 34ch; line-height: 1.55; }
+  .talk { display: flex; flex-direction: column; gap: .6rem; }
+  .talk p { margin: 0; max-width: 84%; padding: .7rem 1rem; border-radius: 18px; font-size: .95rem; line-height: 1.45; }
+  .talk .us { align-self: flex-start; background: var(--card); border-bottom-left-radius: 5px; }
+  .talk .you { align-self: flex-end; background: var(--ink); color: var(--on-ink); border-bottom-right-radius: 5px; }
+  .talk .pic { width: 13rem; padding: .4rem .4rem .7rem; text-indent: .5rem; }
+  .talk .pic img { display: block; width: 100%; height: 10rem; object-fit: cover; object-position: 50% 62%; border-radius: 13px; margin-bottom: .5rem; }
+  @media (max-width: 780px) {
+    .pcd { grid-template-columns: 1fr; gap: 1rem; min-height: 26.5rem; align-content: space-between; padding: 1.3rem 1.1rem; top: calc(var(--hdr) + 32px + var(--n, 0) * 8px); }
+    .pcd h3 { font-size: 1.4rem; margin: .3rem 0; }
+    .pcd-t p { font-size: .88rem; }
+    .talk p { font-size: .88rem; }
+    .talk .pic img { height: 8rem; }
+  }
   .stack { display: grid; gap: .8rem; }
 
   /* ---------- pricing ---------- */
@@ -1280,6 +1299,10 @@
     .cs-list { columns: 1; }
   }
 
+  .vid { margin: 2.4rem 0 0; }
+  .vid video { width: 100%; display: block; aspect-ratio: 16/9; background: #000; border-radius: 4px; }
+  .vid figcaption { margin-top: .6rem; font-size: .8rem; color: var(--muted); }
+
   /* before / after: the after sits under, the before is clipped from the left */
   .ba { position: relative; margin: 0; overflow: hidden; background: var(--card); touch-action: pan-y; border-radius: 12px; }
   .ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none; -webkit-user-drag: none; }
@@ -1704,35 +1727,51 @@
   </section>
 
   <div class="wrap">
-    <div class="passes">
-      <div class="pass">
-        <span class="n">01</span>
-        <h3>It reads the room</h3>
-        <p>It looks at your photo and notes what is there: every piece of
-           furniture, how many, and where the doors and windows are. Two
-           single beds stay two beds.</p>
-      </div>
-      <div class="pass">
-        <span class="n">02</span>
-        <h3>You say what stays</h3>
-        <p>Keep the desk you love, let the rest go. Doors, windows, the ceiling
-           height and the view never move: they are the building, not the
-           furniture.</p>
-      </div>
-      <div class="pass">
-        <span class="n">03</span>
-        <h3>It redraws the whole photograph</h3>
-        <p>A full redesign plans every layer: new furniture, walls, ceiling,
-           floor, lighting and curtains. Each design is checked against your
-           photo before you see it, and redrawn if a door moved or a second
-           bed appeared.</p>
-      </div>
-      <div class="pass">
-        <span class="n">04</span>
-        <h3>It prices the work</h3>
-        <p>An indicative cost range at local rates, so the picture arrives
-           with a number beside it. A guide, not a quotation.</p>
-      </div>
+    <h2 class="sec pcd-h">It works like a conversation.</h2>
+    <div class="pcds" id="pcds">
+      <article class="pcd">
+        <div class="pcd-t"><span class="n">01</span><h3>It reads the room</h3><p>It notes the furniture, the doors and the windows before it draws anything.</p></div>
+        <div class="talk">
+          <p class="you pic"><img src="static/examples/apartment/before.jpg" alt="The living room as it was" loading="lazy">This is my living room.</p>
+          <p class="us">I see a checked sofa, a marble table, a tall window and a dark floor. What should change?</p>
+        </div>
+      </article>
+      <article class="pcd">
+        <div class="pcd-t"><span class="n">02</span><h3>You say what stays</h3><p>Keep what you love. Doors, windows and the view never move.</p></div>
+        <div class="talk">
+          <p class="you">Keep the ceiling and the floor. Change the main wall, the sofa and the light.</p>
+          <p class="us">Noted. The ceiling and the floor stay as they are.</p>
+        </div>
+      </article>
+      <article class="pcd">
+        <div class="pcd-t"><span class="n">03</span><h3>You pick a look</h3><p>Choose a look, and up to three materials you like.</p></div>
+        <div class="talk">
+          <p class="us">Which look, and which materials?</p>
+          <p class="you">Contemporary modern, with travertine and walnut.</p>
+        </div>
+      </article>
+      <article class="pcd">
+        <div class="pcd-t"><span class="n">04</span><h3>It redraws the whole photograph</h3><p>Each design is checked against your photo, and redrawn if a door moved.</p></div>
+        <div class="talk">
+          <p class="us pic"><img src="static/examples/apartment/contemporary-modern.jpg" alt="The same living room in the Contemporary modern look" loading="lazy">Here it is. Same room, new wall, sofa and light.</p>
+          <p class="you">I love the wall.</p>
+        </div>
+      </article>
+      <article class="pcd">
+        <div class="pcd-t"><span class="n">05</span><h3>It prices the work</h3><p>A range for each part of the job. A guide, not a quotation.</p></div>
+        <div class="talk">
+          <p class="us">AED 36,500 to 66,000 for all five parts.</p>
+          <p class="you">Leave out the curtains.</p>
+          <p class="us">Then it is AED 31,500 to 57,000.</p>
+        </div>
+      </article>
+      <article class="pcd">
+        <div class="pcd-t"><span class="n">06</span><h3>We help you build it</h3><p>Contact us, and a designer picks up from this exact design.</p></div>
+        <div class="talk">
+          <p class="you">I want this in my home.</p>
+          <p class="us">Send it to us and we will take it from here.</p>
+        </div>
+      </article>
     </div>
     <p class="hero-do" style="margin-top:2.2rem">
       <button class="cta" type="button" data-go="studio">Redesign my room</button>
@@ -2376,13 +2415,31 @@
     window.__reelPaint = frame;
   })();
 
+  /* ---- how it works: each card dims as the next one covers it ---- */
+  (function () {
+    var cards = Array.prototype.slice.call($('pcds').children), raf = 0;
+    cards.forEach(function (c, i) { c.style.setProperty('--n', i); });
+    function dim() {
+      raf = 0; if ($('pcds').offsetParent === null) return;
+      var r = cards.map(function (c) { return c.getBoundingClientRect(); });
+      cards.forEach(function (c, i) {
+        var d = 0;
+        if (r[i + 1]) d = Math.max(0, Math.min(1, (r[i].bottom - r[i + 1].top) / (r[i].height * .8)));
+        c.style.setProperty('--dim', d.toFixed(3));
+      });
+    }
+    function ask() { if (!raf) raf = requestAnimationFrame(dim); }
+    window.addEventListener('scroll', ask, { passive: true }); window.addEventListener('resize', ask);
+    window.addEventListener('hashchange', function () { setTimeout(ask, 60); }); ask();
+  })();
+
   /* ---- designs: one room at a time. The picture starts as the photo, wipes to
      the design, and moves on to the next look by itself. The first touch stops
      that for good, so nothing changes under someone who is reading. Every look
      has five cost lines, so choosing one never moves the page. The figures are
      examples and the page says so. ---- */
   var CAT = [
-    {"id": "living", "name": "Living room", "shape": "3/4", "before": "static/examples/apartment/before.jpg", "say": "A city apartment. The ceiling, the dark floor and the windows stay. The main wall, the seating and the light change.", "looks": [["Contemporary modern", "static/examples/apartment/contemporary-modern.jpg", [["Main wall", "Travertine and walnut veneer, with a niche lit from inside", 14000, 24000], ["Sofa and chairs", "Rounded ivory bouclé sofa, deep teal chairs", 9000, 17000], ["Lighting", "Champagne metal chandelier and an arched lamp", 3500, 7000], ["Tables and rug", "One walnut table, one stone, a tonal rug", 5000, 9000], ["Curtains and fitting", "Full-height drapes, delivery and labour", 5000, 9000]]], ["Modern minimal", "static/examples/apartment/modern-minimal.jpg", [["Main wall", "Warm grey panels with thin shadow gaps and one hidden light", 8000, 14000], ["Sofa", "Low sofa in muted slate blue", 6000, 11000], ["Lighting", "Black metal fixture with opal globes, slim floor lamp", 2500, 5000], ["Tables and rug", "Oval stone table, textured grey rug", 4000, 8000], ["Curtains and fitting", "Soft grey curtains and sheers, delivery and labour", 4500, 8000]]], ["Modern luxe", "static/examples/apartment/modern-luxe.jpg", [["Main wall", "Fluted taupe panels, a slim marble strip and light lines", 13000, 23000], ["Sofa and chairs", "Taupe velvet sofa, wine velvet chairs", 10000, 19000], ["Lighting", "Textured glass chandelier on a gold ring", 5000, 11000], ["Tables and rug", "Oval marble on brass, smoked glass side table", 7000, 13000], ["Curtains and fitting", "Full-height drapes, delivery and labour", 5000, 9000]]], ["Modern industrial", "static/examples/apartment/modern-industrial.jpg", [["Main wall", "One wall of light washed brick", 5000, 9000], ["Built-in shelving", "Black steel frame, oak shelves, closed storage below", 7000, 13000], ["Sofa", "Cognac leather on a metal base", 9000, 17000], ["Lighting and art", "Black fixture, picture light, one large print", 3000, 6000], ["Table, rug and fitting", "Solid wood and steel table, delivery and labour", 7000, 12000]]], ["Industrial, texture paint", "static/examples/apartment/modern-industrial-texture.jpg", [["Main wall", "Seamless greige texture paint", 2500, 5000], ["Wall shelves", "Black metal shelves with a built-in light", 2500, 5000], ["Sofa", "Camel fabric on a black base", 6000, 11000], ["Lighting", "Black linear fixture, dome floor lamp", 2500, 5000], ["Tables, rug and fitting", "Two round nesting tables, delivery and labour", 6500, 11000]]], ["Industrial, concrete", "static/examples/apartment/modern-industrial-concrete.jpg", [["Main wall", "Large concrete-effect panels with fine joints", 6000, 11000], ["Wall shelves", "Black metal shelves with a built-in light", 2500, 5000], ["Sofa", "Olive-grey fabric on a black base", 6000, 11000], ["Lighting", "Black linear fixture with opal globes", 2500, 5000], ["Tables, rug and fitting", "Round nesting tables, delivery and labour", 6500, 11000]]], ["Classical", "static/examples/apartment/classical.jpg", [["Main wall", "Picture-frame mouldings, painted", 5000, 9000], ["Sofa and chairs", "Rolled arms, buttoned back, wooden legs", 9000, 17000], ["Lighting", "Antique brass chandelier, pleated floor lamp", 4000, 8000], ["Tables, rug and art", "Marble-top table, patterned rug, gold frame", 7000, 13000], ["Curtains and fitting", "Drapes with tiebacks, delivery and labour", 6000, 10000]]]]},
+    {"id": "living", "name": "Living room", "shape": "3/4", "before": "static/examples/apartment/before.jpg", "say": "A city apartment. The ceiling, the dark floor and the windows stay. The main wall, the seating and the light change.", "looks": [["Contemporary modern", "static/examples/apartment/contemporary-modern.jpg", [["Main wall", "Travertine and walnut veneer, with a niche lit from inside", 14000, 24000], ["Sofa and chairs", "Rounded ivory bouclé sofa, deep teal chairs", 9000, 17000], ["Lighting", "Champagne metal chandelier and an arched lamp", 3500, 7000], ["Tables and rug", "One walnut table, one stone, a tonal rug", 5000, 9000], ["Curtains and fitting", "Full-height drapes, delivery and labour", 5000, 9000]]], ["Modern minimal", "static/examples/apartment/modern-minimal.jpg", [["Main wall", "Warm grey panels with thin shadow gaps", 8000, 14000], ["Sofa", "Low sofa in muted slate blue", 6000, 11000], ["Lighting", "Black metal fixture with opal globes, slim floor lamp", 2500, 5000], ["Tables and rug", "Oval stone table, textured grey rug", 4000, 8000], ["Curtains and fitting", "Soft grey curtains and sheers, delivery and labour", 4500, 8000]]], ["Modern luxe", "static/examples/apartment/modern-luxe.jpg", [["Main wall", "Fluted taupe panels, one marble strip", 13000, 23000], ["Sofa and chairs", "Taupe velvet sofa, wine velvet chairs", 10000, 19000], ["Lighting", "Textured glass chandelier on a gold ring", 5000, 11000], ["Tables and rug", "Oval marble on brass, smoked glass side table", 7000, 13000], ["Curtains and fitting", "Full-height drapes, delivery and labour", 5000, 9000]]], ["Modern industrial", "static/examples/apartment/modern-industrial.jpg", [["Main wall", "One wall of light washed brick", 5000, 9000], ["Built-in shelving", "Black steel and oak, closed storage below", 7000, 13000], ["Sofa", "Cognac leather on a metal base", 9000, 17000], ["Lighting and art", "Black fixture, picture light, one large print", 3000, 6000], ["Table, rug and fitting", "Solid wood and steel table, delivery and labour", 7000, 12000]]], ["Industrial, texture paint", "static/examples/apartment/modern-industrial-texture.jpg", [["Main wall", "Seamless greige texture paint", 2500, 5000], ["Wall shelves", "Black metal shelves with a built-in light", 2500, 5000], ["Sofa", "Camel fabric on a black base", 6000, 11000], ["Lighting", "Black linear fixture, dome floor lamp", 2500, 5000], ["Tables, rug and fitting", "Two round nesting tables, delivery and labour", 6500, 11000]]], ["Industrial, concrete", "static/examples/apartment/modern-industrial-concrete.jpg", [["Main wall", "Large concrete-effect panels with fine joints", 6000, 11000], ["Wall shelves", "Black metal shelves with a built-in light", 2500, 5000], ["Sofa", "Olive-grey fabric on a black base", 6000, 11000], ["Lighting", "Black linear fixture with opal globes", 2500, 5000], ["Tables, rug and fitting", "Round nesting tables, delivery and labour", 6500, 11000]]], ["Classical", "static/examples/apartment/classical.jpg", [["Main wall", "Picture-frame mouldings, painted", 5000, 9000], ["Sofa and chairs", "Rolled arms, buttoned back, wooden legs", 9000, 17000], ["Lighting", "Antique brass chandelier, pleated floor lamp", 4000, 8000], ["Tables, rug and art", "Marble-top table, patterned rug, gold frame", 7000, 13000], ["Curtains and fitting", "Drapes with tiebacks, delivery and labour", 6000, 10000]]]]},
     {"id": "open", "name": "Living and dining", "shape": "1/1", "before": "static/examples/living/before.jpg", "say": "One long room for sitting and eating. The windows and the pale floor stay. The TV wall, the display shelves and the lighting are rebuilt.", "looks": [["Warm modern", "static/examples/living/after.jpg", [["TV wall", "Dark wood surround, long low unit, light behind", 12000, 21000], ["Display shelves", "Lit glass-front cabinet", 6000, 11000], ["Seating", "Olive velvet corner sofa, two rust chairs", 14000, 25000], ["Lighting", "Ring fixture and warm cove light", 4000, 8000], ["Rug, curtains and fitting", "Patterned rug, layered curtains, labour", 9000, 15000]]], ["Japandi", "static/examples/living/japandi.jpg", [["TV wall", "Pale oak panels and a low unit, lit from behind", 12000, 20000], ["Display shelves", "Slim lit shelves", 4000, 8000], ["Seating", "Linen corner sofa", 9000, 16000], ["Lighting", "Large paper lantern and cove light", 2000, 5000], ["Table, rug and fitting", "Oak table, soft rug, curtains, labour", 9000, 15000]]], ["Scandinavian", "static/examples/living/scandinavian.jpg", [["TV wall", "Light wood unit with a floating shelf", 9000, 16000], ["Display shelves", "Lit birch cabinet", 5000, 10000], ["Seating", "Pale wool corner sofa, blue cushions", 9000, 16000], ["Lighting", "White drum shade and cove light", 2000, 4500], ["Table, rug and fitting", "Birch table, blue rug, curtains, labour", 9000, 15000]]], ["Mid-century", "static/examples/living/mid-century.jpg", [["TV wall", "Walnut panels, shelves and a long unit", 13000, 22000], ["Display shelves", "Lit walnut shelves", 6000, 11000], ["Seating", "Olive velvet sofa, mustard armchair", 12000, 21000], ["Lighting", "Brass sunburst fixture and cove light", 3000, 7000], ["Table, rug and fitting", "Walnut table, patterned rug, labour", 9000, 15000]]], ["Industrial", "static/examples/living/industrial.jpg", [["TV wall", "Exposed brick and a dark low unit", 9000, 16000], ["Display shelves", "Black steel cabinet, lit", 6000, 11000], ["Seating", "Cognac leather corner sofa", 13000, 24000], ["Lighting", "Black pendants and a ceiling track", 3000, 6000], ["Table, rug and fitting", "Steel-frame table, worn rug, labour", 8000, 14000]]], ["Bohemian", "static/examples/living/bohemian.jpg", [["TV wall", "Terracotta backing, wood shelves, light behind", 9000, 16000], ["Display shelves", "Open lit shelves", 4000, 8000], ["Seating", "Linen corner sofa, printed cushions", 9000, 16000], ["Lighting", "Large rattan pendant and cove light", 2000, 4500], ["Table, rug and fitting", "Rattan table, woven rug, curtains, labour", 8000, 14000]]], ["Modern luxury", "static/examples/living/modern-luxury.jpg", [["TV wall", "Marble-look panel edged in light, wood sides", 16000, 29000], ["Display shelves", "Lit cabinet with glass shelves", 7000, 13000], ["Seating", "Neutral corner sofa, navy velvet stool", 12000, 22000], ["Lighting", "Two-ring crystal fixture and cove light", 5000, 11000], ["Table, rug and fitting", "Marble table, soft rug, curtains, labour", 11000, 19000]]]]},
     {"id": "lounge", "name": "Family lounge", "shape": "3/4", "before": "static/examples/lounge/before.jpg", "say": "A bare corner with bean bags becomes a place to sit together. The round ceiling, the arched window and the family photos stay.", "looks": [["Tropical modern", "static/examples/lounge/tropical-modern.jpg", [["Main wall", "Tonal palm wallpaper with a curved light above", 4000, 8000], ["Built-in joinery", "Coffee corner with lit shelves", 6000, 12000], ["Seating", "Two rounded ivory chairs", 5000, 10000], ["Ceiling light", "Warm light hidden in the round ceiling", 2000, 4500], ["Table, rug and fitting", "Stone and brass table, rug, curtains, labour", 8000, 14000]]], ["Warm natural", "static/examples/lounge/warm-natural.jpg", [["Main wall", "Oak slats, one cane panel, a photo shelf", 5000, 9000], ["Seating", "Two oak armchairs in cream", 3500, 7000], ["Table and rug", "Fluted stone side table, jute rug", 2500, 5000], ["Mirror and shelf", "Organic mirror over a floating shelf", 1500, 3000], ["Curtains and fitting", "Linen curtains, delivery and labour", 4000, 7000]]], ["Soft arches", "static/examples/lounge/soft-arches.jpg", [["Main wall", "Two painted arches in slim trim, photos inside", 2500, 5000], ["Seating", "Two oak armchairs in cream", 3500, 7000], ["Table and rug", "Fluted stone side table, jute rug", 2500, 5000], ["Mirror and shelf", "Organic mirror over a floating shelf", 1500, 3000], ["Curtains and fitting", "Linen curtains, delivery and labour", 4000, 7000]]], ["Classic", "static/examples/lounge/classic.jpg", [["Main wall", "Wall mouldings, gilt frames, a picture light", 5000, 9000], ["Joinery", "Fluted sideboard with a lamp", 3500, 7000], ["Seating", "Two cream chairs, olive velvet cushions", 5000, 10000], ["Ceiling light", "Warm light hidden in the round ceiling", 2000, 4500], ["Table, rug and fitting", "Marble and brass table, patterned rug, labour", 9000, 16000]]], ["Industrial loft", "static/examples/lounge/industrial-loft.jpg", [["Main wall", "Bronze-grey texture paint, curved light above", 3500, 7000], ["Built-in joinery", "Black steel shelving with lights", 6000, 11000], ["Seating", "Two cognac leather chairs", 6000, 12000], ["Ceiling light", "Warm light hidden in the round ceiling", 2000, 4500], ["Table, rug and fitting", "Aged bronze table, rug, curtains, labour", 8000, 14000]]]]},
     {"id": "bedroom", "name": "Bedroom", "shape": "3/4", "before": "static/designs/design-1-before.jpg", "say": "One phone photo. The window, the bed and the desk stay exactly where they are. Everything around them changes.", "looks": [["Warm and calm", "static/designs/design-1-after.jpg", [["Walls", "Fresh warm white, two framed prints", 1500, 3000], ["Bedding", "Layered linen, cushions and a throw", 1000, 2500], ["Lighting", "Paper ceiling light and a bedside lamp", 800, 2000], ["Curtains and rug", "Cream curtains, chunky woven rug", 2000, 4000], ["Shelves and fitting", "Floating shelves, delivery and labour", 1500, 3000]]]]}
