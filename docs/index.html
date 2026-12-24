@@ -1199,16 +1199,24 @@
   }
 
   /* ---------- looks on the first page ---------- */
-  .lks { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2rem 1.2rem; align-items: start; }
-  .lk { display: block; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: var(--ink); cursor: pointer; }
-  .lk-pic { display: block; aspect-ratio: 4/5; border-radius: 12px; overflow: hidden; background: var(--card); }
-  .lk-pic img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s; }
-  .lk:hover .lk-pic img { transform: scale(1.03); }
-  .lk-pal { display: flex; gap: 4px; margin: .7rem 0 .6rem; }
-  .lk-pal i { flex: 1; height: 22px; border-radius: 5px; box-shadow: inset 0 0 0 1px rgba(128,128,128,.22); }
-  .lk b { display: block; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.15rem; letter-spacing: -.02em; }
-  .lk em { display: block; font-style: normal; font-size: .78rem; margin-top: .15rem; }
-  .lk small { display: block; font-size: .78rem; color: var(--muted); margin-top: .15rem; }
+  /* One picture, chosen from nine colour cards. Every box has a fixed size, so
+     picking a look changes the picture and nothing on the page moves. */
+  .lks { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1.4rem clamp(1.6rem, 4vw, 3.4rem); align-items: center; }
+  .lk-pic { position: relative; aspect-ratio: 4/5; border-radius: 14px; overflow: hidden; background: var(--card); }
+  .lk-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
+  .lk-pic img.on { opacity: 1; }
+  .lk-say { min-height: 7.2rem; }
+  .lk-say b { display: block; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.7rem; letter-spacing: -.02em; }
+  .lk-say p { margin: .25rem 0 0; }
+  .lk-say small { display: block; font-size: .86rem; color: var(--muted); margin-top: .2rem; }
+  .lk-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .9rem .8rem; margin-bottom: 1.4rem; }
+  .lk { display: block; min-width: 0; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: var(--muted); cursor: pointer; }
+  .lk-pal { display: flex; height: 74px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+  .lk-pal i { flex: 1; } .lk-pal i:first-child { flex: 2; }
+  .lk span + span { display: block; font-size: .82rem; margin-top: .45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lk:hover { color: var(--ink); }
+  .lk.on { color: var(--ink); font-weight: 600; }
+  .lk.on .lk-pal { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
   .lk:focus-visible, .mat:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
   /* ---------- materials board ---------- */
@@ -1242,9 +1250,15 @@
   .cs-note b { color: inherit; font-weight: 600; }
   .on-dark .cs-list { columns: 1; }
   @media (max-width: 780px) {
-    .lks { grid-template-columns: repeat(2, 1fr); gap: 1.5rem .8rem; }
-    .lk b { font-size: 1rem; }
-    .lk small { display: none; }
+    .lks { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+    .lk-pic { aspect-ratio: 1/1; }
+    .lk-say { min-height: 6.9rem; }
+    .lk-say b { font-size: 1.35rem; }
+    .lk-say p, .lk-say small { font-size: .82rem; }
+    .lk-pal { height: 52px; }
+    .lk span + span { font-size: .72rem; line-height: 1.25; min-height: 2.5em; white-space: normal; }
+    .lk-cards { gap: .5rem .6rem; margin-bottom: .8rem; }
+    .lks .cta { width: 100%; }
     .csheet { padding: 1rem; }
     .cs-pal { gap: .35rem; }
     .cs-pal i { height: 40px; }
@@ -1331,9 +1345,15 @@
       <h2 class="sec">Pick a look</h2>
     </div>
     <p class="lede" style="max-width:56ch;margin-top:-.6rem;margin-bottom:1.6rem">
-       Each one comes with its own colours, wall design and materials. The first
-       five are the same living room, so you can see how much a look changes.</p>
-    <div class="lks" id="looks"></div>
+       Tap a set of colours to see a room in it.</p>
+    <div class="lks" id="looks">
+      <div class="lk-pic" id="lkPic"></div>
+      <div>
+        <div class="lk-cards" id="lkCards" role="group" aria-label="Looks"></div>
+        <div class="lk-say" id="lkSay" aria-live="polite"></div>
+        <button class="cta" type="button" id="lkGo" data-go="studio">Use this look</button>
+      </div>
+    </div>
   </div>
 
   <div class="wrap"><hr class="rule"></div>
@@ -2198,16 +2218,36 @@
   }
 
   /* ---- what goes where ---- */
-  /* The looks on the first page: a photograph, its named colours, what it is
-     made of. A tap opens the studio with that look picked. */
-  $('looks').innerHTML = STYLES.map(function (s) {
-    return '<button type="button" class="lk" data-go="studio" data-look="' + s.id + '">' +
-      '<span class="lk-pic"><img src="' + s.photos[0] + '" alt="A living room in the ' + s.name + ' look" loading="lazy"></span>' +
-      '<span class="lk-pal">' + s.colours.map(function (c, k) {
-        return '<i style="background:' + c + '" title="' + s.names[k] + '"></i>';
-      }).join('') + '</span>' +
-      '<b>' + s.name + '</b><em>' + s.names.join(' · ') + '</em><small>' + s.made + '</small></button>';
+  /* The looks on the first page: nine colour cards and one picture. A tap
+     changes the picture; the button takes that look to the studio. */
+  var lkNow = null;
+  function lkShow(id) {
+    var s = STYLES.filter(function (x) { return x.id === id; })[0]; if (!s || lkNow === s) return;
+    lkNow = s;
+    var img = $('lkPic').querySelector('[data-pic="' + id + '"]');
+    if (!img) {
+      img = document.createElement('img'); img.setAttribute('data-pic', id);
+      img.alt = 'A living room in the ' + s.name + ' look'; $('lkPic').appendChild(img);
+      img.onload = function () { if (lkNow === s) lkFront(img); }; img.src = s.photos[0];
+    } else { lkFront(img); }
+    Array.prototype.forEach.call($('lkCards').children, function (b) {
+      var on = b.getAttribute('data-pick') === id;
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
+    });
+    $('lkSay').innerHTML = '<b>' + s.name + '</b><p>' + s.names.join(' · ') + '</p><small>' + s.made + '</small>';
+  }
+  function lkFront(img) {
+    Array.prototype.forEach.call($('lkPic').children, function (x) { x.classList.toggle('on', x === img); });
+  }
+  $('lkCards').innerHTML = STYLES.map(function (s) {
+    return '<button type="button" class="lk" data-pick="' + s.id + '"><span class="lk-pal">' +
+      s.colours.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') +
+      '</span><span>' + s.name + '</span></button>';
   }).join('');
+  $('lkCards').onclick = function (e) {
+    var b = e.target.closest('[data-pick]'); if (b) lkShow(b.getAttribute('data-pick'));
+  };
+  lkShow(STYLES[1].id);
 
   /* ---- pricing: monthly / yearly, and getting in touch ---- */
   (function () {
@@ -4404,7 +4444,7 @@
     }
     f.append('extra_prompt', $('text').value);
     f.append('focus', focusSel.join(','));
-    f.append('furniture', furniture.id);
+    f.append('furniture', furnMode.id);
     f.append('materials', matSel.join(','));
 
     try {
@@ -4704,7 +4744,7 @@
     { id: 'replace', name: 'Replace it' }
   ];
   var focusSel = ['false-ceiling', 'cove-light', 'panelling', 'tv-unit', 'warm-light', 'curtains'];
-  var furniture = FURNITURE_MODES[2];
+  var furnMode = FURNITURE_MODES[2];   // not `furniture`: that is the drawing function above
   function drawFocus() {
     $('focusBox').innerHTML = FOCUS_GROUPS.map(function (g) {
       return '<div class="fg"><span>' + g.name + '</span><div class="pills">' + g.items.map(function (it) {
@@ -4720,7 +4760,7 @@
     drawFocus(); refresh();
   });
   drawFocus();
-  pillRow($('furnPills'), FURNITURE_MODES, furniture, function (x) { furniture = x; refresh(); }, true);
+  pillRow($('furnPills'), FURNITURE_MODES, furnMode, function (x) { furnMode = x; refresh(); }, true);
 
   /* ---- laptop: one line that says where you are and what comes next ---- */
   /* ---- materials board: real close-ups, not names on buttons. Up to three,
@@ -4754,11 +4794,9 @@
   });
   drawMats();
 
-  /* A look card on the first page picks that look on the way to the studio. */
-  $('looks').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-look]'); if (!b) return;
-    var l = LOOKS.filter(function (x) { return x.id === b.getAttribute('data-look'); })[0];
-    if (!l) return;
+  /* "Use this look" on the first page takes that look to the studio. */
+  $('lkGo').addEventListener('click', function () {
+    var l = lkNow; if (!l) return;
     style = l; pillRow($('stylePills'), LOOKS, style, pickLook, true);
     if (TOUCH) showLookCard(l);
     wizSave();

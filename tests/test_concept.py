@@ -146,3 +146,5 @@ def test_the_pricing_table_style_does_not_reach_the_compare_button():
     import re
     assert not re.search(r"^\s*\.cmp\b", _page(), re.M)
     assert "var ROOMS = [" in _page()
+    # one name, one thing: a variable called furniture hid the drawing function
+    assert "function furniture(" in _page() and "var furniture " not in _page()
