@@ -1013,7 +1013,7 @@ async def edit_endpoint(
         raise HTTPException(502, str(exc)) from exc
     if store.is_configured():
         await _credit(usage_key, 1)
-    return {"image_base64": base64.b64encode(result).decode("ascii")}
+    return {"image_base64": base64.b64encode(store.for_page(result)).decode("ascii")}
 
 
 @app.post("/api/feedback")

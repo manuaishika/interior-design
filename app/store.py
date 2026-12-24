@@ -414,7 +414,14 @@ JPEG_QUALITY = 88
 STORED_MEDIA_TYPE = "image/jpeg"
 
 
-def compress(image: bytes) -> bytes:
+def for_page(image: bytes) -> bytes:
+    """A design on its way to the browser. Vercel refuses any reply over
+    4.5 MB, and a PNG render grows by a third once it is base64, so a detailed
+    room could be drawn, paid for, and then never arrive."""
+    return image if image[:3] == b"\xff\xd8\xff" else compress(image, 93)
+
+
+def compress(image: bytes, quality: int = JPEG_QUALITY) -> bytes:
     """Shrink a render for storage. Returns the original if anything is odd
     about it — a design that saves imperfectly beats one that fails to save."""
     try:
@@ -425,7 +432,7 @@ def compress(image: bytes) -> bytes:
         if picture.mode in ("RGBA", "LA", "P"):
             picture = picture.convert("RGB")
         out = io.BytesIO()
-        picture.save(out, format="JPEG", quality=JPEG_QUALITY, optimize=True)
+        picture.save(out, format="JPEG", quality=quality, optimize=True)
         smaller = out.getvalue()
         return smaller if 0 < len(smaller) < len(image) else image
     except Exception:

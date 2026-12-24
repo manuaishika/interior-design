@@ -211,7 +211,7 @@ async def _run_free(data, style, settings, *, extra_prompt, variants, room="",
             failures.append(result)
             continue
         generations.append(GenerationResult(
-            image_base64=base64.b64encode(result).decode("ascii"),
+            image_base64=base64.b64encode(store.for_page(result)).decode("ascii"),
             inpaint_mask_base64="",
             prompt=prompt,
             variant_index=variant_offset + index,
@@ -366,7 +366,7 @@ async def _run_openai(data, style, settings, *, extra_prompt, variants, room="",
                 "model — set INVERT_INPAINT_MASK=true and try again."
             )
         generations.append(GenerationResult(
-            image_base64=base64.b64encode(result).decode("ascii"),
+            image_base64=base64.b64encode(store.for_page(result)).decode("ascii"),
             inpaint_mask_base64=mask_b64,
             prompt=prompt,
             variant_index=variant_offset + index,

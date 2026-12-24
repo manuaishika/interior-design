@@ -2948,7 +2948,9 @@
      "Unexpected token 'I'". Turn it into a sentence a person can read. */
   async function readJson(r) {
     try { return await r.json(); } catch (e) {
-      return { detail: r.status >= 500
+      return { detail: r.status === 413
+        ? 'Those photos are too large to send. Use fewer, or take them again as normal photos.'
+        : r.status >= 500
         ? 'Something went wrong on our side. Please try again in a moment.'
         : 'The server sent a reply this page could not read (' + r.status + ').' };
     }
@@ -3307,7 +3309,7 @@
           get.className = 'get';
           get.textContent = 'Download';
           get.href = api(item.thumb);
-          get.download = 'second-draft-' + item.id + '.png';
+          get.download = 'second-draft-' + item.id + '.jpg';
           get.onclick = function (e) { e.stopPropagation(); };
           actions.appendChild(get);
         }
@@ -3413,7 +3415,7 @@
 
   function fileName(index) {
     var bits = ['second-draft', room.id, style.id, String(index + 1)];
-    return bits.join('-').replace(/[^a-z0-9-]/gi, '') + '.png';
+    return bits.join('-').replace(/[^a-z0-9-]/gi, '') + '.jpg';
   }
 
   /* Nobody thinks of a generated picture as unsaved. Making people press
@@ -3431,7 +3433,7 @@
     for (var i = 0; i < bytes.length; i++) { buffer[i] = bytes.charCodeAt(i); }
 
     var body = new FormData();
-    body.append('image', new Blob([buffer], { type: 'image/png' }), 'design.png');
+    body.append('image', new Blob([buffer], { type: buffer[0] === 0xff ? 'image/jpeg' : 'image/png' }), 'design.png');
     body.append('title', room.name);
     body.append('room', room.id);
     body.append('style', style.name);
@@ -3490,7 +3492,7 @@
   function shrinkPhoto(file) {
     function draw(src, w, h) {
       var scale = Math.min(1, PHOTO_EDGE / Math.max(w, h));
-      if (scale >= 1 && file.size < 1.5e6) { return Promise.resolve(file); }
+      if (scale >= 1 && file.size < 9e5) { return Promise.resolve(file); }
       var c = document.createElement('canvas');
       c.width = Math.round(w * scale); c.height = Math.round(h * scale);
       c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
@@ -3888,10 +3890,13 @@
      first one to land appears immediately and the rest fill in around it;
      variant_offset is what keeps three separate variants=1 calls from all
      drawing the identical option (see pipeline.run_pipeline's docstring). */
+  /* Designs arrive as JPEG; anything older or uncompressed is a PNG. */
+  function kind64(b64) { return b64.slice(0, 4) === '/9j/' ? 'image/jpeg' : 'image/png'; }
+  function pic64(b64) { return 'data:' + kind64(b64) + ';base64,' + b64; }
   function b64ToBlob(b64, type) {
     var raw = atob(b64), buf = new Uint8Array(raw.length);
     for (var i = 0; i < raw.length; i++) { buf[i] = raw.charCodeAt(i); }
-    return new Blob([buf], { type: type || 'image/png' });
+    return new Blob([buf], { type: type || kind64(b64) });
   }
 
   /* Marking a spot on a design with an actual brush and saying what should
@@ -4244,7 +4249,7 @@
     frame.className = 'frame';
 
     var img = document.createElement('img');
-    img.src = 'data:image/png;base64,' + g.image_base64;
+    img.src = pic64(g.image_base64);
     img.alt = caption || ('Design ' + (i + 1));
     img.draggable = false;   // the browser's own drag-image gesture would
                              // otherwise fight a drag meant to mark a spot
@@ -4437,7 +4442,7 @@
 
     // The download and the lists still read from the hidden pair.
     $('compareBefore').src = before.src;
-    $('compareAfter').src = 'data:image/png;base64,' + designBase64;
+    $('compareAfter').src = pic64(designBase64);
 
     var lists = compareLists();
     fillList('compareKept', lists.kept, 'Nothing was ticked to stay.');
@@ -4611,7 +4616,7 @@
         if (lastDesign) {
           var raw = atob(lastDesign), buf = new Uint8Array(raw.length);
           for (var b = 0; b < raw.length; b++) { buf[b] = raw.charCodeAt(b); }
-          f.append('design', new Blob([buf], { type: 'image/png' }), 'design.png');
+          f.append('design', new Blob([buf], { type: buf[0] === 0xff ? 'image/jpeg' : 'image/png' }), 'design.png');
         }
         // So this exchange is still there on reload, not only in this tab.
         if (convId) { f.append('conversation_id', String(convId)); }
@@ -4659,7 +4664,7 @@
       var raw = atob(lastDesign), buf = new Uint8Array(raw.length);
       for (var b = 0; b < raw.length; b++) { buf[b] = raw.charCodeAt(b); }
       var f = new FormData();
-      f.append('design', new Blob([buf], { type: 'image/png' }), 'design.png');
+      f.append('design', new Blob([buf], { type: buf[0] === 0xff ? 'image/jpeg' : 'image/png' }), 'design.png');
       f.append('instruction', instruction);
       var r = await fetch(api('/api/edit'), { method: 'POST', body: f, credentials: 'include' });
       var d = await readJson(r);
