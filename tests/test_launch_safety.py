@@ -157,7 +157,7 @@ def test_the_catalogue_prices_every_design_and_says_it_is_an_example():
     text = (root / "static" / "showcase.html").read_text()
     start = text.index("  var CAT = ") + len("  var CAT = ")
     rooms, _ = json.JSONDecoder().raw_decode(text[start:])
-    assert [r["name"] for r in rooms] == ["Living room", "Living and dining", "Family lounge", "Bedroom"]
+    assert [r["name"] for r in rooms] == ["Living room", "Living and dining", "Family lounge"]
     for room in rooms:
         assert (root / room["before"]).exists() and "before" in room["before"]
         for name, picture, costs in room["looks"]:
