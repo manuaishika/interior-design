@@ -266,11 +266,15 @@
   .focus .fg .pills { margin: 0; }
   @media (max-width: 760px) {
     .controls.wiz { display: flex; flex-direction: column; padding: .7rem;
-      border-right: 0; scroll-margin-top: 4rem; }
+      border-right: 0; scroll-margin-top: 5.6rem; }
     .controls.wiz .step { display: none; background: var(--raise);
       border: 1px solid var(--line); border-radius: 12px; padding: .95rem .9rem 1rem;
       box-shadow: 0 8px 22px -18px rgba(0,0,0,.35); }
     .controls.wiz .step.cur { display: block; }
+    /* One size for every question, so Back and Next never move and nothing
+       jumps between answers. A long list scrolls inside its own card. */
+    .controls.wiz:not([data-cur="final"]) .step.cur { height: clamp(19rem, calc(100svh - 17rem), 29rem);
+      overflow-y: auto; overscroll-behavior: contain; }
     .controls.wiz .step[data-g="setting"] { order: 0; }
     .controls.wiz .step[data-g="depth"]   { order: 1; }
     .controls.wiz .step[data-g="room"]    { order: 2; }
@@ -769,7 +773,7 @@
   .bill button.on { background: var(--ink); color: var(--on-ink); }
   .bill button span { font-size: .72rem; font-weight: 600; margin-left: .35rem; opacity: .85; }
   .fine { font-size: .8rem; color: var(--muted); margin: 1rem 0 0; }
-  table.cmp-wrap { overflow-x: auto; margin-top: 1.2rem; }
+  .cmp-wrap { overflow-x: auto; margin-top: 1.2rem; }
   table.cmp { width: 100%; border-collapse: collapse; font-size: .9rem; min-width: 34rem; }
   table.cmp th, table.cmp td { padding: .75rem .8rem; border-bottom: 1px solid var(--line); text-align: center; }
   table.cmp thead th { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.15rem; border-bottom: 1px solid var(--ink); }
@@ -1185,15 +1189,15 @@
   .cat-looks button.on { border-color: var(--ink); color: var(--ink); }
   .cat-info { padding-top: 1.5rem; max-width: 40rem; }
   .cat-info h3 { margin: 0 0 .5rem; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.7rem; letter-spacing: -.02em; }
-  .cost { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0 .6rem; width: 100%; text-align: left; align-items: start;
+  .cline { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr) auto; gap: 0 .6rem; width: 100%; text-align: left; align-items: start;
     background: none; border: 0; border-top: 1px solid var(--line); padding: .62rem 0; font: inherit; color: var(--ink); cursor: pointer; }
-  .cost i { width: 17px; height: 17px; margin-top: .16rem; border-radius: 50%; border: 1px solid var(--muted); display: grid; place-items: center;
+  .cline i { width: 17px; height: 17px; margin-top: .16rem; border-radius: 50%; border: 1px solid var(--muted); display: grid; place-items: center;
     font-style: normal; font-size: .62rem; color: transparent; }
-  .cost.on i { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
-  .cost b { display: block; font-weight: 600; font-size: .92rem; }
-  .cost em { display: block; font-style: normal; font-size: .82rem; color: var(--muted); line-height: 1.4; }
-  .cost span:last-child { font-size: .86rem; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: .08rem; }
-  .cost:not(.on) b, .cost:not(.on) span:last-child { color: var(--muted); text-decoration: line-through; }
+  .cline.on i { background: var(--ink); border-color: var(--ink); color: var(--on-ink); }
+  .cline b { display: block; font-weight: 600; font-size: .92rem; }
+  .cline em { display: block; font-style: normal; font-size: .82rem; color: var(--muted); line-height: 1.4; }
+  .cline span:last-child { font-size: .86rem; font-variant-numeric: tabular-nums; white-space: nowrap; padding-top: .08rem; }
+  .cline:not(.on) b, .cline:not(.on) span:last-child { color: var(--muted); text-decoration: line-through; }
   .cost-sum { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; border-top: 1px solid var(--ink); padding: .8rem 0 .2rem; }
   .cost-sum b { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.35rem; font-variant-numeric: tabular-nums; }
   .cat-fine { margin: 0 0 1.1rem; font-size: .78rem; color: var(--muted); }
@@ -1211,7 +1215,7 @@
     .cat-looks::-webkit-scrollbar { display: none; }
     .cat-info { padding-top: 1.1rem; }
     .cat-info h3 { font-size: 1.4rem; }
-    .cost em { min-height: 2.8em; }
+    .cline em { min-height: 2.8em; }
     .cat-do .cta { width: 100%; }
   }
 
@@ -2474,7 +2478,7 @@
     }
     function costs() {
       $('catCosts').innerHTML = room.looks[look][2].map(function (c, i) {
-        return '<button type="button" class="cost' + (off[i] ? '' : ' on') + '" data-c="' + i + '" aria-pressed="' + !off[i] + '"><i>&#10003;</i>' +
+        return '<button type="button" class="cline' + (off[i] ? '' : ' on') + '" data-c="' + i + '" aria-pressed="' + !off[i] + '"><i>&#10003;</i>' +
           '<span><b>' + c[0] + '</b><em>' + c[1] + '</em></span><span>' + money(c[2]) + ' – ' + money(c[3]) + '</span></button>';
       }).join('');
       sum();
@@ -2582,7 +2586,7 @@
       b.classList.toggle('on', b.getAttribute('data-go') === v);
     });
     if (location.hash !== '#/' + v) location.hash = '#/' + v;
-    window.scrollTo(0, 0);
+    window.scrollTo({ top: 0, left: 0, behavior: 'instant' });   // a new page opens at its top, it does not glide there
   }
   document.addEventListener('click', function (e) {
     var b = e.target.closest('[data-go]');
@@ -4979,17 +4983,16 @@
       el.classList.toggle('cur', el.getAttribute('data-g') === cur);
     });
     wizSync();
-    if (scroll) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    Array.prototype.forEach.call(c.querySelectorAll('.step.cur'), function (el) { el.scrollTop = 0; });
+    // Only move the page when the card or its buttons are off screen.
+    if (scroll) {
+      var top = c.getBoundingClientRect().top, end = $('wizNext').parentNode.getBoundingClientRect().bottom;
+      if (top < 84 || end > window.innerHeight) c.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
   }
   function wizGo(i) {
     wiz.i = Math.max(0, Math.min(WIZ_STEPS.length - 1, i));
     wizShow(true);
-  }
-  // A beat after the tap, so the chosen answer is seen to be chosen.
-  function wizAdvance() {
-    if (!wiz.on || wiz.loading) return;
-    var from = wiz.i;
-    setTimeout(function () { if (wiz.i === from) wizGo(from + 1); }, 180);
   }
   function wizLoad() {
     var saved = null;
@@ -5015,7 +5018,7 @@
   function wizPickSetting(x) {
     wiz.setting = x.id;
     wizFillRooms();
-    wizSave(); wizAdvance();
+    wizSave();
   }
   function wizApply() {
     wiz.on = Boolean(MQ && MQ.matches);
@@ -5037,7 +5040,7 @@
 
   pillRow($('settingPills'), SETTINGS, SETTINGS[0], wizPickSetting, true);
   $('depthPills').addEventListener('click', function (e) {
-    if (wiz.on && e.target.closest('[data-id]')) { wizSave(); wizAdvance(); }
+    if (wiz.on && e.target.closest('[data-id]')) { wizSave(); }
   });
   $('roomSel').addEventListener('change', wizSave);
   $('stylePills').addEventListener('click', function (e) {

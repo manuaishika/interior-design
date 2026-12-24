@@ -324,3 +324,14 @@ class TestSignInIsOn:
         for claim in ("no sign-up", "no sign up", "no sign-in", "no account needed", "without an account"):
             assert claim not in low, claim
         assert "20 designs a day with a free account" in page()
+
+
+class TestNothingMovesUnderYourThumb:
+    def test_an_answer_selects_and_only_next_moves_on(self):
+        assert "wizAdvance" not in page()
+
+    def test_every_question_card_is_the_same_height(self):
+        assert '.controls.wiz:not([data-cur="final"]) .step.cur { height: clamp(' in page()
+
+    def test_changing_page_does_not_glide(self):
+        assert "window.scrollTo({ top: 0, left: 0, behavior: 'instant' });" in page()
