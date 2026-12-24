@@ -104,13 +104,13 @@ class TestThePricingPageSellsWhatExists:
     shareable boards, a priority queue — none of which existed."""
 
     def test_free_is_what_config_actually_gives(self):
-        """The Free card quotes the real limits: 12 a day with no account and
-        the free tier's 20 a day. Pro and Plus are priced plans that are not
+        """The Free card quotes the real limits: the free
+        tier's 20 a day. The few tries without an account are not advertised. Pro and Plus are priced plans that are not
         wired to checkout yet, so they are not in config.TIERS."""
         from app.config import Settings, TIERS
-        assert Settings().anon_daily_designs == 12 and TIERS["free"]["daily"] == 20
+        assert Settings().anon_daily_designs == 6 and TIERS["free"]["daily"] == 20
         pricing = page()[page().index('id="v-pricing"'):page().index("</main>", page().index('id="v-pricing"'))]
-        assert "12 designs a day, 20 with a free account" in pricing
+        assert "20 designs a day with a free account" in pricing
         for name in ("Free", "Pro", "Plus"):
             assert f"<h3>{name}</h3>" in pricing
         for gone in ("Sketch", "Practice", "100 designs a day", "Unlimited designs", "Priority queue"):

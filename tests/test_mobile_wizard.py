@@ -319,5 +319,8 @@ class TestSignInIsOn:
         top = page()[page().index("@media (max-width: 760px) {"):][:600]
         assert ".top-in .cta { display: none; }" not in top
 
-    def test_the_pricing_page_still_says_no_account_needed(self):
-        assert "12 designs a day, 20 with a free account" in page()
+    def test_the_page_never_claims_you_need_no_account(self):
+        low = page().lower()
+        for claim in ("no sign-up", "no sign up", "no sign-in", "no account needed", "without an account"):
+            assert claim not in low, claim
+        assert "20 designs a day with a free account" in page()

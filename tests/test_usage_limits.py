@@ -110,8 +110,8 @@ class TestAnonymousVisitors:
         r = draw(client, ip="1.1.1.1")
         assert r.status_code == 429
         body = r.json()["detail"]
-        assert "2" in body
-        assert "account" in body.lower()
+        assert "free tries" in body
+        assert "sign in" in body.lower() and "save" in body.lower()
 
     def test_a_different_visitor_has_their_own_quota(self, client, monkeypatch):
         """Keyed by IP, not by the process — someone else hitting their
@@ -169,11 +169,11 @@ class TestSignedInFreeTier:
         assert draw(client).status_code == 200
 
     def test_signing_in_is_its_own_reason_over_staying_anonymous(self, client, monkeypatch):
-        """The two limits are 12 and 20 — an anonymous visitor who signs in
+        """The two limits are 6 and 20 — an anonymous visitor who signs in
         gets a real increase, not a relabelled version of the same cap."""
         from app.config import TIERS
         assert TIERS["free"]["daily"] == 20
-        assert Settings(openai_api_key='sk-test').anon_daily_designs == 12
+        assert Settings(openai_api_key='sk-test').anon_daily_designs == 6
 
 
 class TestPaidTiersAreNotCapped:

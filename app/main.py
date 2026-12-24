@@ -357,8 +357,8 @@ async def _usage_gate(request: Request, settings: Settings, tier: str) -> str:
         return key
     if plan is None:
         raise HTTPException(
-            429, f"That's today's {limit} free designs without an account. "
-                 "Sign in for more a day, free — or come back tomorrow.")
+            429, "You have used your free tries for today. Sign in, it is free, "
+                 "to keep drawing and to save your designs.")
     raise HTTPException(
         429, f"That's today's {limit} designs on the {plan['label']} plan. "
              "Upgrade for more, or come back tomorrow.")

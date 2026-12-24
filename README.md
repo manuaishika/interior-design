@@ -29,7 +29,7 @@ Render server, see [DEPLOY.md](DEPLOY.md)).
   can see the design on screen.
 - **Accounts and history.** Email sign-up or Google sign-in, saved designs and
   past rooms.
-- **Plans and daily limits.** Free plan: 12 designs/day without an account, 20
+- **Plans and daily limits.** Free plan: 6 designs/day without an account, 20
   with one. Paid tiers change quality and designs per run (below).
 - **"Talk to a designer"** hands the finished design to WhatsApp.
 - **Feedback.** "Close to what you asked for?" is stored with the room, look and
@@ -98,7 +98,7 @@ Useful settings (all in `app/config.py`, all environment variables):
 | `STUDIO_ACCESS_CODE` | Closes the whole studio behind a phrase |
 | `WHATSAPP_NUMBER` | Turns on "Talk to a designer" |
 | `BUSINESS_NAME`, `CURRENCY`, `MARKET` | Branding and the region cost notes are written for |
-| `ANON_DAILY_DESIGNS` | Daily allowance without an account (default 12) |
+| `ANON_DAILY_DESIGNS` | Daily allowance without an account (default 6) |
 | `SELF_CHECK` | `false` turns off the check-and-redraw step (default on) |
 | `FEEDBACK_KEY` | Lets you read feedback at `/api/feedback?key=`; blank keeps it shut |
 

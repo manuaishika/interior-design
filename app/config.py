@@ -144,7 +144,9 @@ class Settings(BaseSettings):
     # here, though, "free demo" and "unmetered key" are the same sentence.
     # Identified by IP, the only thing an anonymous request carries; see
     # store.Usage. A signed-in account's own limit is TIERS[...]["daily"].
-    anon_daily_designs: int = 12
+    # Six is two full runs of three: enough to see it work, then a free account.
+    # The page does not advertise it. Nothing drawn this way is saved.
+    anon_daily_designs: int = 6
     # Reading /api/feedback needs this exact value as ?key=. Blank — the
     # default — means the endpoint always 404s: unlike studio_access_code,
     # where blank opens the door, blank here keeps it shut, because what it
