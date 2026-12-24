@@ -27,6 +27,7 @@ import datetime as dt
 import hashlib
 import io
 import logging
+import os
 import secrets
 
 from sqlalchemy import (
@@ -228,7 +229,9 @@ def _url(raw: str) -> str:
     it here means nobody has to know that to deploy.
     """
     if not raw:
-        return "sqlite+aiosqlite:///./second-draft.db"
+        # A Vercel function can only write under /tmp.
+        folder = "/tmp" if os.environ.get("VERCEL") else "."
+        return f"sqlite+aiosqlite:///{folder}/second-draft.db"
     if raw.startswith("postgres://"):
         raw = "postgresql://" + raw[len("postgres://"):]
     if raw.startswith("postgresql://"):

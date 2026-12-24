@@ -39,3 +39,30 @@ def test_every_reply_with_a_design_goes_through_it():
 def test_four_photos_fit_in_one_request():
     page = (Path(__file__).resolve().parent.parent / "static" / "showcase.html").read_text()
     assert "file.size < 9e5" in page and "var PHOTO_EDGE = 1536;" in page
+
+
+def test_the_site_starts_when_it_cannot_make_a_folder():
+    """Vercel's disk is read-only. Making a folder at start-up crashed the
+    whole site there, so nothing showed at all."""
+    import os
+    import subprocess
+    import sys
+    code = """
+import pathlib
+real = pathlib.Path.mkdir
+def refuse(self, *a, **k):
+    if 'catalog-images' in str(self): raise PermissionError(13, 'read-only')
+    return real(self, *a, **k)
+pathlib.Path.mkdir = refuse
+from app.main import app
+from fastapi.testclient import TestClient
+c = TestClient(app)
+assert c.get('/').status_code == 200
+assert c.get('/api/health').status_code == 200
+from app import store
+assert store._url('') == 'sqlite+aiosqlite:////tmp/second-draft.db'
+"""
+    root = Path(__file__).resolve().parent.parent
+    done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True,
+                          env={**os.environ, "VERCEL": "1", "DATABASE_URL": ""}, timeout=60)
+    assert done.returncode == 0, done.stderr[-800:]

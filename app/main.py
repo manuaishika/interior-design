@@ -65,9 +65,14 @@ if STATIC_DIR.is_dir():
 # website — see catalogue.CATALOG_IMAGES_DIR and data/README.md. Created
 # eagerly so the mount never fails on a deploy that has not imported a
 # catalogue with local photos yet.
-catalogue.CATALOG_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+# Vercel's disk is read-only, so there it cannot be made. That must not stop
+# the site from starting: with no folder there are no such photos to serve.
+try:
+    catalogue.CATALOG_IMAGES_DIR.mkdir(parents=True, exist_ok=True)
+except OSError:
+    log.info("Read-only disk: no local catalogue photos on this host")
 app.mount(catalogue.CATALOG_IMAGES_URL_PREFIX,
-         StaticFiles(directory=catalogue.CATALOG_IMAGES_DIR),
+         StaticFiles(directory=catalogue.CATALOG_IMAGES_DIR, check_dir=False),
          name="catalog-images")
 
 
