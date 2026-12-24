@@ -1,7 +1,10 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "rewrites": [{ "source": "/(.*)", "destination": "/api/index" }],
+  "framework": "fastapi",
   "functions": {
-    "api/index.py": { "maxDuration": 300, "includeFiles": "{app,static}/**" }
+    "app/main.py": {
+      "maxDuration": 300,
+      "excludeFiles": "{docs,client,tests,notebooks}/**"
+    }
   }
 }

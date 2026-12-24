@@ -113,11 +113,10 @@ def test_neon_style_database_urls_work_with_asyncpg():
     assert _url("postgres://u:p@h/db") == "postgresql+asyncpg://u:p@h/db"
 
 
-def test_vercel_entry_point_uses_whatever_engine_has_a_key():
-    from pathlib import Path
-    text = (Path(__file__).resolve().parent.parent / "api" / "index.py").read_text()
-    assert 'setdefault("BACKEND", "hosted")' not in text
-    assert "/tmp/second-draft.db" in text
+def test_only_an_openai_key_is_enough_to_draw():
+    from app.config import Settings, resolve_backend
+    assert resolve_backend(Settings(_env_file=None, backend="", openai_api_key="k", replicate_api_token="",
+                                    google_api_key="")) == "openai"
 
 
 def test_the_site_opens_in_dark_mode_and_remembers_a_switch():

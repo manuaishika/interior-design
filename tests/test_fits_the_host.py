@@ -66,3 +66,11 @@ assert store._url('') == 'sqlite+aiosqlite:////tmp/second-draft.db'
     done = subprocess.run([sys.executable, "-c", code], cwd=root, capture_output=True, text=True,
                           env={**os.environ, "VERCEL": "1", "DATABASE_URL": ""}, timeout=60)
     assert done.returncode == 0, done.stderr[-800:]
+
+
+def test_vercel_runs_the_app_directly():
+    """A rewrite to /api/index made every page on Vercel answer Not Found."""
+    import json
+    conf = json.loads((Path(__file__).resolve().parent.parent / "vercel.json").read_text())
+    assert conf["framework"] == "fastapi" and "rewrites" not in conf
+    assert list(conf["functions"]) == ["app/main.py"]
