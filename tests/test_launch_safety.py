@@ -65,7 +65,7 @@ def test_how_it_works_has_the_draggable_walkthrough_and_home_has_the_video():
         home = text[text.index('id="v-home"'):text.index('id="v-studio"')]
         assert "static/videos/one-room-five-looks.mp4" in home
         designs = text[text.index('id="v-designs"'):text.index('id="v-how"')]
-        assert 'id="reel"' not in designs and 'id="featBa"' in designs
+        assert 'id="reel"' not in designs and 'id="catPic"' in designs
     for name in ("one-room-five-looks.mp4", "one-room-five-looks.jpg"):
         assert (root / "static" / "videos" / name).exists()
         assert (root / "docs" / "static" / "videos" / name).exists()
@@ -138,3 +138,25 @@ def test_the_villa_project_is_gone():
         assert "villa" not in text.lower() and "Redesign in progress" not in text
     assert not (root / "static" / "projects").exists()
     assert not (root / "docs" / "static" / "projects").exists()
+
+
+def test_the_catalogue_prices_every_design_and_says_it_is_an_example():
+    """Five lines for every look (so choosing one never moves the page), each
+    a real range, every picture on disk, and never passed off as a quotation."""
+    import json
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    text = (root / "static" / "showcase.html").read_text()
+    start = text.index("  var CAT = ") + len("  var CAT = ")
+    rooms, _ = json.JSONDecoder().raw_decode(text[start:])
+    assert [r["name"] for r in rooms] == ["Living room", "Living and dining", "Family lounge", "Bedroom"]
+    for room in rooms:
+        assert (root / room["before"]).exists() and "before" in room["before"]
+        for name, picture, costs in room["looks"]:
+            assert (root / picture).exists() and (root / "docs" / picture).exists(), picture
+            assert "before" not in picture
+            assert len(costs) == 5, name
+            assert all(0 < low < high for _, _, low, high in costs), name
+    designs = text[text.index('id="v-designs"'):text.index('id="v-how"')]
+    assert "Example figures" in designs and "not a quotation" in designs
+    assert "Contact us" in designs
