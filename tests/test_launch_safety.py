@@ -186,3 +186,21 @@ def test_how_it_works_is_a_stack_of_cards_that_talk():
     assert how.count('class="you') >= 6 and how.count('class="us') >= 6
     # the sums in the conversation are the catalogue's own
     assert "36,500 to 66,000" in how and "31,500 to 57,000" in how
+
+
+def test_the_four_dropped_looks_are_gone_from_the_site():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for page in ("static/showcase.html", "docs/index.html"):
+        text = (root / page).read_text().lower()
+        for look in ("japandi", "scandinavian", "mid-century", "bohemian"):
+            assert look not in text, (page, look)
+
+
+def test_sign_in_is_an_ordinary_box():
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for page in ("static/showcase.html", "docs/index.html"):
+        text = (root / page).read_text()
+        assert "This page is a preview" not in text and "link is a preview" not in text, page
+        assert "Continue with Google" in text, page

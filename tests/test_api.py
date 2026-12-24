@@ -73,7 +73,9 @@ class TestMetaEndpoints:
 
     def test_styles_include_lock_policy(self, client):
         body = client.get("/api/styles").json()
-        assert any(s["id"] == "japandi" for s in body["styles"])
+        ids = {s["id"] for s in body["styles"]}
+        assert "classical" in ids
+        assert not ids & {"japandi", "scandinavian", "mid-century-modern", "bohemian"}
         assert body["lock_profiles"]["renovate"]["door"] is True
         assert body["lock_profiles"]["renovate"]["furniture"] is False
         assert body["lock_profiles"]["renovate"]["clutter"] is False
@@ -125,7 +127,7 @@ class TestMetaEndpoints:
         colours and materials it is built from."""
         html = client.get("/").text
         assert "colours: [" in html
-        assert "pale oak" in html and "walnut" in html
+        assert "travertine" in html and "walnut" in html
 
     def test_every_look_is_drawn_not_just_named(self, client):
         """A swatch of four colours still leaves "Japandi" as a word. Each look
@@ -134,9 +136,9 @@ class TestMetaEndpoints:
         assert 'id="looks"' in html
         assert "function scene(" in html
         assert "viewBox=\"0 0 300 220\"" in html
-        assert html.count("scene: {") == 9
+        assert html.count("scene: {") == 5
         # and photographed: every look has at least one picture of a real room
-        assert html.count("photos: ['static/examples/") == 9
+        assert html.count("photos: ['static/examples/") == 5
 
     def test_no_two_looks_are_the_same_picture(self, client):
         """The first page shows a photograph per look, each a different file,
@@ -145,7 +147,7 @@ class TestMetaEndpoints:
         assert "function furniture(" in html
         import re
         leads = re.findall(r"photos: \['([^']+)'", html)
-        assert len(leads) == 9 and len(set(leads)) == 9
+        assert len(leads) == 5 and len(set(leads)) == 5
         for kind in ("living", "dining", "kitchen", "office", "bath"):
             assert "'" + kind + "'" in html
         assert 'id="explore"' in html

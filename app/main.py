@@ -31,7 +31,7 @@ from urllib.parse import quote, unquote
 
 from .config import (DEFAULT_TIER, LOCK_PROFILES, Settings, TIERS,
                      get_settings, resolve_backend)
-from .generation import FURNITURE, STYLES, GenerationError, tidy_focus, tidy_materials
+from .generation import FURNITURE, RETIRED_STYLES, STYLES, GenerationError, tidy_focus, tidy_materials
 from .imaging import load_mask
 from .models import AnalyzeResponse, GenerateResponse
 from .pipeline import analyze_room, edit_design, prepare_image, run_pipeline
@@ -763,7 +763,8 @@ async def drop_design(request: Request, design_id: int):
 @app.get("/api/styles")
 async def list_styles():
     return {
-        "styles": [{"id": k, "description": v} for k, v in STYLES.items()],
+        "styles": [{"id": k, "description": v} for k, v in STYLES.items()
+                   if k not in RETIRED_STYLES],
         "lock_profiles": LOCK_PROFILES,
     }
 

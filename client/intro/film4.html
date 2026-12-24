@@ -1,0 +1,63 @@
+<!doctype html><html><head><meta charset="utf-8">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Sans:wght@400;500;600&family=Schibsted+Grotesk:wght@600;700&display=block" rel="stylesheet">
+<style>
+/* The new middle of product film 4 (29 s, 16:9). It sits between film 3's opening and its end title. */
+*{box-sizing:border-box;margin:0;padding:0} :root{--u:1vh}
+html,body{width:100%;height:100%;background:#0A0A0A;overflow:hidden;color:#fff;font-family:"Instrument Sans",sans-serif}
+h2,.big{font-family:"Schibsted Grotesk",sans-serif;font-weight:700;letter-spacing:-.035em;line-height:1.02}
+.abs{position:absolute} .photo{position:absolute;left:12vh;top:5vh;height:90vh;aspect-ratio:3/4;border-radius:2.4vh;overflow:hidden;background:#151515}
+.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ln{position:absolute;top:0;bottom:0;width:.4vh;background:#fff;opacity:0}
+.tag{position:absolute;top:2.6vh;background:#fff;color:#0A0A0A;font-weight:600;font-size:1.9vh;letter-spacing:.14em;padding:.9vh 1.8vh;border-radius:9vh}
+.side{position:absolute;left:90vh;right:10vh;top:0;bottom:0;display:flex;flex-direction:column;justify-content:center}
+.side h2{font-size:10vh} .side p{font-size:3.3vh;color:#BDBDBD;margin-top:2.4vh;line-height:1.4}
+.pal{display:flex;margin-top:4vh;height:11vh;border-radius:1.8vh;overflow:hidden;width:62vh;box-shadow:0 0 0 1px rgba(255,255,255,.16)} .pal i{flex:1}
+.card{background:#F2F0EC;color:#0A0A0A;border-radius:2.6vh;padding:4.4vh 4.6vh 4vh;width:78vh} .card h2{font-size:5vh;margin-bottom:2vh}
+.rw{display:flex;justify-content:space-between;font-size:2.9vh;font-weight:500;padding:1.7vh 0;border-top:1px solid rgba(0,0,0,.13);font-variant-numeric:tabular-nums}
+.tot{border-top:2px solid #0A0A0A;padding-top:2vh;margin-top:.4vh;font-size:2.6vh;font-weight:600} .tot div{position:relative;height:7.4vh} .tot b{position:absolute;left:0;top:.6vh;font-family:"Schibsted Grotesk";font-size:6vh;letter-spacing:-.03em;white-space:nowrap}
+.card small{display:block;font-size:2vh;color:#777;margin-top:1vh}
+.cu{align-self:flex-start;margin-top:5vh;background:#fff;color:#0A0A0A;border-radius:9vh;font-weight:600;font-size:4vh;padding:2.4vh 5vh}
+@keyframes in{from{opacity:0}to{opacity:1}} @keyframes out{to{opacity:0}}
+@keyframes up{from{opacity:0;transform:translateY(3vh)}to{opacity:1;transform:none}}
+@keyframes wipe{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}} @keyframes run{0%{left:0;opacity:1}97%{opacity:1}100%{left:100%;opacity:0}}
+@keyframes push{from{transform:scale(1)}to{transform:scale(1.05)}} @keyframes tap{0%,100%{transform:none;box-shadow:none}45%{transform:scale(.95);box-shadow:0 0 6vh rgba(255,255,255,.6)}}
+</style></head><body><script>
+const E='../../static/examples/';
+const el=(h,p=document.body)=>{const d=document.createElement('div');d.innerHTML=h.trim();return p.appendChild(d.firstChild)};
+const an=(e,...a)=>{e.style.animation=a.map(x=>x+(/forwards/.test(x)?'':' both')+' cubic-bezier(.2,.7,.2,1)').join(', ');return e};
+function room(t0,t1,dir,title,sub,looks){
+  const w=an(el('<div class="abs" style="inset:0"></div>'),`in .3s ${t0}s`,`out .25s ${t1-.25}s forwards`);
+  const ph=el('<div class="photo"></div>',w),z=el('<div class="abs" style="inset:0"></div>',ph);
+  z.style.animation=`push ${t1-t0}s ${t0}s both linear`;
+  el(`<img src="${E+dir}/before.jpg">`,z);
+  an(el('<div class="tag" style="left:2.6vh">BEFORE</div>',ph),`in .3s ${t0+.1}s`,`out .2s ${looks[0].t+.2}s forwards`);
+  an(el('<div class="tag" style="right:2.6vh">AFTER</div>',ph),`in .3s ${looks[0].t+.6}s`);
+  const s=an(el(`<div class="side"><h2>${title}</h2><p>${sub}</p></div>`,w),`up .4s ${t0+.1}s`,`out .2s ${looks[0].t-.1}s forwards`);
+  looks.forEach(l=>{
+    an(el(`<img src="${E+dir}/${l.f}.jpg">`,z),`wipe .6s ${l.t}s`); an(el('<div class="ln"></div>',ph),`run .6s ${l.t}s forwards`);
+    const c=an(el(`<div class="side"><h2>${l.n}</h2><p>${l.s}</p>${l.p?'<div class="pal">'+l.p.map(x=>`<i style="background:${x}"></i>`).join('')+'</div>':''}</div>`,w),`up .35s ${l.t+.12}s`,`out .15s ${l.e-.03}s forwards`);
+  });
+}
+room(0,12,'apartment','One room.<br>Five looks.','Same floor. Same windows.',[
+ {f:'contemporary-modern',n:'Contemporary modern',s:'Travertine, walnut, a niche lit from inside',p:['#E0D8CA','#785E48','#EFECE4','#42615F','#BBA481']},
+ {f:'modern-minimal',n:'Modern minimal',s:'Warm grey panels with thin shadow gaps',p:['#B9B0A6','#5F7383','#3A3836','#D8D0C4','#EFEBE4']},
+ {f:'modern-luxe',n:'Modern luxe',s:'Fluted panels, one marble strip, brushed gold',p:['#D5CDC3','#F1EEE7','#B59A6F','#A8998C','#73434C']},
+ {f:'modern-industrial',n:'Modern industrial',s:'Washed brick, steel and oak shelving',p:['#A9A39A','#D3C7B8','#A4623A','#A87B4F','#2B2A29']},
+ {f:'classical',n:'Classical',s:'Wall mouldings, walnut, antique brass',p:['#F0EADC','#8E9A7B','#B5A596','#5B3A28','#A98246']}
+].map((l,i)=>({...l,t:2+i*2,e:4+i*2})));
+room(12,29,'lounge','Another room.<br>Same idea.','The ceiling, the window and the photos stay.',[
+ {f:'warm-natural',n:'Warm natural',s:'Oak slats and a shelf for the family photos'},
+ {f:'soft-arches',n:'Soft arches',s:'Two painted arches, photos inside'},
+ {f:'industrial-loft',n:'Industrial loft',s:'Bronze texture paint, steel shelving, a curved light'}
+].map((l,i)=>({...l,t:14+i*2,e:16+i*2})));
+/* the last look's own prices, adding up as each one lands */
+const R=[['Main wall',3500,7000],['Built-in joinery',6000,11000],['Seating',6000,12000],['Ceiling light',2000,4500],['Table, rug and fitting',8000,14000]],f=n=>n.toLocaleString('en-US');
+const cw=an(el('<div class="side"><div class="card"><h2>What it would cost</h2></div></div>'),'up .4s 20.05s','out .25s 25.75s forwards'),cd=cw.firstChild;
+R.forEach((r,i)=>an(el(`<div class="rw"><span>${r[0]}</span><span>AED ${f(r[1])} – ${f(r[2])}</span></div>`,cd),`up .3s ${20.5+i*.5}s`));
+const tt=an(el('<div class="tot">Total, adding up<div></div></div>',cd),'in .3s 20.5s');let a=0,b=0;
+R.forEach((r,i)=>{a+=r[1];b+=r[2];an(el(`<b>AED ${f(a)} – ${f(b)}</b>`,tt.lastChild),`in .01s ${20.5+i*.5}s`,...(i<R.length-1?[`out .01s ${21+i*.5}s forwards`]:[]))});
+an(el('<small>Example estimate. Not a quotation.</small>',cd),'in .3s 23.2s');
+/* contact */
+const k=an(el('<div class="abs" style="inset:0"><div class="side"><h2>Then build it<br>for real.</h2><div class="cu">Contact us</div></div></div>'),'in .25s 26s','out .2s 28.75s forwards');
+an(k.querySelector('h2'),'up .4s 26.1s');k.querySelector('.cu').style.animation='up .4s 26.5s both, tap .5s 27.5s';
+</script></body></html>

@@ -90,6 +90,10 @@ STYLES: dict[str, str] = {
     ),
 }
 
+# No longer offered. Kept only so a design saved in one of these still opens
+# and can be edited.
+RETIRED_STYLES = {"japandi", "scandinavian", "mid-century-modern", "bohemian"}
+
 NEGATIVE_PROMPT = (
     "clutter, mess, laundry, clothes on the bed, bags, boxes, "
     "blurry, distorted geometry, warped walls, extra doors, extra windows, "
