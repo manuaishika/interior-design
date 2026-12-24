@@ -1217,6 +1217,22 @@
   .lk.on .lk-pal { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
   .lk:focus-visible, .mat:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
+  /* ---------- what a chat app leaves to you ---------- */
+  .vs { margin-top: 1.4rem; }
+  .vs-row { display: grid; grid-template-columns: 10rem 1fr 1.15fr; gap: .4rem 2.4rem; padding: 1.05rem 0; border-top: 1px solid var(--line); align-items: baseline; }
+  .vs-row h3 { margin: 0; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.12rem; letter-spacing: -.01em; }
+  .vs-row span { color: var(--muted); line-height: 1.5; }
+  .vs-row b { font-weight: 500; line-height: 1.5; }
+  .vs-top { border-top: 0; padding: 0 0 .7rem; font-size: .8rem; }
+  .vs-top b { font-weight: 600; }
+  @media (max-width: 780px) {
+    .vs-top { display: none; }
+    .vs-row { grid-template-columns: 1fr; gap: .3rem; padding: .95rem 0; }
+    .vs-row span, .vs-row b { font-size: .88rem; }
+    .vs-row span::before { content: 'ChatGPT: '; }
+    .vs-row b::before { content: 'Here: '; font-weight: 700; }
+  }
+
   /* ---------- materials board ---------- */
   #matCount { color: var(--ink); letter-spacing: 0; text-transform: none; margin-left: .4rem; }
   .mats { display: grid; gap: .7rem; }
@@ -1335,6 +1351,19 @@
         <div class="lk-say" id="lkSay" aria-live="polite"></div>
         <button class="cta" type="button" id="lkGo" data-go="studio">Use this look</button>
       </div>
+    </div>
+  </div>
+
+  <div class="wrap"><hr class="rule"></div>
+
+  <div class="wrap">
+    <h2 class="sec">ChatGPT draws you a room. We get it ready to build.</h2>
+    <div class="vs">
+      <div class="vs-row vs-top"><span></span><span>ChatGPT and image tools</span><b>Second Draft</b></div>
+      <div class="vs-row"><h3>The brief</h3><span>You write the prompt, and rewrite it until it works.</span><b>We ask what a designer would: ceiling, walls, woodwork, light, materials.</b></div>
+      <div class="vs-row"><h3>Your room</h3><span>Doors and windows can move, and you have to spot it.</span><b>Each design is checked against your photo, and redrawn if something moved.</b></div>
+      <div class="vs-row"><h3>The cost</h3><span>A picture. Pricing it is up to you.</span><b>An estimate for each part of the work, beside the design.</b></div>
+      <div class="vs-row"><h3>Getting it built</h3><span>You find someone, and explain it all again.</span><b>Contact us with the design you like, and a designer takes it from there.</b></div>
     </div>
   </div>
 
