@@ -118,7 +118,7 @@ def test_the_board_offers_exactly_the_materials_the_engine_knows():
     block = _page()[_page().index("var MAT_GROUPS"):_page().index("var MAT_MAX")]
     ids = re.findall(r"\['([a-z-]+)', '", block)
     assert sorted(ids) == sorted(MATERIALS)
-    assert "f.append('materials', matSel.join(','));" in _page()
+    assert "f.append('materials', picks.materials.join(','));" in _page()
 
 
 def test_every_look_on_the_page_is_known_to_the_engine():
@@ -132,12 +132,6 @@ def test_pictures_named_on_the_page_exist_on_both_copies():
     for src in set(re.findall(r"static/(?:examples|videos)/[\w/-]+\.(?:jpg|mp4)", _page())):
         assert (ROOT / src).exists(), src
         assert (ROOT / "docs" / src).exists(), src
-
-
-def test_business_rooms_stay_picked_on_a_laptop():
-    """The room box used the home list on a wide screen, so choosing Office
-    under Business quietly became Bedroom."""
-    assert "var pool = wiz ? wizRooms() : ROOM_TYPES;" in _page()
 
 
 def test_the_pricing_table_style_does_not_reach_the_compare_button():

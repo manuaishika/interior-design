@@ -134,7 +134,7 @@ class TestEveryDesignCanBeCompared:
     def test_each_design_gets_a_compare_button(self):
         body = function_body(page(), "function appendDesign(")
         assert "openCompare(" in body
-        assert "'Compare'" in body
+        assert "'Before and after'" in body
 
 
 class TestDocsCopyMatches:

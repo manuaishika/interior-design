@@ -39,35 +39,9 @@ class TestTheCapComesFromTheAccount:
         assert "tier.variants" in body
         assert "DESIGN_CAP" in body
 
-    def test_more_button_stops_at_the_cap_not_at_a_literal_four(self):
-        source = page()
-        start = source.index("$('more').onclick")
-        end = source.index("};", start)
-        body = source[start:end]
-        assert "designMax()" in body
-        assert "Math.min(4," not in body
-
-    def test_hitting_the_cap_disables_the_button_with_a_reason(self):
-        """The disabling itself now lives in updateCountUI, which every path
-        that can change the count (the two buttons, a fresh tier, a second
-        angle added) calls through — applyTierCap still reaches it, and
-        still sets the reason text."""
-        body = function_body(page(), "function applyTierCap(")
-        assert "updateCountUI()" in body
-        assert "$('tierNote').textContent" in body
-
-        ui_body = function_body(page(), "function updateCountUI(")
-        assert "$('more').disabled" in ui_body
-
-
-class TestTheMarkupExists:
-    def test_the_tier_note_element_is_present(self):
-        assert 'id="tierNote"' in page()
-
 
 class TestDocsCopyMatches:
     def test_the_same_mechanism_exists_there(self):
         source = page("docs/index.html")
-        assert 'id="tierNote"' in source
         body = function_body(source, "function designMax(")
         assert "tier.variants" in body

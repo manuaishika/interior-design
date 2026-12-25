@@ -188,7 +188,6 @@
     color: var(--muted); font: inherit; letter-spacing: inherit; text-transform: inherit; }
   .panel-top-right button:hover { color: var(--clay); }
   .panel-body { display: grid; }
-  @media (min-width: 860px) { .panel-body { grid-template-columns: 290px minmax(0,1fr); } }
   .controls { padding: 1rem; border-right: 1px solid var(--line); }
   .drop-row { display: flex; gap: .5rem; }
   .drop { border: 1px dashed var(--line); border-radius: 2px; background: var(--card);
@@ -238,119 +237,180 @@
   textarea.brief { width: 100%; border: 1px solid var(--line); border-radius: 2px;
     padding: .6rem .7rem; min-height: 74px; resize: vertical; background: var(--raise);
     font-size: .86rem; }
-  .count { display: flex; align-items: center; gap: .8rem; font-size: .85rem;
-    color: var(--muted); }
-  .count button { width: 26px; height: 26px; border-radius: 2px; border: 1px solid var(--line);
-    background: var(--raise); cursor: pointer; line-height: 1; }
-  .count b { font-size: .95rem; color: var(--ink); }
   .controls .cta { width: 100%; margin-top: 1.3rem; padding: .7rem; border-radius: 2px;
     font-size: .92rem; }
   .msg { display: block; font-size: .78rem; color: var(--muted); margin-top: .6rem;
     text-align: center; min-height: 1.1rem; }
   .msg.bad { color: var(--bad); }
 
-  /* ---------- question cards (phone only) ----------
-     Wider than 760px none of this exists: every .step is display:contents, so
-     the controls are the same flat column as ever, and the "home or business"
-     step, the questions and the Back/Next bar are not shown. Under 760px the
-     script adds .wiz to .controls and the page asks one question at a time.
-     Without that class (script failed) a phone still gets the plain column,
+  /* ---------- question cards ----------
+     One question on the screen at a time, on every size of screen. The script
+     adds .wiz to .controls; without it (script failed) the plain column shows,
      so a broken script can never leave a blank form. */
   .step { display: contents; }
-  .step .q, .step .qhint, .wiz-nav, .wiz-sum,
-  .deskguide { display: none; }
-  .focus { display: grid; gap: .45rem; }
-  .focus .fg { display: grid; grid-template-columns: 1fr; gap: .2rem; }
-  .focus .fg > span { font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; }
-  .focus .pill { font-size: .8rem; padding: .35rem .7rem; }
+  .focus { display: grid; gap: .8rem; }
+  .focus .fg { display: grid; grid-template-columns: 1fr; gap: .35rem; }
+  .focus .fg > span { font-size: .72rem; letter-spacing: .07em; line-height: 1.35; text-transform: uppercase; color: var(--muted); font-weight: 600; }
   .focus .fg .pills { margin: 0; }
+  .controls.wiz { display: flex; flex-direction: column; min-height: 0; padding: 1.5rem 1.5rem 1.3rem; scroll-margin-top: 5.6rem; }
+  .controls.wiz .step { display: none; }
+  .controls.wiz .step.cur { display: block; flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain;
+    margin: 0 -.4rem; padding: 0 .4rem .4rem; }
+  .controls .q { font-family: var(--display); font-weight: var(--display-weight); font-size: 1.6rem; line-height: 1.2;
+    letter-spacing: -.01em; margin: 0 0 .4rem; }
+  .controls .qhint { font-size: .92rem; line-height: 1.5; color: var(--muted); margin: 0 0 1.1rem; }
+  .controls .drop-sel { font-size: 1rem; min-height: 48px; padding: .6rem .8rem; border-radius: 9px; }
+  .opts { display: grid; gap: .7rem; }
+  .opt { display: block; width: 100%; text-align: left; background: var(--bg); border: 1px solid var(--line); border-radius: 12px;
+    padding: 1rem 1.1rem; cursor: pointer; color: var(--ink); }
+  .opt b { display: block; font-size: 1.05rem; font-weight: 600; margin-bottom: .2rem; }
+  .opt span { display: block; font-size: .88rem; line-height: 1.5; color: var(--muted); }
+  .opt:hover, .lkt:hover img { border-color: var(--ink); }
+  .opt.on { border-color: var(--ink); box-shadow: inset 0 0 0 1px var(--ink); }
+  .lkts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .8rem .7rem; }
+  .lkt { background: none; border: 0; padding: 0; text-align: left; color: var(--ink); cursor: pointer; }
+  .lkt img, .lkt .any { display: grid; place-items: center; width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: 50% 62%;
+    border-radius: 10px; border: 1px solid var(--line); }
+  .lkt .any { background: var(--bg); color: var(--muted); font-size: 1.6rem; }
+  .lkt b { display: block; margin-top: .4rem; font-size: .84rem; font-weight: 500; line-height: 1.3; }
+  .lkt.on img, .lkt.on .any { box-shadow: 0 0 0 2px var(--raise), 0 0 0 4px var(--ink); }
+  .lkt.on b { font-weight: 700; }
+  .wiz-sum { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 1rem; }
+  .wiz-sum button { border: 1px solid var(--line); background: none; border-radius: 999px; padding: .3rem .75rem;
+    font-size: .82rem; color: var(--ink); cursor: pointer; }
+  .controls textarea.brief { margin-top: .9rem; min-height: 84px; font-size: .95rem; }
+  .wiz-nav { flex: none; padding-top: .9rem; }
+  .wiz-prog { display: flex; align-items: center; gap: .7rem; margin: 0 0 .5rem; font-size: .78rem; color: var(--muted); }
+  .wiz-dots { display: flex; gap: .3rem; flex: 1; }
+  .wiz-dots i { height: 4px; flex: 1; border-radius: 2px; background: var(--line); }
+  .wiz-dots i.on { background: var(--clay); }
+  .wiz-msg { min-height: 1.3rem; font-size: .86rem; line-height: 1.45; color: var(--muted); margin: 0 0 .4rem; }
+  .wiz-msg.bad { color: var(--bad); }
+  .wiz-btns { display: flex; gap: .6rem; }
+  .controls .wiz-btns .cta { margin-top: 0; width: auto; flex: 1; padding: .8rem; border-radius: 9px; font-size: .96rem; }
+  .controls .wiz-btns .cta.ghost { flex: 0 0 28%; }
+  .controls.wiz:not([data-cur="final"]) #go, .controls.wiz[data-cur="final"] #wizNext,
+  .controls.wiz[data-cur="room"] #wizBack { display: none; }
+  .wiz-out { display: none; width: 100%; margin-top: .7rem; padding: .2rem; }
+  .panel-body.asking .wiz-out { display: block; }
+
+  /* Before a run: the question beside the drawn room. After it: only the
+     design, as large as the screen allows. */
+  .panel-body.has-run:not(.asking) { grid-template-columns: minmax(0, 1fr); }
+  .panel-body.has-run:not(.asking) .controls { display: none; }
+  .panel-body.has-run { overflow-anchor: none; }
+  .panel-body { scroll-margin-top: 4.6rem; }
+  .pane .rm { color: #F5F5F5; --rm: var(--dark); }
+  #v-studio .pane-tab .empty { width: min(100%, 780px); max-width: none; }
+  .working { width: 100%; }
+  #v-studio .working p { margin: 0; }
+  .working .rm { max-width: 780px; }
+  #v-studio .pane-tab .rm-say { margin: .9rem auto 0; max-width: 46ch; min-height: 3em; font-size: .92rem; line-height: 1.5; color: #B5B5B5; text-align: center; }
+  @media (min-width: 860px) {
+    .panel-body { grid-template-columns: minmax(400px, 34rem) minmax(0, 1fr); }
+    #v-studio.view { padding: 1.1rem 0 1.3rem; }
+    #v-studio .kick { margin-bottom: .3rem; }
+    #v-studio h1.big { font-size: 2.2rem; }
+    #v-studio .lede { margin-top: .3rem; font-size: 1rem; }
+    #v-studio .panel { margin-top: .9rem; }
+    /* One height for every question, so Back and Next never move. */
+    .panel-body:not(.has-run), .panel-body.asking { height: clamp(500px, calc(100svh - 236px), 680px); }
+    .panel-body .pane { min-height: 0; }
+  }
+  @media (min-width: 1100px) {
+    #v-studio .wrap { max-width: 1440px; }
+    /* The top bar follows, so its edges line up with the studio's. */
+    body:has(#v-studio:not(.hidden)) .top .wrap { max-width: 1440px; }
+  }
+  @media (min-width: 860px) and (max-height: 780px) {
+    #v-studio.view { padding-top: .8rem; }
+    #v-studio .kick, #v-studio .lede { display: none; }
+    #v-studio h1.big { font-size: 1.7rem; }
+    #v-studio .panel { margin-top: .6rem; }
+    .panel-body:not(.has-run), .panel-body.asking { height: clamp(460px, calc(100svh - 160px), 680px); }
+    .controls.wiz { padding: 1.1rem 1.3rem 1rem; }
+    .lkt img, .lkt .any { aspect-ratio: 5/4; }
+  }
+  @media (max-width: 859px) {
+    .controls.wiz { border-right: 0; }
+    .panel-body:not(.has-run) .pane { order: -1; min-height: 0; }
+    .panel-body:not(.has-run) .pane-scroll { padding: .8rem 1rem; }
+    .panel-body:not(.has-run) .rm { width: auto; height: 9.5rem; margin: 0 auto; }
+    .panel-body:not(.has-run) .rm-say { display: none; }
+    .panel-body.asking .pane { display: none; }
+    .controls.wiz .step.cur { flex: none; height: 27rem; }
+  }
   @media (max-width: 760px) {
-    .controls.wiz { display: flex; flex-direction: column; padding: .7rem;
-      border-right: 0; scroll-margin-top: 5.6rem; }
-    .controls.wiz .step { display: none; background: var(--raise);
-      border: 1px solid var(--line); border-radius: 12px; padding: .95rem .9rem 1rem;
-      box-shadow: 0 8px 22px -18px rgba(0,0,0,.35); }
-    .controls.wiz .step.cur { display: block; }
-    /* One size for every question, so Back and Next never move and nothing
-       jumps between answers. A long list scrolls inside its own card. */
-    .controls.wiz:not([data-cur="final"]) .step.cur { height: clamp(19rem, calc(100svh - 17rem), 29rem);
-      overflow-y: auto; overscroll-behavior: contain; }
-    .controls.wiz .step[data-g="setting"] { order: 0; }
-    .controls.wiz .step[data-g="depth"]   { order: 1; }
-    .controls.wiz .step[data-g="room"]    { order: 2; }
-    .controls.wiz .step[data-g="photos"]  { order: 3; }
-    .controls.wiz .step[data-g="change"]  { order: 4; }
-    .controls.wiz .step[data-g="look"]    { order: 5; }
-    .controls.wiz .step[data-g="materials"] { order: 5; }
-    .controls.wiz .focus .fg { grid-template-columns: 1fr; gap: .25rem; }
-    .controls.wiz .focus .fg > span { padding-top: 0; }
-    .controls.wiz .step[data-part="note"] { order: 5; border-bottom: 0;
-      border-bottom-left-radius: 0; border-bottom-right-radius: 0; padding-bottom: 0; }
-    .controls.wiz .step[data-part="go"]   { order: 6; border-top: 0;
-      border-top-left-radius: 0; border-top-right-radius: 0; padding-top: .2rem; }
-    .controls.wiz .wiz-nav { display: block; order: 7; padding: .7rem .1rem 0; }
-    .controls.wiz .lab { display: none; }
-    .controls.wiz .q { display: block; font-family: var(--display);
-      font-weight: var(--display-weight); font-size: 1.2rem; line-height: 1.2;
-      letter-spacing: -.01em; margin: 0 0 .25rem; }
-    .controls.wiz .qhint { display: block; font-size: .78rem; line-height: 1.45;
-      color: var(--muted); margin: 0 0 .7rem; }
-    .controls.wiz .step .hint { margin: .7rem 0 0; }
-
-    /* Big, thumb-sized answers. Looks stay a wrapping row of pills: there are
-       eight of them and you want to see them all at once. */
-    .controls.wiz #depthPills .pill, .controls.wiz .pills.choice .pill {
-      flex: 1 1 100%; min-height: 44px; padding: .6rem .85rem; font-size: .9rem;
-      text-align: left; border-radius: 9px; }
-    .controls.wiz #depthPills .pill:not(.on),
-    .controls.wiz .pills.choice .pill:not(.on) { color: var(--ink); }
-    .controls.wiz #stylePills .pill { min-height: 36px; padding: .4rem .8rem;
-      font-size: .84rem; border-radius: 999px; }
-    .controls.wiz #roomSel { display: block; min-height: 44px; padding: .55rem .8rem;
-      font-size: .9rem; border-radius: 9px; color: var(--ink); }
-    .controls.wiz .drop { padding: .75rem .8rem; min-height: 56px; }
-    .controls.wiz .count button { width: 34px; height: 34px; font-size: 1rem; }
-    .controls.wiz textarea.brief { min-height: 70px; font-size: 16px; }
-
-    .controls.wiz .wiz-sum { display: flex; flex-wrap: wrap; gap: .4rem;
-      margin: .2rem 0 .8rem; }
-    .wiz-sum button { border: 1px solid var(--line); background: var(--card);
-      border-radius: 999px; padding: .28rem .7rem; font-size: .78rem;
-      color: var(--ink); cursor: pointer; }
-
-    .controls.wiz #go { margin-top: .8rem; padding: .75rem; font-size: .95rem;
-      border-radius: 9px; }
-    .controls.wiz #msg { display: none; }
-
-    .wiz-prog { display: flex; align-items: center; gap: .7rem; margin: 0 0 .6rem;
-      font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;
-      color: var(--muted); }
-    .wiz-dots { display: flex; gap: .3rem; flex: 1; }
-    .wiz-dots i { height: 4px; flex: 1; border-radius: 2px; background: var(--line); }
-    .wiz-dots i.on { background: var(--clay); }
-    .wiz-msg { min-height: 1.1rem; font-size: .84rem; color: var(--muted);
-      margin: 0 0 .5rem; }
-    .wiz-msg.bad { color: var(--bad); }
-    .wiz-btns { display: flex; gap: .6rem; }
-    .controls.wiz .wiz-btns .cta { margin-top: 0; width: auto; flex: 1;
-      padding: .7rem; border-radius: 9px; font-size: .92rem; }
-    .controls.wiz .wiz-btns .cta.ghost { flex: 0 0 32%; }
-    .controls.wiz[data-cur="final"] #wizNext { display: none; }
-    .controls.wiz[data-cur="final"] .wiz-btns .cta.ghost { flex: 1; }
-    .controls.wiz[data-cur="setting"] #wizBack { display: none; }
-
-    /* Results first. They used to land under the questions and had to be
-       scrolled to; once a run starts they sit above them instead. */
-    .panel-body.has-run .pane { order: -1; scroll-margin-top: 4rem; }
-    /* The pane grows as designs land. With the questions below it, the
-       browser's scroll anchoring read that as "the content I was looking at
-       moved down" and scrolled the page past the new designs to keep the
-       questions still. Not wanted: the designs are the thing being watched. */
-    .panel-body.has-run { overflow-anchor: none; }
-    /* Save / Download / Compare / Mark an area ran off the right edge of the
-       screen in one line; on a phone they wrap onto a second. */
+    .controls.wiz { padding: 1rem .9rem .9rem; }
+    .panel-body { scroll-margin-top: 6rem; }
+    .panel-body:not(.has-run) .rm { height: 8.5rem; }
+    .controls.wiz .step.cur { height: clamp(15rem, calc(100svh - 33rem), 27rem); }
+    .controls .q { font-size: 1.3rem; }
+    .controls .qhint { font-size: .88rem; margin-bottom: .8rem; }
+    .opt { padding: .8rem .9rem; }
+    .lkts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .lkt img, .lkt .any { aspect-ratio: 4/3; }
+    .controls textarea.brief { min-height: 70px; font-size: 16px; }
+    #v-studio .drop { padding: .7rem .5rem; } #v-studio .drop-row .drop span { display: none; }
+    #v-studio .pane-tabs { flex-wrap: wrap; } #v-studio .pane-tabs button { white-space: nowrap; padding: .4rem .5rem; font-size: .82rem; }
     .shot-row { flex-wrap: wrap; }
     .shot-row > * { flex: 1 1 auto; }
+  }
+  @media (max-width: 760px) and (max-height: 700px) {
+    .panel-body:not(.has-run) .pane { display: none; }
+    .controls.wiz .step.cur { height: clamp(15rem, calc(100svh - 18rem), 27rem); }
+  }
+
+  /* ---------- a finished design ----------
+     One picture at a time, as large as the screen allows. */
+  #v-studio .shots { display: block; }
+  #v-studio .shots figure { display: none; }
+  #v-studio .shots figure.cur { display: block; }
+  #v-studio .shots .frame { width: fit-content; max-width: 100%; margin: 0 auto; }
+  #v-studio .shots .frame > img { width: auto; max-width: 100%; max-height: max(420px, calc(100svh - 12rem)); border-radius: 8px; cursor: zoom-in; }
+  #v-studio .shots figcaption { text-align: center; }
+  #v-studio .shot-row { justify-content: center; }
+  .shot-tabs { display: flex; justify-content: center; gap: .6rem; flex-wrap: wrap; width: 100%; margin: 0 0 .9rem; }
+  .shot-tabs button { display: flex; align-items: center; gap: .55rem; background: none; border: 1px solid rgba(255,255,255,.25);
+    border-radius: 10px; padding: .3rem .8rem .3rem .3rem; color: #C4C4C4; font-size: .86rem; cursor: pointer; }
+  .shot-tabs img { width: 40px; height: 40px; object-fit: cover; border-radius: 7px; }
+  .shot-tabs button.on { border-color: #F5F5F5; color: #F5F5F5; font-weight: 600; }
+  .run-note { width: 100%; min-height: 1.3rem; margin: 0 0 .6rem; text-align: center; font-size: .88rem; color: #B5B5B5; }
+  .run-note:empty, .panel-body:not(.has-run) .run-note { display: none; }
+  #v-studio .pane .shots .cta.clay { background: #F5F5F5; color: #0A0A0A; font-weight: 600; }
+  @media (min-width: 761px) { #v-studio .shot-row > * { flex: 0 0 auto; padding-left: 1.1rem; padding-right: 1.1rem; } }
+  .more { max-width: 46rem; margin: 1rem auto 0; border-top: 1px solid rgba(255,255,255,.14); padding-top: .8rem; }
+  .more > summary { cursor: pointer; font-size: .9rem; color: #C4C4C4; }
+  .fine-print { width: 100%; margin: 1rem 0 0; text-align: center; font-size: .8rem; line-height: 1.5; color: #9E9E9E; }
+  .frame.busy > img { opacity: .35; }
+  .busy-note { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(100% - 2rem, 20rem); text-align: center;
+    background: rgba(0,0,0,.85); color: #fff; border-radius: 12px; padding: .9rem 1rem; font-size: .95rem; line-height: 1.45; }
+  .pane-tabs .again { margin-left: auto; }
+  .bigview { position: fixed; inset: 0; z-index: 90; background: #000; display: grid; place-items: center; cursor: zoom-out; }
+  .bigview img { max-width: 100vw; max-height: 100svh; display: block; }
+  .bigview button { position: absolute; right: 1rem; top: 1rem; background: #fff; color: #0A0A0A; border: 0; border-radius: 99px;
+    padding: .5rem 1rem; font-size: .88rem; font-weight: 600; cursor: pointer; }
+
+  /* ---------- Customise: everything optional, behind one button ---------- */
+  .custom { order: 3; background: var(--raise); color: var(--ink); padding: 1.1rem 1.2rem 1.2rem; min-width: 0; }
+  .custom-head { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+  .custom-head h3 { font-size: 1.4rem; }
+  .custom > p { margin: .3rem 0 .7rem; font-size: .88rem; line-height: 1.5; color: var(--muted); }
+  .custom details { border-top: 1px solid var(--line); }
+  .custom summary { display: flex; justify-content: space-between; gap: 1rem; padding: .8rem 0; cursor: pointer; font-weight: 600;
+    font-size: .95rem; list-style: none; }
+  .custom summary::-webkit-details-marker { display: none; }
+  .custom summary span { font-weight: 400; font-size: .84rem; color: var(--muted); text-align: right; }
+  .custom summary::after { content: '+'; color: var(--muted); }
+  .custom details[open] summary::after { content: '\2212'; }
+  .custom summary span { margin-left: auto; }
+  .custom details > div { padding: 0 0 1rem; }
+  .askmore { display: flex; flex-wrap: wrap; gap: .3rem 1.1rem; margin-top: .8rem; }
+  .custom .convo-bar { padding: 1rem 0 0; }
+  .custom .pill { padding: .45rem .85rem; font-size: .86rem; }
+  @media (min-width: 1000px) {
+    .panel-body.customising .pane { display: grid; grid-template-columns: minmax(0, 1fr) 400px; grid-template-rows: auto minmax(0, 1fr); }
+    .panel-body.customising .custom { grid-column: 2; grid-row: 1 / 3; border-left: 1px solid var(--line); }
   }
 
   /* The pane is now the whole right-hand side and everything that used to
@@ -604,22 +664,9 @@
   /* Something to watch while it draws. Three rooms take the better part of a
      minute and a motionless black panel reads as a hang. */
   .working { display: grid; place-items: center; gap: 1rem; text-align: center; }
-  .working .bars { display: flex; gap: .45rem; }
-  .working .bars i { width: 34px; height: 46px; border-radius: 2px;
-    background: #2A2A2A; animation: fill 1.6s ease-in-out infinite; }
-  .working .bars i:nth-child(2) { animation-delay: .22s; }
-  .working .bars i:nth-child(3) { animation-delay: .44s; }
   .working p { font-size: .85rem; color: #9E9E9E; margin: 0; }
   .working b { display: block; font-family: var(--display); font-size: 1.15rem;
     color: #F5F5F5; font-weight: var(--display-weight); }
-  @keyframes fill {
-    0%, 100% { background: #2A2A2A; transform: translateY(0); }
-    50%      { background: var(--clay); transform: translateY(-5px); }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .working .bars i { animation: none; background: var(--clay); opacity: .55; }
-  }
-
   /* Before & after — TODO.md #3. A plain range input sits transparent over
      the two stacked images so the whole picture is draggable, not just a
      thin native track; .compare-line is a purely decorative handle drawn on
@@ -812,24 +859,6 @@
   .drop-sel { width: 100%; border: 1px solid var(--line); border-radius: 2px;
     padding: .5rem .6rem; background: var(--raise); font-size: .86rem; }
 
-  /* The look popup. A style name is a word; this is the room it means. */
-  .peek { position: fixed; z-index: 70; width: 340px; max-width: calc(100vw - 2rem);
-    background: var(--raise); border: 1px solid var(--ink); border-radius: 2px;
-    padding: .8rem; box-shadow: 0 12px 30px rgba(0,0,0,.18); }
-  .peek-head { display: flex; align-items: baseline; justify-content: space-between;
-    gap: .6rem; margin-bottom: .6rem; flex-wrap: wrap; }
-  .peek-head b { font-family: var(--display);
-    font-weight: var(--display-weight); font-size: 1.15rem; letter-spacing: -.01em; }
-  .peek-head span { font-size: .72rem; color: var(--clay); }
-  .peek-shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: .4rem; }
-  .peek-shots figure { margin: 0; border: 1px solid var(--line); overflow: hidden; }
-  .peek-shots img, .peek-shots svg { display: block; width: 100%;
-    aspect-ratio: 4/3; object-fit: cover; }
-  .peek-foot { font-size: .7rem; color: var(--muted); margin: .55rem 0 0; }
-  /* The same look, shown in place on a phone: no hover to open a popup
-     and nothing to dismiss it but the next tap. */
-  .look-card { margin-top: .6rem; padding: .7rem; background: var(--raise);
-    border: 1px solid var(--line); border-radius: 2px; }
   .saved-card { position: relative; }
   .saved-card img { display: block; width: 100%; aspect-ratio: 4/3;
     object-fit: cover; }
@@ -861,10 +890,6 @@
   .thread-card .get { color: var(--muted); font-size: .74rem;
     text-decoration: none; padding: .3rem .5rem; }
   .thread-card .get:hover { color: var(--clay); }
-
-  .peek-note { grid-column: 1 / -1; display: grid; place-items: center;
-    aspect-ratio: 3/1; background: var(--card); font-size: .74rem;
-    color: var(--muted); padding: .6rem; text-align: center; }
 
   .veil { position: fixed; inset: 0; z-index: 60; background: rgba(0,0,0,.5);
     display: grid; place-items: center; padding: 1.5rem; }
@@ -1001,11 +1026,8 @@
        over the panel title. Now: the panel appears when a run starts, the
        page scrolls (not the panel), the conversation waits for a design,
        and the engine line is gone. */
-    .lede-more { display: none; }
     .panel-top, .panel-top > span:first-child, #state { display: none; }
     .panel-top:has(#historyBtn:not(.hidden)) { display: flex; justify-content: flex-end; }
-    .panel-body:not(.has-run) .pane { display: none; }
-    .panel-body:not(.has-design) .convo-bar { display: none; }
     .pane { min-height: 0; overflow: visible; }
     .pane-scroll { flex: none; overflow: visible; }
     .pane-tab[data-tab="designs"] { min-height: 0; }
@@ -1020,95 +1042,26 @@
     .shots figure { scroll-margin-top: 4rem; }
   }
 
-  /* ---------- the studio on a laptop: one screen, no scrolling ----------
-     The studio used to be a page: a large heading, then the panel starting
-     halfway down the screen, then a column of questions longer than the
-     screen, so the button was always below the fold. Now the heading is one
-     compact block and the panel takes the rest of the screen. Under 1100px
-     the questions are one column (and scroll inside the panel if the screen
-     is short); from 1100px they are two independent columns, left: how far,
-     photos, comments; right: room, look, options and the button, each
-     stacking at its own height so one side never leaves a gap to match the
-     other. Same min-width as the two-column layout, so a phone (which stacks
-     and uses question cards) is untouched. */
-  .col { display: contents; }
-  @media (min-width: 761px) {
-    .deskguide { display: block; margin: 0 0 .2rem; padding: .6rem .8rem; border: 1px solid var(--line);
-      border-radius: 10px; font-size: .86rem; background: var(--bg); }
-    .deskguide b { font-weight: 600; }
-    .deskguide .dg-steps { display: flex; gap: .35rem; margin-top: .45rem; flex-wrap: wrap; }
-    .deskguide .dg-steps span { font-size: .72rem; padding: .18rem .55rem; border-radius: 99px; border: 1px solid var(--line);
-      color: var(--muted); }
-    .deskguide .dg-steps span.done { background: var(--ink); color: var(--on-ink); border-color: var(--ink); }
-    .deskguide .dg-steps span.now { border-color: var(--ink); color: var(--ink); font-weight: 600; }
-  }
-  @media (min-width: 860px) {
-    #v-studio.view { padding: 1.1rem 0 1.3rem; }
-    #v-studio .kick { margin-bottom: .3rem; }
-    #v-studio h1.big { font-size: 2.2rem; }
-    #v-studio .lede { margin-top: .3rem; font-size: .95rem; }
-    #v-studio .lede-more { display: none; }
-    #v-studio .panel { margin-top: .9rem; }
-    /* Height follows the content. A fixed height cut the first and last
-       questions off on short laptop screens, which matters more than the
-       panel being exactly one screen tall. */
-    #v-studio .panel-body { min-height: 470px; }
-    #v-studio .controls { overflow-y: auto; min-height: 0; padding: .8rem 1rem 0;
-      display: flex; flex-direction: column; }
-    #v-studio .controls .lab { margin: .75rem 0 .3rem; }
-    #v-studio .controls .step[data-g="depth"] .lab,
-    #v-studio .controls .step[data-g="room"] .lab { margin-top: 0; }
-    #v-studio .controls .hint { margin: .25rem 0 .25rem; }
-    #v-studio .controls textarea.brief { min-height: 56px; }
-    #v-studio .controls .drop { padding: .5rem .8rem; }
-    #v-studio .controls #go { position: sticky; bottom: 0; margin-top: auto;
-      box-shadow: 0 -14px 14px -6px var(--raise); }
-    #v-studio .controls .msg { margin: .3rem 0 .6rem; }
-    #v-studio .pane { min-height: 0; }
-  }
-  @media (min-width: 1100px) {
-    #v-studio .wrap { max-width: 1440px; }
-    /* The top bar follows, so its edges line up with the studio's. */
-    body:has(#v-studio:not(.hidden)) .top .wrap { max-width: 1440px; }
-    #v-studio .panel-body { grid-template-columns: 640px minmax(0,1fr); }
-    #v-studio .controls { flex-direction: row; gap: 1.3rem; overflow-y: visible;
-      padding-bottom: 1rem; }
-    #v-studio .controls .col { display: flex; flex-direction: column; flex: 1 1 0;
-      min-width: 0; }
-    #v-studio .controls .step { display: block; }
-    #v-studio .controls { flex-wrap: wrap; }
-    #v-studio .controls .deskguide, #v-studio .controls .step[data-g="setting"] { flex: 0 0 100%; }
-    #v-studio .controls .step[data-g="setting"] .lab { margin-top: 0; }
-    #v-studio .controls #go { position: static; box-shadow: none; margin-top: .6rem; }
-    #v-studio .controls .wiz-nav { display: none; }
-  }
-  /* Laptop: the controls fill the panel instead of leaving the bottom of it
-     empty. The comments box and the look list take the spare height, and the
-     button sits at the foot. */
-  @media (min-width: 1100px) {
-    #v-studio .controls { padding: 1.1rem 1.3rem 1.3rem; gap: 1.6rem; }
-    #v-studio .controls .col { gap: .5rem; }
-    #v-studio .controls .step[data-part="note"] { flex: 1; display: flex; flex-direction: column; }
-    #v-studio .controls .step[data-part="note"] textarea.brief { flex: none; min-height: 130px; font-size: .95rem; }
-    #v-studio .controls .drop { min-height: 0; padding: .5rem .8rem; }
-    #v-studio .controls .drop b { font-size: .95rem; }
-    #v-studio .controls .step[data-g="look"] { flex: 1; }
-    #v-studio .controls .step[data-part="go"] { margin-top: auto; }
-    #v-studio .controls .pill { padding: .55rem .95rem; font-size: .9rem; }
-    #v-studio .controls #go { padding: 1rem; font-size: 1rem; }
-    #v-studio .controls .lab { font-size: .7rem; }
-  }
-  /* A short laptop screen: give the panel the height the heading was using,
-     and drop the explanatory lines that the labels already carry. */
-  @media (min-width: 860px) and (max-height: 780px) {
-    #v-studio.view { padding-top: .8rem; }
-    #v-studio .kick, #v-studio .lede { display: none; }
-    #v-studio h1.big { font-size: 1.7rem; }
-    #v-studio .panel { margin-top: .6rem; }
-    #v-studio .panel-body { min-height: 430px; }
-    #v-studio .controls #lookHint, #v-studio .controls #tierNote { display: none; }
-    #v-studio .controls .lab { margin: .55rem 0 .25rem; }
-  }
+  /* ---------- the drawn room (see roomDrawing in the script) ---------- */
+  .rm { display: block; width: 100%; height: auto; color: var(--ink); --rm: var(--bg); }
+  .rm g { --p: 0; }
+  .rm .l, .rm .th { fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round;
+    stroke-dasharray: 1; stroke-dashoffset: calc(1 - var(--p)); opacity: min(1, calc(var(--p) * 12)); }
+  .rm .q { stroke-width: 1; stroke-opacity: .42; }
+  .rm .th { stroke-width: 3; stroke: #FFC979; }
+  .rm .g { opacity: var(--p); }
+  .rm .cove { opacity: calc(var(--p) * var(--ceil, 0)); }
+  .rm .f1, .rm .f2, .rm .f3, .rm .f4, .rm .f5 { fill: var(--rm); fill-opacity: var(--p); }
+  .rm .lit { fill: #FFE3B5; fill-opacity: var(--p); }
+  .rm .floor .f2 { fill-opacity: 0; }
+  .rm.tinted .f1 { fill: var(--c1); } .rm.tinted .f2 { fill: var(--c2); } .rm.tinted .f3 { fill: var(--c3); }
+  .rm.tinted .f4 { fill: var(--c4); } .rm.tinted .f5 { fill: var(--c5); }
+  .rm.tinted .floor .f2 { fill: var(--c4); fill-opacity: calc(var(--p) * .3); }
+  .rm.tinted .wood .l, .rm.tinted .furn .l, .rm.tinted .top .l { stroke: #141414; }
+  .rm.tinted .furn .q:first-child { stroke: currentColor; }
+  .rm.ease .l, .rm.ease .th { transition: stroke-dashoffset 1.1s ease, opacity .3s, fill .6s, fill-opacity .9s .25s, stroke .6s; }
+  .rm.ease .g { transition: opacity .9s .5s; }
+
   /* ---------- how it works: a walk-through that plays itself and can be dragged ---------- */
   button.link { background: none; border: 0; cursor: pointer; color: var(--ink);
     font: inherit; text-decoration: underline; text-underline-offset: 3px; padding: 0 .3rem; }
@@ -1259,7 +1212,6 @@
   }
 
   /* ---------- materials board ---------- */
-  #matCount { color: var(--ink); letter-spacing: 0; text-transform: none; margin-left: .4rem; }
   .mats { display: grid; gap: .7rem; }
   .mg > span { display: block; font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); font-weight: 600; margin-bottom: .3rem; }
   .mrow { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; align-items: start; }
@@ -1332,19 +1284,14 @@
      are not touched here. Five levels: page title, group heading, sub-heading,
      description, small print. */
   #v-studio .lede { line-height: 1.55; }
-  #v-studio .controls .lab { font-size: .8rem; letter-spacing: .08em; line-height: 1.35; color: var(--ink); }
-  #v-studio .focus .fg > span, #v-studio .mg > span { font-size: .72rem; letter-spacing: .07em; line-height: 1.35; }
-  #v-studio .focus { gap: .8rem; }
-  #v-studio .focus .fg { gap: .35rem; }
   #v-studio .mats { gap: 1rem; }
   #v-studio .mg > span { margin-bottom: .45rem; }
   #v-studio .mrow { row-gap: .75rem; }
-  #v-studio .controls .hint, #v-studio .controls .need, #v-studio .controls .msg { font-size: .84rem; line-height: 1.5; }
+  #v-studio .controls .need { font-size: .84rem; line-height: 1.5; }
   #v-studio .drop span { display: block; font-size: .8rem; line-height: 1.45; margin-top: .1rem; }
   #v-studio .mat b { font-size: .77rem; line-height: 1.3; margin-top: .4rem; }
   #v-studio .mat em { font-size: .76rem; line-height: 1.35; margin-top: .1rem; }
-  #v-studio #matCount { font-size: .8rem; font-weight: 500; color: var(--muted); }
-  #v-studio .count, #v-studio .drop-sel { font-size: .9rem; }
+  #v-studio .mg > span { font-size: .72rem; letter-spacing: .07em; line-height: 1.35; }
   #v-studio .pane-tab .empty h3 { font-size: 1.3rem; line-height: 1.25; }
   #v-studio .pane-tab .empty p { font-size: .95rem; line-height: 1.6; }
   #v-studio .pane-tabs button { font-size: .88rem; }
@@ -1358,27 +1305,6 @@
   #v-studio .chip, #v-studio .chip.pick, #v-studio .chip-row button { font-size: .82rem; line-height: 1.45; }
   #v-studio table.cost th { font-size: .74rem; letter-spacing: .08em; }
   #v-studio table.cost td { font-size: .9rem; line-height: 1.5; }
-  @media (max-width: 760px) {
-    #v-studio .controls.wiz .q { line-height: 1.25; margin-bottom: .4rem; }
-    #v-studio .controls.wiz .qhint { font-size: .86rem; line-height: 1.5; margin-bottom: .85rem; }
-    #v-studio .controls.wiz .step .hint { margin-bottom: .55rem; }
-    #v-studio .controls.wiz .q + .lab + .pills, #v-studio .controls.wiz .q + .lab + .hint { margin-top: .85rem; }
-  }
-  @media (min-width: 761px) {
-    #v-studio .deskguide { font-size: .92rem; line-height: 1.45; }
-    #v-studio .deskguide .dg-steps span { font-size: .78rem; line-height: 1.45; }
-    #v-studio .panel-top #state { font-size: .8rem; }
-  }
-  @media (min-width: 860px) {
-    #v-studio h1.big { font-size: 2.4rem; }
-    #v-studio .lede { font-size: 1rem; }
-    #v-studio .controls .lab { margin: 1rem 0 .5rem; }
-    #v-studio .controls .hint { margin: .35rem 0 .45rem; }
-  }
-  @media (min-width: 860px) and (max-height: 780px) {
-    #v-studio h1.big { font-size: 1.8rem; }
-    #v-studio .controls .lab { margin: .75rem 0 .4rem; }
-  }
 </style>
 
 <header class="top">
@@ -1463,9 +1389,7 @@
   <div class="wrap">
     <p class="kick">The studio</p>
     <h1 class="big">Point it at a room.</h1>
-    <p class="lede">Add a photo, choose a direction, and let it work.<span
-       class="lede-more"> What it found in your room is listed underneath, so
-       you can see what it kept.</span></p>
+    <p class="lede">Four quick questions, then a design.</p>
 
     <div class="panel">
       <div class="panel-top">
@@ -1477,34 +1401,30 @@
       </div>
       <div class="panel-body">
         <div class="controls" id="controls">
-          <!-- On a phone these groups become one question at a time (see the
-               "question cards" block in the script and its max-width:760px
-               CSS). On anything wider every .step is display:contents, so
-               this is the same flat column it always was, and the first
-               step and every .q are not shown at all. -->
-          <p class="deskguide" id="deskGuide"></p>
-          <div class="step" data-g="setting">
-            <h3 class="q">Is this a home or a business?</h3>
-            <p class="qhint">It decides which rooms we offer next.</p>
-            <p class="lab">Home or business?</p>
-            <div class="pills choice" id="settingPills"></div>
+          <!-- One question at a time (see "question cards" in the script).
+               The photo comes last: by then the page knows what to ask for. -->
+          <div class="step" data-g="room">
+            <h3 class="q">Which room is it?</h3>
+            <p class="qhint">Pick the closest one.</p>
+            <select class="drop-sel" id="roomSel" aria-label="Room"></select>
           </div>
 
-          <div class="col col-a">
           <div class="step" data-g="depth">
-            <h3 class="q">Full redesign, or a light restyle?</h3>
-            <!-- How far to go comes first, because it decides how many
-                 photographs are needed and there is no point asking for them
-                 before we know. -->
-            <p class="lab">How far are we going?</p>
-            <div class="pills" id="depthPills"></div>
-            <p class="hint" id="depthNote"></p>
+            <h3 class="q">How much should change?</h3>
+            <p class="qhint">Doors and windows stay where they are in both.</p>
+            <div class="opts" id="depthOpts"></div>
           </div>
 
-          <div class="step" data-g="photos">
-            <h3 class="q">Add photos of the room</h3>
+          <div class="step" data-g="look">
+            <h3 class="q">Pick a look</h3>
+            <p class="qhint">Not sure? Leave it to us.</p>
+            <div class="lkts" id="lookTiles"></div>
+          </div>
+
+          <div class="step" data-g="final">
+            <h3 class="q">Add a photo of the room</h3>
             <p class="qhint" id="photoQHint"></p>
-            <p class="lab" id="photoLab">Photographs</p>
+            <div class="wiz-sum" id="wizSum"></div>
             <div class="shots-in" id="shotsIn"></div>
             <div class="drop-row">
               <button class="drop" id="plus" type="button">
@@ -1512,79 +1432,16 @@
                 <span id="dropNote">JPG or PNG &middot; a phone snapshot is plenty</span>
               </button>
               <!-- A file input with accept="image/*" alone shows a camera
-                   option on some phones and not others — this one is what
-                   makes it reliable: capture asks the OS directly for the
-                   camera rather than leaving it to however that phone's
-                   browser feels like presenting a plain file picker. Shown
-                   only under 760px (see the media query) — a laptop has no
-                   rear camera to open. -->
+                   option on some phones and not others: capture asks for the
+                   camera directly. Shown only under 760px. -->
               <button class="drop camera" id="cameraBtn" type="button">
                 <b>Take a photo</b>
                 <span>Use your camera now</span>
               </button>
             </div>
             <p class="need" id="need"></p>
-          </div>
-
-          <div class="step" data-g="change">
-            <h3 class="q">What should change?</h3>
-            <p class="qhint">Pick what to work on. Ceilings, walls and woodwork are where a redesign shows most.</p>
-            <p class="lab">What should change?</p>
-            <div class="focus" id="focusBox"></div>
-            <p class="lab">Your furniture</p>
-            <div class="pills" id="furnPills"></div>
-          </div>
-
-          <div class="step" data-g="final" data-part="note">
-            <h3 class="q">Ready when you are</h3>
-            <div class="wiz-sum" id="wizSum"></div>
-            <p class="lab">Extra comments</p>
-            <p class="hint">Anything to keep, change or avoid.</p>
-            <textarea class="brief" id="text"
-              placeholder="Keep the window, add a reading corner, warmer light&hellip;"></textarea>
-          </div>
-
-          </div>
-          <div class="col col-b">
-          <div class="step" data-g="room">
-            <h3 class="q">Which space is it?</h3>
-            <p class="qhint">Pick the closest one. The list follows your last answer, and you can add detail in the comments at the end.</p>
-            <p class="lab">Room</p>
-            <select class="drop-sel" id="roomSel"></select>
-          </div>
-
-          <div class="step" data-g="look">
-            <h3 class="q">Pick a look</h3>
-            <p class="lab">Look</p>
-            <p class="hint" id="lookHint">Hover to see one.</p>
-            <div class="pills" id="stylePills"></div>
-            <div class="look-card hidden" id="lookCard">
-              <div class="peek-head"><b id="lookName"></b><span id="lookMade"></span></div>
-              <div class="peek-shots" id="lookShots"></div>
-            </div>
-          </div>
-
-          <div class="step" data-g="materials">
-            <h3 class="q">Any materials you love?</h3>
-            <p class="qhint">Pick up to three and the design is built around them. Or skip this and let the look decide.</p>
-            <p class="lab">Materials <span id="matCount"></span></p>
-            <div class="mats" id="matBox"></div>
-          </div>
-
-          <div class="step" data-g="final" data-part="go">
-            <p class="lab">Options</p>
-            <div class="count">
-              <button id="less" type="button" aria-label="Fewer">&minus;</button>
-              <b id="countN">3</b>
-              <button id="more" type="button" aria-label="More">+</button>
-              <span id="countLabel">designs per run</span>
-            </div>
-            <p class="hint" id="tierNote"></p>
-
-            <button class="cta" id="go" type="button" disabled>Reimagine this room</button>
-            <span class="msg" id="msg"></span>
-          </div>
-
+            <textarea class="brief" id="text" aria-label="Anything to keep or avoid"
+              placeholder="Anything to keep or avoid? (optional)"></textarea>
           </div>
 
           <div class="wiz-nav" id="wizNav">
@@ -1593,30 +1450,35 @@
             <div class="wiz-btns">
               <button type="button" class="cta ghost" id="wizBack">Back</button>
               <button type="button" class="cta" id="wizNext">Next</button>
+              <button class="cta" id="go" type="button" disabled>Reimagine this room</button>
             </div>
+            <button type="button" class="link wiz-out" id="wizOut">Back to my designs</button>
           </div>
         </div>
 
         <div class="pane" id="pane">
-          <!-- Source order keeps "Talk it through" ahead of "What it found" —
-               nobody scrolls, so the thing said about the room must not read
-               as an afterthought below it. Visual order is set with `order`
-               below instead: tabs on top, the conversation pinned to the
-               bottom, always visible, growing upward as it fills. -->
-          <div class="convo-bar hidden" id="convoBar">
-            <span class="convo-label">Talk it through</span>
-            <div class="thread" id="thread"></div>
-            <div class="chip-row" id="quick"></div>
-            <!-- Two different acts, and the styling says so: applying a
-                 change edits the design already on screen (primary — this is
-                 what "change the wall colour" should do); drawing again goes
-                 back to the original photograph and may move everything
-                 (secondary — the old, and much bigger, hammer). -->
-            <div class="askrow">
-              <input id="ask" placeholder="Ask for a change, or ask why&hellip;">
-              <button class="cta ghost" id="askGo" type="button">Ask</button>
-              <button class="cta" id="apply" type="button">Apply</button>
-              <button class="cta ghost" id="redraw" type="button">Redraw all</button>
+          <!-- Everything optional lives behind one button on the design. It
+               comes before "What it found" in the source on purpose; `order`
+               places it beside the design, or under it on a phone. -->
+          <div class="custom hidden" id="customBox" role="region" aria-label="Customise this design">
+            <div class="custom-head"><h3>Customise</h3><button type="button" class="link" id="customClose">Close</button></div>
+            <p>Pick anything you like. The rest of the design stays as it is.</p>
+            <details open><summary>Colours <span id="colSay"></span></summary><div class="pills" id="colBox"></div></details>
+            <details><summary>What to change <span id="focusSay"></span></summary><div class="focus" id="focusBox"></div></details>
+            <details><summary>Furniture <span id="furnSay"></span></summary><div class="pills" id="furnBox"></div></details>
+            <details><summary>Materials <span id="matCount"></span></summary><div class="mats" id="matBox"></div></details>
+            <div class="convo-bar hidden" id="convoBar">
+              <span class="convo-label">Talk it through</span>
+              <div class="thread" id="thread"></div>
+              <div class="askrow">
+                <input id="ask" placeholder="Or say it in your own words&hellip;" aria-label="Say it in your own words">
+                <button class="cta wide" id="apply" type="button">Make these changes</button>
+              </div>
+              <div class="askmore">
+                <button class="link" id="markGo" type="button">Mark an area</button>
+                <button class="link" id="askGo" type="button">Ask a question</button>
+                <button class="link" id="redraw" type="button">Start again from my photo</button>
+              </div>
             </div>
           </div>
 
@@ -1624,15 +1486,14 @@
             <button type="button" class="on" data-tab="designs">Designs</button>
             <button type="button" data-tab="found">What it found</button>
             <button type="button" class="hidden" data-tab="cost" id="costTabBtn">What it would cost</button>
+            <button type="button" class="again" id="changeAnswers">Change answers</button>
           </div>
 
           <div class="pane-scroll">
             <div class="pane-tab" data-tab="designs">
-              <div class="empty" id="paneEmpty">
-                <h3>Your designs appear here</h3>
-                <p>Add a photo and choose a direction. Nothing is generated until you
-                   press the button.</p>
-              </div>
+              <div class="empty" id="paneEmpty"></div>
+              <p class="run-note" id="runNote" role="status"></p>
+              <div class="shot-tabs hidden" id="shotTabs"></div>
               <div class="shots hidden" id="shots"></div>
               <div class="contact hidden" id="contact">
                 <div>
@@ -1641,9 +1502,10 @@
                 </div>
                 <a class="cta clay" id="waGo" target="_blank" rel="noopener">
                   <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8s-.4-.1-.6.1-.7.8-.8 1-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.8-1.4a.5.5 0 0 0 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.8 11.9 11.9 0 0 0 4.6 4c1.7.7 2.4.8 3.2.7a2.8 2.8 0 0 0 1.8-1.3 2.3 2.3 0 0 0 .2-1.3c-.1-.1-.3-.2-.5-.3Z"/></svg>
-                  Talk to a designer
+                  Contact us
                 </a>
               </div>
+              <p class="fine-print hidden" id="finePrint">A design idea, not a final plan. What is built can differ, and sizes are confirmed on site.</p>
               <div class="products hidden" id="products"></div>
 
               <div class="compare hidden" id="compare" aria-hidden="true">
@@ -1897,7 +1759,7 @@
     <div class="cmp-wrap">
       <table class="cmp">
         <thead><tr><th></th><th>Free</th><th>Pro</th><th>Plus</th></tr></thead>
-        <tbody><tr class="grp"><th colspan="4">Designs</th></tr><tr><th scope="row">Designs per day</th><td>20</td><td>60</td><td>150</td></tr><tr><th scope="row">Designs per run</th><td>1 to 3</td><td>1 to 3</td><td>1 to 3</td></tr><tr><th scope="row">Image quality</th><td>Standard</td><td>High</td><td>Highest</td></tr><tr><th scope="row">Full redesign and light restyle</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Home and business spaces, every look or your own brief</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Checked against your photo before you see it</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Changing one spot</th></tr><tr><th scope="row">Circle an area or type a change</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Before and after compare, and download</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Saving and sharing</th></tr><tr><th scope="row">Saved history of your designs and chats</th><td>With an account</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Contact us about a design</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Support</th></tr><tr><th scope="row">Priority replies</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Early access to new features</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Coming soon</th></tr><tr><th scope="row">3D room view and walkthrough</th><td class="no">&mdash;</td><td>Soon</td><td>Soon</td></tr><tr><th scope="row">Whole-home projects: every room in one scheme</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr><tr><th scope="row">Team seats for design firms</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr></tbody>
+        <tbody><tr class="grp"><th colspan="4">Designs</th></tr><tr><th scope="row">Designs per day</th><td>20</td><td>60</td><td>150</td></tr><tr><th scope="row">Designs per run</th><td>1 or 2</td><td>1 or 2</td><td>1 or 2</td></tr><tr><th scope="row">Image quality</th><td>Standard</td><td>High</td><td>Highest</td></tr><tr><th scope="row">Minor and major changes</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Every room at home, every look or your own words</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Checked against your photo before you see it</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Changing one spot</th></tr><tr><th scope="row">Circle an area or type a change</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Before and after compare, and download</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Saving and sharing</th></tr><tr><th scope="row">Saved history of your designs and chats</th><td>With an account</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Contact us about a design</th><td class="y">&#10003;</td><td class="y">&#10003;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Support</th></tr><tr><th scope="row">Priority replies</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr><th scope="row">Early access to new features</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td class="y">&#10003;</td></tr><tr class="grp"><th colspan="4">Coming soon</th></tr><tr><th scope="row">3D room view and walkthrough</th><td class="no">&mdash;</td><td>Soon</td><td>Soon</td></tr><tr><th scope="row">Whole-home projects: every room in one scheme</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr><tr><th scope="row">Team seats for design firms</th><td class="no">&mdash;</td><td class="no">&mdash;</td><td>Soon</td></tr></tbody>
       </table>
     </div>
 
@@ -1938,13 +1800,9 @@
      alongside one they cannot fulfil. -->
 <input type="file" id="photoCamera" accept="image/*" capture="environment" class="hidden">
 
-<div class="peek hidden" id="peek">
-  <div class="peek-head">
-    <b id="peekName"></b>
-    <span id="peekMade"></span>
-  </div>
-  <div class="peek-shots" id="peekShots"></div>
-  <p class="peek-foot" id="peekFoot"></p>
+<div class="bigview hidden" id="big" role="dialog" aria-label="The design, full screen">
+  <img id="bigPic" alt="">
+  <button type="button" id="bigClose">Close</button>
 </div>
 
 <div class="veil hidden" id="veil">
@@ -2040,11 +1898,11 @@
      reader is a vision model, not a list of six, and a stairway or a balcony
      is exactly the kind of awkward space people most want redrawn. */
   var ROOM_TYPES = [
-    { id: 'bedroom',     name: 'Bedroom' },
     { id: 'living',      name: 'Living room' },
+    { id: 'bedroom',     name: 'Bedroom' },
     { id: 'dining',      name: 'Dining room' },
     { id: 'kitchen',     name: 'Kitchen' },
-    { id: 'study',       name: 'Study or office' },
+    { id: 'study',       name: 'Study or home office' },
     { id: 'bathroom',    name: 'Bathroom' },
     { id: 'hallway',     name: 'Hallway' },
     { id: 'stairway',    name: 'Stairway or landing' },
@@ -2054,7 +1912,6 @@
     { id: 'gym',         name: 'Home gym' },
     { id: 'studio-flat', name: 'Studio flat' },
     { id: 'open-plan',   name: 'Open-plan living and kitchen' },
-    { id: 'retail',      name: 'Shop, café or salon' },
     { id: 'other',       name: 'Somewhere else — say so in the comments' }
   ];
 
@@ -2073,8 +1930,10 @@
   ];
 
   var DEPTHS = [
-    { id: 'renovate', name: 'Full redesign', note: 'New furniture, new finishes. Structure stays.' },
-    { id: 'restyle',  name: 'Light restyle', note: 'Keeps more of the room as it is.' }
+    { id: 'restyle',  name: 'Minor changes',
+      note: 'Sofa, curtains, colours, lights, art and decor, plus fitted woodwork such as a TV unit or wall panels. No building work.' },
+    { id: 'renovate', name: 'Major changes',
+      note: 'All of that, plus building work: a false ceiling, new flooring, new walls and lighting.' }
   ];
 
   /* ------------------------------------------------------------------
@@ -2673,7 +2532,7 @@
      The studio itself.
      ------------------------------------------------------------------ */
   var LOOKS = STYLES.concat(NON_STYLES);
-  var style = STYLES[0], room = ROOM_TYPES[0], depth = DEPTHS[0], count = 3;
+  var style = NON_STYLES[0], room = ROOM_TYPES[0], depth = DEPTHS[1];
   var live = false, sampler = null, turns = [], roomBrief = '', reading = null;
   // Set when a thread was created for this room (signed-in) or restored from
   // history, so chat and kept designs can hang off it. currentPhotoBlob holds
@@ -2685,64 +2544,28 @@
   /* Every photograph added, in order. With one, it is the view that gets
      redrawn and there is nothing else to say. With more than one, every
      photograph comes back redrawn — each one is drawn against the whole
-     set, which is what lets a full redesign know what is round the corner
+     set, which is what lets a design know what is round the corner
      instead of inventing it, rather than one photo standing in as the only
      thing actually redesigned and the rest quietly relegated to context
      nobody asked to have invented for them. */
   var shots = [];
-  // What one photo can show is a light restyle's whole job — a second
-  // photo there is not a smaller version of a full redesign, it is a
-  // photo the mode has no use for. A full redesign needs at least two
-  // angles (photosNeeded, below) and stops making sense past about four —
-  // a room has that many walls, not eight. Tied to depth, not to a plan:
-  // the reason for a ceiling here is what the mode can use, which has
-  // nothing to do with what anyone is paying.
+  // Minor changes use one photo. Major changes take up to four corners.
   function maxShots() { return depth.id === 'renovate' ? 4 : 1; }
   function currentPhoto() { return shots[0] || currentPhotoBlob; }
 
-  /* A full redesign changes the ceiling, the floor and the furniture, and then
-     has to invent everything one frame could not show. Two views from
-     different corners is the difference between redesigning a room and
-     redesigning a photograph. */
-  function photosNeeded() { return depth.id === 'renovate' ? 2 : 1; }
+  /* One photo is always enough. More corners only help. */
+  function photosNeeded() { return 1; }
 
   function haveEnough() {
     return (shots.length || (currentPhotoBlob ? 1 : 0)) >= photosNeeded();
   }
 
-  /* How many designs come back is the person's choice, one to three, and
-     does not depend on how many photographs were uploaded. One photo: that
-     many independent takes on the same view. Several photos: each design is
-     drawn from one of them (the first N), with all the others sent along as
-     what the rest of the room looks like — so asking for one design from
-     three photos gives one design, drawn from the first, that knows what is
-     round the corner. The photos not drawn are labelled as such, and the
-     line under the photos says so, so nothing is left out silently. Three is
-     the ceiling, whatever the plan or the photo count. */
-  var DESIGN_CAP = 3;
-  function designMax() {
-    var m = Math.min(DESIGN_CAP, (tier && tier.variants) || DESIGN_CAP);
-    return shots.length > 1 ? Math.min(m, shots.length) : m;
-  }
-  function optionCount() { return Math.max(1, Math.min(count, designMax())); }
-
-  function updateCountUI() {
-    var n = optionCount();
-    $('countN').textContent = n;
-    $('less').disabled = n <= 1;
-    $('more').disabled = n >= designMax();
-    $('countLabel').textContent = n === 1 ? 'design per run' : 'designs per run';
-    // Which photos get drawn, said on the photos themselves.
-    Array.prototype.forEach.call(document.querySelectorAll('#shotsIn .shot-in .tag'),
-      function (tag, i) { tag.textContent = i < n ? 'Redrawn' : 'Reference'; });
-    var need = $('need');
-    if (shots.length > n && n >= 1 && !need.classList.contains('short')) {
-      need.className = 'need ok';
-      need.textContent = n === 1
-        ? 'One design, drawn from your first photo. The others tell it what the rest of the room looks like.'
-        : 'Designs are drawn from your first ' + n + ' photos. The others tell them what the rest of the room looks like.';
-    }
-  }
+  /* Minor changes come back as one design; major changes as two that are
+     clearly different from each other, both drawn from the first photo. The
+     account's plan can lower that, never raise it. */
+  var DESIGN_CAP = 2;
+  function designMax() { return Math.min(DESIGN_CAP, (tier && tier.variants) || DESIGN_CAP); }
+  function optionCount() { return depth.id === 'renovate' ? Math.max(1, designMax()) : 1; }
 
   function drawShots() {
     var strip = $('shotsIn');
@@ -2756,11 +2579,10 @@
       img.src = file._thumb || (file._thumb = URL.createObjectURL(file));
       img.alt = 'Photo ' + (i + 1);
       box.appendChild(img);
-      // The first N photos are drawn (N is the design count); the tag says
-      // which, and updateCountUI keeps it true as the count changes.
+      // The first photo is the one redrawn; the rest show the other corners.
       var tag = document.createElement('span');
       tag.className = 'tag';
-      tag.textContent = i < optionCount() ? 'Redrawn' : 'Reference';
+      tag.textContent = i ? 'Reference' : 'Redrawn';
       box.appendChild(tag);
       var x = document.createElement('button');
       x.className = 'x';
@@ -2772,38 +2594,28 @@
       strip.appendChild(box);
     });
 
-    // A light restyle's one photo can always be swapped; only a full
-    // redesign's ceiling actually closes the button.
+    // Minor changes: the one photo can always be swapped.
     var swap = maxShots() === 1 && shots.length >= 1;
     var atMax = !swap && shots.length >= maxShots();
     $('plus').disabled = atMax;
     $('cameraBtn').disabled = atMax;
-    var need = $('need'), short = photosNeeded() - shots.length;
+    var need = $('need');
     if (swap) {
       $('dropTitle').textContent = 'Replace photo';
       $('dropNote').textContent = 'Pick a different one';
     } else if (atMax) {
       $('dropTitle').textContent = 'That is plenty';
-      $('dropNote').textContent = 'Up to ' + maxShots() + ' angles for a full redesign';
+      $('dropNote').textContent = 'Up to ' + maxShots() + ' photos';
     } else {
       $('dropTitle').textContent = shots.length ? 'Add another photo'
                                                 : 'Add a room photo';
-      $('dropNote').textContent = shots.length ? 'Another corner'
+      $('dropNote').textContent = shots.length ? 'Another corner, if you have one'
                                                 : 'A phone photo is fine';
     }
 
-    if (shots.length && short > 0) {
-      need.className = 'need short';
-      need.textContent = 'One more, from another corner — or switch to '
-        + 'Light restyle.';
-    } else if (shots.length > 1) {
-      need.className = 'need ok';
-      need.textContent = 'Each design is drawn to match the other photos.';
-    } else {
-      need.className = 'need ok';
-      need.textContent = '';
-    }
-    updateCountUI();
+    need.className = 'need ok';
+    need.textContent = shots.length > 1
+      ? 'We redraw your first photo. The others show us the rest of the room.' : '';
   }
 
   function pillRow(el, items, current, onPick, clay) {
@@ -2819,169 +2631,50 @@
       pillRow(el, items, picked, onPick, clay);
     };
   }
-  /* Sixteen rooms is too many to sit as pills next to a photo box, so the
-     room is a list. The looks stay pills — there are eight and you want to
-     see them all at once. */
+  /* Too many rooms for buttons, so the room is a list. */
   $('roomSel').innerHTML = ROOM_TYPES.map(function (r) {
     return '<option value="' + r.id + '">' + r.name + '</option>';
   }).join('');
   $('roomSel').onchange = function () {
-    // The list is the home or business one on every screen (see wizRooms).
-    var pool = wiz ? wizRooms() : ROOM_TYPES;
-    room = pool.filter(function (r) {
-      return r.id === $('roomSel').value;
-    })[0] || ROOM_TYPES[0];
+    room = ROOM_TYPES.filter(function (r) { return r.id === $('roomSel').value; })[0] || ROOM_TYPES[0];
   };
 
-  pillRow($('stylePills'), LOOKS, style, pickLook, true);
-  pillRow($('depthPills'), DEPTHS, depth, function (x) {
+  function setDepth(x) {
     depth = x;
-    say('');   // whatever the last mode was missing no longer applies
-    // Switching to a mode that uses fewer photos keeps the first ones and
-    // says so — rather than leaving a light restyle holding three photos
-    // it has no way to use.
+    say('');
+    $('depthOpts').innerHTML = DEPTHS.map(function (d) {
+      return '<button type="button" class="opt' + (d === depth ? ' on' : '') + '" data-id="' + d.id + '" aria-pressed="' + (d === depth) +
+        '"><b>' + d.name + '</b><span>' + d.note + '</span></button>';
+    }).join('');
+    // Minor changes use one photo: keep the first and say so.
     if (shots.length > maxShots()) {
       shots = shots.slice(0, maxShots());
-      say(maxShots() === 1
-        ? 'A light restyle uses one photo — kept your first.'
-        : 'Kept your first ' + maxShots() + ' photos.');
+      say('Minor changes use one photo, so we kept your first.');
     }
     drawShots();
     refresh();
-  }, false);
-
-  /* A look popup, not a look page.
-     "Modern luxe" is a word until you have seen a room that is modern luxe. It
-     appears beside the pill you are pointing at and dies when you leave, so
-     browsing eight looks costs no navigation at all.
-
-     Photographs when there are photographs; the drawing until then. The
-     fallback is per-image and silent, so half a set works as well as a whole
-     one and nobody sees a broken frame. */
-  var peekTimer = null, peekOver = false;
-
-  /* A phone has no hover. The popup below opened on a tap and died 180ms
-     later when the tap's synthetic mouseleave fired — "Modern luxe" never
-     said what it meant. On a device that cannot hover, the look is shown
-     in place under the pills instead, and stays until the next tap. */
-  var TOUCH = window.matchMedia && window.matchMedia('(hover: none)').matches;
-
-  function showLookCard(look) {
-    if (!look) return;
-    $('lookName').textContent = look.name;
-    $('lookMade').textContent = look.plain ? '' : look.made;
-    peekFrames(look, $('lookShots'));
-    $('lookCard').classList.remove('hidden');
   }
-
-  function pickLook(x) {
-    style = x;
-    if (TOUCH) { showLookCard(x); } else { peek(x); }
-  }
-
-  var PEEK_ROOMS = ['living', 'bedroom', 'kitchen'];
-
-  function peekFrames(look, into) {
-    into.innerHTML = '';
-
-    if (look.plain) {
-      var note = document.createElement('figure');
-      note.className = 'peek-note';
-      note.textContent = look.made;
-      into.appendChild(note);
-      return;
-    }
-
-    photosFor(look).forEach(function (src, i) {
-      var frame = document.createElement('figure');
-      var drawing = scene(look, PEEK_ROOMS[i % PEEK_ROOMS.length]);
-      var photo = document.createElement('img');
-
-      // Built as nodes rather than markup so the drawing, which is a whole
-      // SVG document full of quotes, never has to survive being escaped into
-      // an attribute and back out again.
-      photo.alt = look.name;
-      photo.loading = 'lazy';
-      photo.onerror = function () { frame.innerHTML = drawing; };
-      photo.src = src;
-
-      frame.appendChild(photo);
-      into.appendChild(frame);
-    });
-  }
-
-  function peek(look, anchor) {
-    if (!look) return;
-    $('peekName').textContent = look.name;
-    $('peekMade').textContent = look.plain ? '' : look.made;
-    peekFrames(look, $('peekShots'));
-    $('peekFoot').textContent = look.plain ? ''
-      : look.names.join(' · ');
-    $('peek').classList.remove('hidden');
-    place(anchor || $('stylePills').querySelector('.pill.on'));
-  }
-
-  /* Beside the pill where there is room, above or below where there is not.
-     A popup that opens off the edge of the screen is worse than none. */
-  function place(anchor) {
-    if (!anchor) return;
-    var box = $('peek'), a = anchor.getBoundingClientRect();
-    var w = box.offsetWidth, hgt = box.offsetHeight, pad = 12;
-    var left = a.right + pad;
-    if (left + w > window.innerWidth - pad) left = a.left - w - pad;
-    if (left < pad) left = Math.max(pad, (window.innerWidth - w) / 2);
-    var top = a.top - 8;
-    if (top + hgt > window.innerHeight - pad) top = window.innerHeight - hgt - pad;
-    box.style.left = Math.round(left) + 'px';
-    box.style.top = Math.round(Math.max(pad, top)) + 'px';
-  }
-
-  function hidePeek() {
-    if (!peekOver) $('peek').classList.add('hidden');
-  }
-
-  $('stylePills').addEventListener('mouseover', function (e) {
-    if (TOUCH) return;
-    var pill = e.target.closest('[data-id]');
-    if (!pill) return;
-    clearTimeout(peekTimer);
-    peekTimer = setTimeout(function () {
-      var found = LOOKS.filter(function (s) {
-        return s.id === pill.getAttribute('data-id');
-      })[0];
-      peek(found, pill);
-    }, 110);
-  });
-  $('stylePills').addEventListener('mouseleave', function () {
-    clearTimeout(peekTimer);
-    setTimeout(hidePeek, 180);
-  });
-  $('peek').addEventListener('mouseenter', function () { peekOver = true; });
-  $('peek').addEventListener('mouseleave', function () {
-    peekOver = false;
-    hidePeek();
-  });
-  /* Touch has no hover, and a popup pinned to the viewport does not travel
-     with the page, so both are dismissed the same way. */
-  window.addEventListener('scroll', function () {
-    peekOver = false;
-    $('peek').classList.add('hidden');
-  }, { passive: true });
-
-  // On a phone, say "tap" rather than "hover", and show the look already
-  // picked so the pills mean something before anyone touches them.
-  if (TOUCH) {
-    $('lookHint').textContent = 'Tap one to see it.';
-    showLookCard(style);
-  }
-
-  $('less').onclick = function () {
-    count = Math.max(1, count - 1);
-    updateCountUI();
+  $('depthOpts').onclick = function (e) {
+    var b = e.target.closest('[data-id]'); if (!b) return;
+    setDepth(DEPTHS.filter(function (d) { return d.id === b.getAttribute('data-id'); })[0]);
+    wizSave();
   };
-  $('more').onclick = function () {
-    count = Math.min(designMax(), count + 1);
-    updateCountUI();
+
+  /* Each look is a photograph of a room in it, not a word on a button. The
+     last tile is for someone with no preference. */
+  function setLook(x) {
+    style = x;
+    $('lookTiles').innerHTML = STYLES.concat(NON_STYLES[0]).map(function (l) {
+      return '<button type="button" class="lkt' + (l === style ? ' on' : '') + '" data-id="' + l.id + '" aria-pressed="' + (l === style) + '">' +
+        (l.plain ? '<span class="any" aria-hidden="true">?</span><b>You choose for me</b>'
+                 : '<img src="' + photosFor(l)[0] + '" alt="" loading="lazy"><b>' + l.name + '</b>') + '</button>';
+    }).join('');
+    refresh();
+  }
+  $('lookTiles').onclick = function (e) {
+    var b = e.target.closest('[data-id]'); if (!b) return;
+    setLook(LOOKS.filter(function (l) { return l.id === b.getAttribute('data-id'); })[0]);
+    wizSave();
   };
 
   /* Where the work happens. Deployed, that is this same site, so there is
@@ -3115,9 +2808,7 @@
      capped at two must not leave + looking clickable and doing nothing:
      that reads as broken, not as a limit. */
   function applyTierCap() {
-    if (count > designMax()) { count = designMax(); }
-    updateCountUI();
-    $('tierNote').textContent = '';
+    drawShots();
   }
 
   /* One drawer, not two nav items. "Your chats" sitting next to Pricing said
@@ -3410,18 +3101,15 @@
 
     var photoRes = await fetch(api(d.photo_url), { credentials: 'include' });
     currentPhotoBlob = await photoRes.blob();
-    var url = URL.createObjectURL(currentPhotoBlob);
-    $('thumb').src = url;
-    $('thumb').classList.remove('hidden');
-    $('dropTitle').textContent = 'Photo added';
-    $('dropNote').textContent = 'Click to choose a different one';
+    shots = [];
+    drawShots();
 
-    var foundRoom = ROOM_TYPES.concat(BUSINESS_ROOMS).filter(function (x) { return x.id === d.room; })[0];
+    var foundRoom = ROOM_TYPES.filter(function (x) { return x.id === d.room; })[0];
     if (foundRoom) { room = foundRoom; $('roomSel').value = room.id; }
     var foundStyle = LOOKS.filter(function (x) { return x.id === d.style; })[0];
     if (foundStyle) {
       style = foundStyle;
-      pillRow($('stylePills'), LOOKS, style, pickLook, true);
+      setLook(style);
     }
 
     convId = d.id;
@@ -3440,22 +3128,16 @@
     // before this must not linger on the tab.
     $('costBlock').classList.add('hidden');
     $('costTabBtn').classList.add('hidden');
-    drawQuick();
-
     $('shots').innerHTML = '';
-    (d.designs || []).forEach(function (item, i) {
-      var figure = document.createElement('figure');
-      var img = document.createElement('img');
-      img.src = api(item.url);
-      img.alt = item.title || 'Design';
-      var cap = document.createElement('figcaption');
-      cap.textContent = item.title || ('Design ' + (i + 1));
-      figure.appendChild(img);
-      figure.appendChild(cap);
-      $('shots').appendChild(figure);
-    });
+    // The saved pictures get the same buttons as a fresh design, so an old one
+    // can still be customised. In order, one after another.
+    for (var k = 0; k < (d.designs || []).length; k++) {
+      try {
+        var saved = await (await fetch(api(d.designs[k].url), { credentials: 'include' })).blob();
+        appendDesign({ image_base64: await blobTo64(saved) }, k, null, d.designs[k].title || undefined, currentPhotoBlob);
+      } catch (e) { /* one picture missing is not a reason to lose the rest */ }
+    }
     $('paneEmpty').classList.toggle('hidden', (d.designs || []).length > 0);
-    if ((d.designs || []).length) { $('pane').parentNode.classList.add('has-design'); }
     $('shots').classList.toggle('hidden', (d.designs || []).length === 0);
 
     showResults();
@@ -3594,8 +3276,7 @@
     var ready = await Promise.all(keep.map(shrinkPhoto));
     say('');
     if (cap === 1) {
-      // One photo is the whole of a light restyle, so picking another is
-      // a swap, not an addition refused.
+      // Minor changes use one photo, so picking another is a swap.
       shots = ready;
     } else {
       shots = shots.concat(ready);
@@ -3603,9 +3284,9 @@
     drawShots();
     refresh();
     if (cap === 1 && picked > 1) {
-      say('A light restyle uses one photo — kept the first. For more angles, switch to Full redesign.');
+      say('Minor changes use one photo, so we kept the first.');
     } else if (cap > 1 && shots.length - before < picked) {
-      say('A full redesign uses up to ' + cap + ' photos — kept the first ' + cap + '.');
+      say('Four photos are plenty, so we kept the first four.');
     }
   }
   photo.onchange = function () { addPhotos(photo); };
@@ -3613,30 +3294,18 @@
 
   function refresh() {
     var barred = needsCode && !signedIn;
-    // Not enough photos is NOT a reason to grey the button out. A dead
-    // button with no message is exactly how "Reimagine does not work at
-    // all" happened: Full redesign is the default, it needs two photos,
-    // and someone with one photo tapped a button that did nothing. It
-    // stays tappable and the tap says what is missing (see $('go').onclick).
-    // Same rule when no engine is connected: tappable, and the tap says why.
+    // No photo yet is not a reason to grey the button out: it stays
+    // tappable and the tap says what is missing.
     $('go').disabled = barred;
     if (barred) { say('Sign in to use the studio.'); }
     $('go').textContent = reading ? 'Draw it again' : 'Reimagine this room';
 
-    $('depthNote').textContent = depth.id === 'renovate'
-      ? 'New furniture and finishes. Two photos, wide and from a corner — '
-        + 'it can only redesign what is actually in frame.'
-      : 'Same furniture, new finish. One photo.';
-    deskGuide();
     wizSync();
   }
   function say(t, bad) {
-    $('msg').textContent = t || '';
-    $('msg').classList.toggle('bad', Boolean(bad));
-    // The question cards hide #msg (it lives on the last card only), so the
-    // same words also go to the line under whichever card is showing.
     $('wizMsg').textContent = t || '';
     $('wizMsg').classList.toggle('bad', Boolean(bad));
+    $('runNote').textContent = t || '';   // the questions are hidden once a run starts
   }
 
   /* Not a failure — the reader worked and the answer was no. It reads as
@@ -3802,24 +3471,6 @@
   }
 
   /* The follow-ups people actually type, one click away. */
-  var QUICK = [
-    'Keep everything but make it brighter',
-    'Show me a bolder colour',
-    'Put the desk back',
-    'Less furniture, more floor',
-    'Warmer lighting'
-  ];
-  function drawQuick() {
-    $('quick').innerHTML = '';
-    QUICK.forEach(function (text) {
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = text;
-      b.onclick = function () { $('ask').value = text; $('askGo').click(); };
-      $('quick').appendChild(b);
-    });
-  }
-
   function keptList() {
     return Object.keys(mustStay).filter(function (n) { return mustStay[n]; });
   }
@@ -3852,6 +3503,7 @@
     $('contact').classList.add('hidden');
     $('paneTabs').classList.add('hidden');
     $('convoBar').classList.add('hidden');
+    customOpen(false);
   }
 
   function paint(d) {
@@ -3883,7 +3535,6 @@
     $('thread').innerHTML = '';
     showResults();
     drawCost(d.budget);
-    drawQuick();
     ensureConversation();
   }
 
@@ -4304,12 +3955,13 @@
     var img = document.createElement('img');
     img.src = pic64(g.image_base64);
     img.alt = caption || ('Design ' + (i + 1));
+    img.onclick = function () { openBig(img); };
     img.draggable = false;   // the browser's own drag-image gesture would
                              // otherwise fight a drag meant to mark a spot
     frame.appendChild(img);
 
     var cap = document.createElement('figcaption');
-    cap.textContent = caption || ('Design ' + (i + 1) + ' · ' + style.name);
+    cap.textContent = caption || ('Design ' + (i + 1) + (style.plain ? '' : ' · ' + style.name));
 
     var row = document.createElement('div');
     row.className = 'shot-row';
@@ -4321,7 +3973,8 @@
     keep.textContent = account ? 'Saving…' : 'Sign in to save';
     if (!account && !signInVisible()) { keep.classList.add('hidden'); }
     keep.onclick = function () { keepDesign(g.image_base64, keep); };
-    saving.push(keepDesign(g.image_base64, keep, true));
+    if (saving) { saving.push(keepDesign(g.image_base64, keep, true)); }
+    else { keep.classList.add('hidden'); }   // reopened from history: already saved
 
     /* Saving puts it in an account; downloading puts it on the person's
        own disk, which is what they actually send to a builder. */
@@ -4334,33 +3987,96 @@
     var compare = document.createElement('button');
     compare.className = 'cta ghost keep cmp';
     compare.type = 'button';
-    compare.textContent = 'Compare';
+    compare.textContent = 'Before and after';
     compare.onclick = function () { openCompare(g.image_base64, figure); };
 
-    var mark = document.createElement('button');
-    mark.className = 'cta ghost keep mark-toggle';
-    mark.type = 'button';
-    mark.textContent = 'Mark an area';
-    mark.onclick = function () { toggleMarking(frame, img, mark, g, i); };
+    var custom = document.createElement('button');
+    custom.className = 'cta clay';
+    custom.type = 'button';
+    custom.textContent = 'Customise';
+    custom.onclick = function () { customOpen(!$('pane').parentNode.classList.contains('customising')); };
 
-    row.appendChild(keep);
-    row.appendChild(down);
+    var full = document.createElement('button');
+    full.className = 'cta ghost keep';
+    full.type = 'button';
+    full.textContent = 'Full screen';
+    full.onclick = function () { openBig(img); };
+
+    row.appendChild(custom);
     row.appendChild(compare);
-    row.appendChild(mark);
+    row.appendChild(full);
+    row.appendChild(down);
+    row.appendChild(keep);
 
     figure.appendChild(frame);
     figure.appendChild(cap);
     figure.appendChild(row);
+    // The words are there for whoever wants them, not under every picture.
+    var more = document.createElement('details');
+    more.className = 'more';
+    more.innerHTML = '<summary>About this design</summary>';
     if (g.concept && g.concept.elements) {
       var sheet = document.createElement('div');
       sheet.className = 'csheet on-dark';
       sheet.innerHTML = conceptSheet(g.concept);
-      figure.appendChild(sheet);
+      more.appendChild(sheet);
     }
-    figure.appendChild(designFeedback(g));
-    $('shots').appendChild(figure);
-    lastDesign = g.image_base64;
+    more.appendChild(designFeedback(g));
+    figure.appendChild(more);
+
+    figure.design = g; figure.frameEl = frame; figure.order = i;
+    figure.edited = /^Edited/.test(caption || '');
+    // Two designs drawn together can land in either order.
+    var after = Array.prototype.filter.call($('shots').children, function (x) { return x.order > i; })[0];
+    $('shots').insertBefore(figure, after || null);
+    $('finePrint').classList.remove('hidden');
+    // An edit is what was just asked for, so it is shown. A second design
+    // arriving does not take the first one away from whoever is looking at it.
+    pickShot(figure.edited || $('shots').children.length === 1 ? figure : shotNow());
   }
+
+  /* One design on screen at a time; the small pictures switch between them. */
+  function shotNow() { return $('shots').querySelector('figure.cur'); }
+  function pickShot(figure) {
+    if (activeMarking) { activeMarking.cancel(); }
+    var figs = Array.prototype.slice.call($('shots').children);
+    figs.forEach(function (x) { x.classList.toggle('cur', x === figure); });
+    lastDesign = figure ? figure.design.image_base64 : null;
+    var tabs = $('shotTabs'), designs = 0, edits = 0;
+    tabs.innerHTML = '';
+    tabs.classList.toggle('hidden', figs.length < 2);
+    figs.forEach(function (x) {
+      var b = document.createElement('button'), im = document.createElement('img');
+      b.type = 'button';
+      b.className = x === figure ? 'on' : '';
+      im.src = x.frameEl.querySelector('img').src; im.alt = '';
+      b.appendChild(im);
+      b.appendChild(document.createTextNode(x.edited ? 'Version ' + (++edits + 1) : 'Design ' + (++designs)));
+      b.onclick = function () { pickShot(x); };
+      tabs.appendChild(b);
+    });
+  }
+
+  function blobTo64(blob) {
+    return new Promise(function (ok, no) {
+      var r = new FileReader();
+      r.onload = function () { ok(String(r.result).split(',')[1]); };
+      r.onerror = no;
+      r.readAsDataURL(blob);
+    });
+  }
+
+  function openBig(img) {
+    var fig = img.closest('figure');
+    if (fig && (fig.classList.contains('comparing') || activeMarking)) { return; }
+    $('bigPic').src = img.src; $('bigPic').alt = img.alt;
+    $('big').classList.remove('hidden');
+    $('bigClose').focus();
+  }
+  $('big').onclick = function () { $('big').classList.add('hidden'); };
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape') { $('big').classList.add('hidden'); }
+  });
 
   /* Before & after — TODO.md #3. Whichever design was last compared is what
      the slider and "what changed" lists show; clicking a different design's
@@ -4413,7 +4129,7 @@
     var gone = figure.querySelector('.overlay');
     if (gone) { gone.remove(); }
     var b = figure.querySelector('.cmp');
-    if (b) { b.textContent = 'Compare'; }
+    if (b) { b.textContent = 'Before and after'; }
   }
 
   function openCompare(designBase64, figure) {
@@ -4546,16 +4262,12 @@
     // What a room is *for* governs what it should become. Collecting this and
     // then not sending it is how "nursery" used to draw a generic bedroom.
     f.append('room_type', room.id);
-    // The rest of the photos go as references, so whichever one is being
-    // redrawn here still knows what the others already show — the piece
-    // round the corner this frame can't see, or, in multi-angle mode, the
-    // same design as it was drawn from the other angles.
+    // The other corners go as references, so what is round the corner is
+    // known rather than invented.
     refs.forEach(function (extra) { f.append('extras', extra); });
     f.append('profile', depth.id);
     f.append('variants', '1');
-    // A fixed offset across every angle keeps them the same design shown
-    // from different places; a rising one (single-photo mode) is what
-    // makes each option an actual alternative instead of a repeat.
+    // A rising offset is what makes the second design a real alternative.
     f.append('variant_offset', String(variantOffset));
     /* The generator was being told to draw "a bedroom" and drawing the
        average one — the desk and the television it was never told about
@@ -4575,9 +4287,9 @@
       })));
     }
     f.append('extra_prompt', $('text').value);
-    f.append('focus', focusSel.join(','));
-    f.append('furniture', furnMode.id);
-    f.append('materials', matSel.join(','));
+    // Nothing about materials or colours here: the server fills in a full
+    // designer's brief for the room (generation.preset). Those are asked for
+    // afterwards, under Customise, by whoever wants them.
 
     try {
       var r = await fetch(api('/api/generate'), { method: 'POST', body: f, credentials: 'include' });
@@ -4596,9 +4308,8 @@
     }
     var settled = progress.done + progress.failed;
     say(settled < progress.total
-      ? 'Drawn ' + progress.done + ' of ' + progress.total +
-        (progress.failed ? ', ' + progress.failed + ' failed' : '') + '…'
-      : '');
+      ? (progress.done ? 'Your second design is still being drawn…' : 'Still drawing…')
+      : (progress.failed && progress.done ? 'One design came through. The other did not, so try again for a second.' : ''));
   }
 
   async function draw() {
@@ -4613,22 +4324,11 @@
     $('compare').classList.add('hidden');
 
     var saving = [];
-    var multi = shots.length > 1, n = optionCount();
+    var n = optionCount();
     var progress = { done: 0, failed: 0, total: n, lastError: null };
     var requests = [];
     for (var i = 0; i < n; i++) {
-      if (multi) {
-        // Each design is drawn from one photo and cross-referenced against
-        // the rest. variant_offset stays at 0 for all of them so nothing
-        // nudges the angles apart.
-        var primary = shots[i];
-        var refs = shots.filter(function (_, j) { return j !== i; });
-        requests.push(drawOne(i, saving, progress, primary, refs, 0,
-                              n > 1 ? 'Angle ' + (i + 1) : undefined));
-      } else {
-        requests.push(drawOne(i, saving, progress, currentPhoto(),
-                              shots.slice(1), i));
-      }
+      requests.push(drawOne(i, saving, progress, currentPhoto(), shots.slice(1), i));
     }
     await Promise.all(requests);
 
@@ -4694,7 +4394,7 @@
       into.textContent = (e && e.message) || 'Could not answer.';
     }
     // The conversation is only worth having if it ends in a new picture.
-    $('redraw').textContent = 'Draw it again with this';
+    $('redraw').textContent = 'Start again with this';
   }
 
   /* "Change the wall colour" used to be handed to #redraw, which reruns the
@@ -4706,57 +4406,182 @@
      just added, so a second call to this chains onto the first edit rather
      than the original room. */
   async function applyChange(instruction) {
-    addTurn('user', instruction);
-    turns.push({ role: 'user', content: instruction });
+    var fig = shotNow(), picks = customPicks(), said = [instruction].concat(picks.names).filter(Boolean).join(', ');
+    if (!said) { addTurn('assistant', 'Pick something above, or type a change.'); return; }
+    addTurn('user', said);
+    turns.push({ role: 'user', content: said });
     var into = addTurn('assistant', 'Applying…');
-    if (!lastDesign) {
+    if (!lastDesign || !fig) {
       into.textContent = 'Draw a design first.';
       return;
     }
+    var busy = document.createElement('div');
+    busy.className = 'busy-note';
+    busy.textContent = 'Making your changes. About thirty seconds.';
+    fig.frameEl.classList.add('busy'); fig.frameEl.appendChild(busy);
+    $('apply').disabled = true;
     try {
-      var raw = atob(lastDesign), buf = new Uint8Array(raw.length);
-      for (var b = 0; b < raw.length; b++) { buf[b] = raw.charCodeAt(b); }
+      var blob = b64ToBlob(lastDesign);
       var f = new FormData();
-      f.append('design', new Blob([buf], { type: buf[0] === 0xff ? 'image/jpeg' : 'image/png' }), 'design.png');
+      f.append('design', blob, 'design.png');
       f.append('instruction', instruction);
+      f.append('focus', picks.focus.join(','));
+      f.append('furniture', picks.furniture);
+      f.append('materials', picks.materials.join(','));
+      f.append('colour', picks.colour);
       var r = await fetch(api('/api/edit'), { method: 'POST', body: f, credentials: 'include' });
       var d = await readJson(r);
       if (!r.ok) throw new Error(d.detail || 'Could not apply that change');
-      into.textContent = 'Applied — see the new design.';
+      into.textContent = 'Applied. See the new design.';
+      customClear();
       appendDesign({ image_base64: d.image_base64 },
-                   $('shots').children.length, [], 'Edited · ' + instruction);
+                   $('shots').children.length, [], 'Edited · ' + said, fig.beforePhoto);
     } catch (e) {
       into.textContent = (e && e.message) || 'Could not apply that change.';
+    } finally {
+      busy.remove(); fig.frameEl.classList.remove('busy');
+      $('apply').disabled = false;
     }
   }
   $('apply').onclick = function () {
     var t = $('ask').value.trim();
-    if (!t) { return; }
     $('ask').value = '';
     applyChange(t);
   };
+  $('markGo').onclick = function () {
+    var fig = shotNow(); if (!fig) return;
+    toggleMarking(fig.frameEl, fig.frameEl.querySelector('img'), $('markGo'), fig.design);
+    if (activeMarking && fig.getBoundingClientRect().top < 60) { fig.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  };
 
-  /* Three designs take the better part of a minute. A black panel that does
-     not move reads as a hang, and people press the button again. */
+  /* ------------------------------------------------------------------
+     One room, drawn in lines, that gets built part by part. The first page
+     builds it as you scroll, the studio builds it from your answers and
+     while a design is being drawn, and How it works uses it to show what
+     minor and major changes cover.
+
+     Each part is a group with a class; --p on it runs 0 to 1 and draws it.
+     --t on the whole thing brings the colours of a look in.
+     ------------------------------------------------------------------ */
+  var RM_PARTS = ['shell', 'wire', 'ceil', 'floor', 'wood', 'light', 'furn'];
+  var RM_TINT = {
+    'modern-minimal':      ['#B9B0A6', '#4A4744', '#5F7383', '#D8D0C4', '#EFEBE4'],
+    'contemporary-modern': ['#E0D8CA', '#785E48', '#EFECE4', '#CFC4B2', '#42615F'],
+    'modern-luxury':       ['#D5CDC3', '#A8998C', '#73434C', '#F1EEE7', '#B59A6F'],
+    'industrial':          ['#D3C7B8', '#A87B4F', '#A4623A', '#A9A39A', '#2B2A29'],
+    'classical':           ['#F0EADC', '#5B3A28', '#8E9A7B', '#B5A596', '#A98246']
+  };
+  var rmCount = 0;
+  function roomDrawing(label) {
+    var id = 'rm' + (++rmCount), i, out = '';
+    function L(d, cls) { return '<path pathLength="1" class="' + (cls || 'l') + '" d="' + d + '"/>'; }
+    function R(x, y, w, h, r, cls) {
+      return '<rect pathLength="1" class="' + (cls || 'l') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '"/>'; }
+    function E(x, y, rx, ry, cls) {
+      return '<ellipse pathLength="1" class="' + (cls || 'l') + '" cx="' + x + '" cy="' + y + '" rx="' + rx + '" ry="' + ry + '"/>'; }
+    var flute = '', boards = '', folds = '';
+    for (i = 212; i < 500; i += 12) flute += 'M' + i + ' 100V380';
+    for (i = 240; i < 680; i += 40) boards += 'M' + i + ' 380L' + Math.round(440 + (i - 440) * 2.2) + ' 560';
+    [0, 7, 14, 21].forEach(function (d) {
+      folds += 'M' + (163 + d * .8) + ' ' + (132 - d * .3) + 'C' + (160 + d) + ' 210 ' + (166 + d * .7) + ' 290 ' + (162 + d * .8) + ' ' + (372 - d * .5);
+      folds += 'M' + (30 + d) + ' ' + (92 + d * .4) + 'C' + (26 + d) + ' 200 ' + (35 + d) + ' 320 ' + (29 + d) + ' ' + (428 - d * .5);
+    });
+    var books = '';
+    [[540, 122, 7, 28], [549, 118, 6, 32], [557, 126, 8, 24], [618, 120, 6, 30], [626, 124, 8, 26], [636, 118, 6, 32],
+     [604, 170, 8, 25], [614, 165, 6, 30], [622, 172, 7, 23], [540, 262, 30, 7], [543, 255, 24, 7], [636, 214, 7, 26], [645, 210, 6, 30]]
+      .forEach(function (b) { books += R(b[0], b[1], b[2], b[3], 1, 'l f5'); });
+    return '<svg class="rm" viewBox="0 0 880 560" role="img" aria-label="' + (label || 'A room, drawn in lines') + '">' +
+      '<defs><radialGradient id="' + id + 'g"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".85"/><stop offset=".35" stop-color="#FFC979" stop-opacity=".3"/><stop offset="1" stop-color="#FFC979" stop-opacity="0"/></radialGradient>' +
+      '<linearGradient id="' + id + 's" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#FFD9A0" stop-opacity=".75"/><stop offset="1" stop-color="#FFC979" stop-opacity="0"/></linearGradient></defs>' +
+      '<g class="shell">' +
+        L('M200 100H680V380H200Z', 'l f1') + L('M200 100L15 0') + L('M680 100L865 0') + L('M200 380L0 448') + L('M680 380L880 448') +
+        L('M60 103L160 137V358L60 404Z') + L('M110 120V381M60 250L160 246') +
+        L('M730 411V145L800 125V455Z') + L('M789 290v14') + '</g>' +
+      '<g class="floor">' + L('M200 380H680L968 560H-88Z', 'l f2 q') + L(boards, 'l q') + L('M150 433H730M64 487H816M-10 533H890', 'l q') + '</g>' +
+      '<g class="ceil">' + L('M233 80H647L728 22H152Z') + L('M262 72H618L676 32H204Z', 'l q') + '</g>' +
+      '<g class="wood">' + R(200, 100, 300, 280, 0, 'l f2') + L(flute, 'l q') +
+        R(516, 100, 164, 280, 0, 'l f2') + L('M516 150H680M516 195H680M516 240H680M516 285H680M598 285V380M598 150V285') +
+        L('M590 325v16M606 325v16') + books + E(562, 183, 11, 12, 'l f5') + E(560, 231, 14, 8, 'l f5') + '</g>' +
+      '<g class="light">' + '<path class="g" fill="url(#' + id + 's)" d="M200 100H500V220H200Z"/>' +
+        '<path class="g" fill="url(#' + id + 's)" d="M518 151H678V190H518ZM518 241H678V280H518Z"/>' +
+        '<path class="g cove" fill="#FFD9A0" fill-opacity=".35" d="M233 80H647L728 22H152ZM262 72L204 32H676L618 72Z" fill-rule="evenodd"/>' +
+        '<ellipse class="g" fill="url(#' + id + 'g)" cx="380" cy="168" rx="190" ry="150"/><ellipse class="g" fill="url(#' + id + 'g)" cx="505" cy="258" rx="90" ry="85"/></g>' +
+      '<g class="wire">' + L('M380 -20C380 10 380 30 380 52V128', 'th') + L('M380 52C430 60 470 78 508 92V262', 'th') + L('M508 92C560 96 590 96 598 104V150', 'th') + '</g>' +
+      '<g class="furn">' +
+        L(folds, 'l q') + R(305, 150, 96, 74, 1, 'l f4') + L('M317 208C332 176 348 206 362 180S384 196 390 172', 'l q') +
+        E(360, 474, 236, 52, 'l f4') + E(360, 474, 214, 45, 'l q') +
+        R(232, 298, 252, 84, 16, 'l f3') + R(246, 346, 112, 42, 9, 'l f3') + R(358, 346, 112, 42, 9, 'l f3') +
+        R(214, 324, 34, 90, 13, 'l f3') + R(468, 324, 34, 90, 13, 'l f3') + R(246, 384, 224, 24, 4, 'l f3') +
+        L('M228 414v10M488 414v10') + R(262, 314, 40, 38, 7, 'l f5') + R(412, 316, 40, 36, 7, 'l f4') +
+        E(336, 470, 78, 17, 'l f2') + L('M284 482v26M388 482v26M336 487v28') + E(426, 488, 42, 10, 'l f5') + L('M426 498v22M408 517h36') +
+        R(322, 440, 10, 24, 4, 'l f5') + L('M326 440c-2-14-10-20-16-22M328 440c2-16 10-22 16-26', 'l q') +
+        R(600, 392, 112, 66, 22, 'l f5') + R(590, 424, 30, 60, 13, 'l f5') + R(692, 424, 30, 60, 13, 'l f5') + R(616, 446, 80, 32, 9, 'l f5') + L('M604 484v16M708 484v16') +
+      '</g>' +
+      '<g class="light top">' + L('M340 158C340 116 420 116 420 158Z', 'l f5') + E(380, 158, 40, 6, 'l lit') +
+        L('M508 288V412M490 412h36') + L('M490 288L497 254H519L526 288Z', 'l lit') + '</g></svg>';
+  }
+  /* parts: {wood: 1, light: .5, ...}; anything left out is not there yet. */
+  function roomBuild(svg, parts, look) {
+    RM_PARTS.forEach(function (n) {
+      Array.prototype.forEach.call(svg.querySelectorAll('.' + n), function (g) {
+        g.style.setProperty('--p', Math.max(0, Math.min(1, parts[n] || 0))); });
+    });
+    svg.style.setProperty('--ceil', parts.ceil || 0);   // no cove light without a ceiling to hold it
+    var c = RM_TINT[look];
+    svg.classList.toggle('tinted', Boolean(c));
+    if (c) c.forEach(function (hex, i) { svg.style.setProperty('--c' + (i + 1), hex); });
+  }
+
+  /* The panel beside the questions: the same drawn room, showing what the
+     answers so far would touch. */
+  function roomParts(major) {
+    return major ? { shell: 1, ceil: 1, floor: 1, wood: 1, light: 1, furn: 1 } : { shell: 1, wood: 1, light: 1, furn: 1 };
+  }
+  function studioRoom() {
+    var pane = $('paneEmpty'), svg = pane.querySelector('svg.rm.ease'), cur = wizStep();
+    if (!svg) {
+      pane.innerHTML = roomDrawing('A room being put together from your answers') + '<p class="rm-say"></p>';
+      svg = pane.querySelector('svg'); svg.classList.add('ease');
+      svg.getBoundingClientRect();   // so the first change is drawn, not jumped to
+    }
+    var major = depth.id === 'renovate';
+    roomBuild(svg, cur === 'room' ? { shell: 1 } : roomParts(major), cur === 'look' || cur === 'final' ? style.id : '');
+    pane.querySelector('.rm-say').textContent = {
+      room: 'Your room, as it is today.',
+      depth: major ? 'The ceiling, floor, walls and woodwork change too.' : 'New furniture, lights and fitted woodwork. The ceiling and floor stay.',
+      look: style.plain ? 'We pick the colours and materials that suit your room.' : style.names.join(' · '),
+      final: 'Add your photo and this becomes your own room.'
+    }[cur];
+  }
+
+  /* While it draws, the room is built in front of you: electrics, ceiling,
+     walls, lights, furniture. A panel that does not move reads as a hang. */
+  var workTimer = null;
   function working(on, note) {
     var pane = $('paneEmpty');
+    clearInterval(workTimer);
     if (!on) { pane.classList.add('hidden'); return; }
     pane.classList.remove('hidden');
-    pane.innerHTML = '';
-    var box = document.createElement('div');
-    box.className = 'working';
-    var bars = document.createElement('div');
-    bars.className = 'bars';
-    bars.innerHTML = '<i></i><i></i><i></i>';
-    var title = document.createElement('b');
-    title.textContent = note || 'Drawing your room';
-    var sub = document.createElement('p');
-    sub.textContent = 'About twenty seconds each. They appear as they finish.';
-    box.appendChild(bars);
-    box.appendChild(title);
-    box.appendChild(sub);
-    pane.appendChild(box);
+    pane.innerHTML = '<div class="working">' + roomDrawing('A room being built while your design is drawn') + '<b></b><p></p></div>';
+    pane.querySelector('b').textContent = note || 'Drawing your room';
+    var svg = pane.querySelector('svg'), line = pane.querySelector('p'), major = depth.id === 'renovate';
+    svg.classList.add('ease');
+    var order = major ? ['shell', 'wire', 'ceil', 'floor', 'wood', 'light', 'furn'] : ['shell', 'wire', 'wood', 'light', 'furn'];
+    var names = { shell: 'Measuring up', wire: 'Electrics in', ceil: 'Ceiling up', floor: 'Floor down', wood: 'Woodwork fitted', light: 'Lights on', furn: 'Furniture in' };
+    var at = 0;
+    function step() {
+      var parts = {};
+      order.forEach(function (n, i) { parts[n] = i <= at ? 1 : 0; });
+      if (at >= order.indexOf('light')) { parts.wire = 0; }   // the cables end up inside the wall
+      roomBuild(svg, parts, at >= order.length ? style.id : '');
+      line.textContent = (names[order[Math.min(at, order.length - 1)]]) + '. Most designs take under a minute.';
+      at = at > order.length + 1 ? 0 : at + 1;
+    }
+    var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (still) { at = order.length; step(); } else { step(); workTimer = setInterval(step, 1700); }
     $('shots').classList.add('hidden');
+    $('shotTabs').classList.add('hidden');
+    customOpen(false);
   }
 
   /* One button. It reads the room first, then draws. Nobody should have to
@@ -4765,9 +4590,7 @@
   $('go').onclick = async function () {
     if (!live && !sampler) { say(NOT_CONNECTED, true); return; }
     if (!haveEnough()) {
-      say(shots.length || currentPhotoBlob
-        ? 'Full redesign needs two photos from different corners — add one more, or switch to Light restyle.'
-        : 'Add a photo of the room first.', true);
+      say('Add a photo of the room first.', true);
       return;
     }
     markRun();
@@ -4775,7 +4598,6 @@
     try {
       if (!reading) {
         working(true, 'Reading the room');
-        say('Reading the room…');
         paint(await readRoom());
         say('');
       }
@@ -4788,6 +4610,10 @@
     } catch (e) {
       if (e && e.name === 'NotARoom') { reading = null; }
       working(false);
+      // Designs already there stay. With none, go back to the questions, where
+      // the message can be acted on.
+      if ($('shots').children.length) { $('shots').classList.remove('hidden'); pickShot(shotNow()); }
+      else { $('pane').parentNode.classList.remove('has-run'); $('paneEmpty').classList.remove('hidden'); wizShow(false); }
       say((e && e.message) || 'Something went wrong.', true);
     } finally { refresh(); }
   };
@@ -4811,10 +4637,9 @@
     turns = [];
     $('thread').innerHTML = '';
     $('go').click();
-    $('panel') && $('panel').scrollIntoView({ behavior: 'smooth' });
   };
   $('ask').addEventListener('keydown', function (e) {
-    if (e.key === 'Enter') { e.preventDefault(); $('askGo').click(); }
+    if (e.key === 'Enter') { e.preventDefault(); $('apply').click(); }
   });
 
   /* Reproduced live: the dark pane's own centred text (the "Your designs
@@ -4843,58 +4668,70 @@
   window.addEventListener('load', nudgeRepaint);
 
   /* ------------------------------------------------------------------
-     Question cards (phone only).
-
-     A phone cannot hold the whole form at once, and scrolling past eight
-     controls to find the button is what made "Reimagine" feel broken. Under
-     760px the same controls are shown one question at a time, as cards:
-     home or business, how far, which room, photos, a look, then a last card
-     with a summary and the button. Nothing here is new machinery — the cards
-     drive the same depth, room, look and photo state the form always did, so
-     a phone and a laptop produce identical requests. Wider than 760px this
-     block does nothing at all.
-
-     Answers are kept (localStorage) so the next visit starts where the last
-     one ended, and the last card lists them as chips you can tap to change.
-     Once a run starts the results move above the cards (.has-run).
+     Customise: colours, what to change, furniture and materials, for the
+     design on screen. All optional, all behind one button, and never asked
+     before there is a design to change. Sent to /api/edit with the server's
+     own ids, so the chosen design is changed rather than drawn again.
      ------------------------------------------------------------------ */
-  /* ---- what should change: the client's brief, built from taps. The firm
-     does fit-out (ceilings, walls, woodwork) more than furniture, so those
-     come first and are picked by default; a person who never writes a good
-     prompt still gets a good brief. Sent as `focus` and `furniture`. ---- */
+  var COLOURS = [['neutral', 'Neutral'], ['accent', 'Neutral with one accent'], ['colourful', 'Colourful']];
+  // `major` groups are building work, so they are not offered on minor changes.
   var FOCUS_GROUPS = [
-    { name: 'Ceiling',  items: [['false-ceiling', 'False ceiling'], ['cove-light', 'Cove lighting']] },
-    { name: 'Walls',    items: [['wall-colour', 'New colour'], ['wallpaper', 'Wallpaper'], ['panelling', 'Panelling or fluting']] },
-    { name: 'Woodwork', items: [['tv-unit', 'TV unit'], ['storage', 'Storage and wardrobes'], ['shelving', 'Shelving']] },
-    { name: 'Floor',    items: [['floor', 'New flooring'], ['rug', 'New rug']] },
-    { name: 'Light',    items: [['warm-light', 'Warmer light'], ['fixtures', 'New light fittings']] },
-    { name: 'Curtains', items: [['curtains', 'New curtains']] }
+    { name: 'Fitted woodwork', items: [['tv-unit', 'TV unit'], ['bookshelf', 'Bookshelf'], ['crockery-unit', 'Crockery unit'], ['bar-unit', 'Bar unit'], ['shelving', 'Shelving'], ['storage', 'Storage and wardrobes'], ['headboard', 'Headboard wall']] },
+    { name: 'Walls',    items: [['panelling', 'Wall panels'], ['wall-colour', 'New colour'], ['wallpaper', 'Wallpaper'], ['art', 'Artwork']] },
+    { name: 'Light',    items: [['fixtures', 'New lights'], ['warm-light', 'Warmer light']] },
+    { name: 'Fabric',   items: [['curtains', 'Curtains'], ['rug', 'Rug']] },
+    { name: 'Ceiling and floor', major: true, items: [['false-ceiling', 'False ceiling'], ['cove-light', 'Cove lighting'], ['floor', 'New flooring']] }
   ];
-  var FURNITURE_MODES = [
-    { id: 'keep',    name: 'Keep my furniture' },
-    { id: 'restyle', name: 'Keep it, new fabric' },
-    { id: 'replace', name: 'Replace it' }
-  ];
-  var focusSel = ['false-ceiling', 'cove-light', 'panelling', 'tv-unit', 'warm-light', 'curtains'];
-  var furnMode = FURNITURE_MODES[2];   // not `furniture`: that is the drawing function above
-  function drawFocus() {
-    $('focusBox').innerHTML = FOCUS_GROUPS.map(function (g) {
-      return '<div class="fg"><span>' + g.name + '</span><div class="pills">' + g.items.map(function (it) {
-        return '<button type="button" class="pill' + (focusSel.indexOf(it[0]) >= 0 ? ' on' : '') +
-          '" data-focus="' + it[0] + '" aria-pressed="' + (focusSel.indexOf(it[0]) >= 0) + '">' + it[1] + '</button>';
-      }).join('') + '</div></div>';
+  var FURNITURE_MODES = [['keep', 'Keep this furniture'], ['restyle', 'Same pieces, new fabric'], ['replace', 'Different furniture']];
+  var colourSel = '', furnSel = '', focusSel = [];
+
+  function pillsHtml(items, isOn, attr) {
+    return items.map(function (it) {
+      var on = isOn(it[0]);
+      return '<button type="button" class="pill' + (on ? ' on' : '') + '" ' + attr + '="' + it[0] + '" aria-pressed="' + on + '">' + it[1] + '</button>';
     }).join('');
   }
-  $('focusBox').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-focus]'); if (!b) return;
-    var id = b.getAttribute('data-focus'), at = focusSel.indexOf(id);
-    if (at >= 0) focusSel.splice(at, 1); else focusSel.push(id);
-    drawFocus(); refresh();
+  function drawCustom() {
+    $('colBox').innerHTML = pillsHtml(COLOURS, function (id) { return id === colourSel; }, 'data-col');
+    $('furnBox').innerHTML = pillsHtml(FURNITURE_MODES, function (id) { return id === furnSel; }, 'data-furn');
+    $('focusBox').innerHTML = FOCUS_GROUPS.filter(function (g) { return !g.major || depth.id === 'renovate'; }).map(function (g) {
+      return '<div class="fg"><span>' + g.name + '</span><div class="pills">' +
+        pillsHtml(g.items, function (id) { return focusSel.indexOf(id) >= 0; }, 'data-focus') + '</div></div>';
+    }).join('');
+    $('focusSay').textContent = focusSel.length ? focusSel.length + ' picked' : '';
+    $('colSay').textContent = $('furnSay').textContent = '';
+    drawMats();
+  }
+  $('customBox').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-col],[data-furn],[data-focus]'); if (!b) return;
+    var c = b.getAttribute('data-col'), u = b.getAttribute('data-furn'), f = b.getAttribute('data-focus');
+    // Everything here can be un-picked with a second tap.
+    if (c) { colourSel = colourSel === c ? '' : c; }
+    if (u) { furnSel = furnSel === u ? '' : u; }
+    if (f) { var at = focusSel.indexOf(f); if (at >= 0) focusSel.splice(at, 1); else focusSel.push(f); }
+    drawCustom();
   });
-  drawFocus();
-  pillRow($('furnPills'), FURNITURE_MODES, furnMode, function (x) { furnMode = x; refresh(); }, true);
+  function customOpen(on) {
+    $('pane').parentNode.classList.toggle('customising', on);
+    $('customBox').classList.toggle('hidden', !on);
+    if (!on) return;
+    drawCustom();
+    var box = $('customBox').getBoundingClientRect();
+    if (box.top > window.innerHeight * .7) { $('customBox').scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+  }
+  $('customClose').onclick = function () { customOpen(false); };
+  function customPicks() {
+    function names(list, ids) {
+      return list.filter(function (x) { return ids.indexOf(x[0]) >= 0; }).map(function (x) { return x[1]; });
+    }
+    var things = [], mats = [];
+    FOCUS_GROUPS.forEach(function (g) { things = things.concat(g.items); });
+    MAT_GROUPS.forEach(function (g) { mats = mats.concat(g[1]); });
+    return { colour: colourSel, furniture: furnSel, focus: focusSel.slice(), materials: matSel.slice(),
+      names: names(COLOURS, [colourSel]).concat(names(things, focusSel), names(FURNITURE_MODES, [furnSel]), names(mats, matSel)) };
+  }
+  function customClear() { colourSel = ''; furnSel = ''; focusSel = []; matSel = []; drawCustom(); }
 
-  /* ---- laptop: one line that says where you are and what comes next ---- */
   /* ---- materials board: real close-ups, not names on buttons. Up to three,
      because more than that on one wall is what makes a room look busy. The
      ids are the server's (generation.MATERIALS). ---- */
@@ -4908,7 +4745,7 @@
   ];
   var MAT_MAX = 3, matSel = [];
   function drawMats() {
-    $('matCount').textContent = matSel.length + ' of ' + MAT_MAX + ' picked';
+    $('matCount').textContent = matSel.length ? matSel.length + ' of ' + MAT_MAX : 'up to ' + MAT_MAX;
     $('matBox').innerHTML = MAT_GROUPS.map(function (g) {
       return '<div class="mg"><span>' + g[0] + '</span><div class="mrow">' + g[1].map(function (m) {
         var on = matSel.indexOf(m[0]) >= 0;
@@ -4922,127 +4759,36 @@
     var b = e.target.closest('[data-mat]'); if (!b) return;
     var id = b.getAttribute('data-mat'), at = matSel.indexOf(id);
     if (at >= 0) matSel.splice(at, 1); else if (matSel.length < MAT_MAX) matSel.push(id);
-    drawMats(); refresh();
+    drawMats();
   });
   drawMats();
 
   /* "Use this look" on the first page takes that look to the studio. */
   $('lkGo').addEventListener('click', function () {
     var l = lkNow; if (!l) return;
-    style = l; pillRow($('stylePills'), LOOKS, style, pickLook, true);
-    if (TOUCH) showLookCard(l);
+    setLook(l);
     wizSave();
   });
 
-  function deskGuide() {
-    if (!focusSel || !$('deskGuide')) return;
-    var photos = haveEnough();
-    var steps = [
-      ['Space', true], ['Photos', photos], ['What changes', true],
-      ['Look', true], ['Draw', false]
-    ];
-    var next = !photos
-      ? (shots.length || currentPhotoBlob ? 'Add one more photo from another corner (or pick Light restyle).' : 'Add a photo of the room.')
-      : 'Check what should change and pick a look, then press <b>Reimagine this room</b>.';
-    var at = photos ? 4 : 1;
-    $('deskGuide').innerHTML = '<b>Step ' + (at + 1) + ' of 5.</b> ' + next + '<span class="dg-steps">' +
-      steps.map(function (st, i) {
-        return '<span class="' + (i < at ? 'done' : (i === at ? 'now' : '')) + '">' + (i + 1) + ' ' + st[0] + '</span>';
-      }).join('') + '</span>';
-  }
-
+  /* ------------------------------------------------------------------
+     Question cards: which room, how much, what look, then the photo. One at
+     a time on every size of screen, and every one can be left as it is.
+     Answers are kept (localStorage) for the next visit. Once a run starts
+     the questions step aside for the design (.has-run).
+     ------------------------------------------------------------------ */
   var WIZ_KEY = 'second-draft-answers';
-  var WIZ_STEPS = ['setting', 'depth', 'room', 'photos', 'change', 'look', 'materials', 'final'];
-  var SETTINGS = [
-    { id: 'home',     name: 'Home' },
-    { id: 'business', name: 'Business' }
-  ];
-  // Two lists, because "study" and "studio" mean different things in a home
-  // and in a business — a home office or an office, a studio flat or a
-  // studio space. Home reuses the page's own rooms; business adds the ones
-  // that only exist there. Every id has a brief on the server.
-  var HOME_ROOMS = [
-    { id: 'bedroom',     name: 'Bedroom' },
-    { id: 'living',      name: 'Living room' },
-    { id: 'dining',      name: 'Dining room' },
-    { id: 'kitchen',     name: 'Kitchen' },
-    { id: 'study',       name: 'Study or home office' },
-    { id: 'bathroom',    name: 'Bathroom' },
-    { id: 'hallway',     name: 'Hallway' },
-    { id: 'stairway',    name: 'Stairway or landing' },
-    { id: 'nursery',     name: "Kids' room or nursery" },
-    { id: 'utility',     name: 'Utility or laundry room' },
-    { id: 'balcony',     name: 'Balcony or terrace' },
-    { id: 'gym',         name: 'Home gym' },
-    { id: 'studio-flat', name: 'Studio apartment' },
-    { id: 'open-plan',   name: 'Open-plan living and kitchen' },
-    { id: 'other',       name: 'Somewhere else — say so in the comments' }
-  ];
-  var BUSINESS_ROOMS = [
-    { id: 'retail',       name: 'Shop or showroom' },
-    { id: 'cafe',         name: 'Café or restaurant' },
-    { id: 'salon',        name: 'Salon or spa' },
-    { id: 'office',       name: 'Office' },
-    { id: 'reception',    name: 'Reception or lobby' },
-    { id: 'clinic',       name: 'Clinic or consulting room' },
-    { id: 'studio-space', name: 'Studio space (photo, dance, art, work)' },
-    { id: 'fitness',      name: 'Gym or fitness studio' },
-    { id: 'other',        name: 'Somewhere else — say so in the comments' }
-  ];
-  var MQ = window.matchMedia ? window.matchMedia('(max-width: 760px)') : null;
-  var wiz = { on: false, i: 0, setting: 'home', loading: false, filled: false };
+  var WIZ_STEPS = ['room', 'depth', 'look', 'final'];
+  var wiz = { i: 0 };
 
-  function wizRooms() {
-    return wiz.setting === 'business' ? BUSINESS_ROOMS : HOME_ROOMS;
-  }
   function wizStep() { return WIZ_STEPS[wiz.i]; }
   function wizSave() {
-    if (!wiz.on || wiz.loading) return;
     try {
-      localStorage.setItem(WIZ_KEY, JSON.stringify({
-        setting: wiz.setting, depth: depth.id, room: room.id, look: style.id }));
+      localStorage.setItem(WIZ_KEY, JSON.stringify({ depth: depth.id, room: room.id, look: style.id }));
     } catch (e) { /* private window: the cards still work, they just forget */ }
-  }
-  function wizSetRoom(id) {
-    $('roomSel').value = id;
-    $('roomSel').onchange();
-  }
-  // The dropdown shows the list for the answer just given. Keeps the
-  // current room if it is on that list, otherwise falls to the first.
-  function wizFillRooms() {
-    var rooms = wizRooms();
-    $('roomSel').innerHTML = rooms.map(function (r) {
-      return '<option value="' + r.id + '">' + r.name + '</option>';
-    }).join('');
-    var keep = rooms.filter(function (r) { return r.id === room.id; })[0];
-    $('roomSel').value = keep ? keep.id : rooms[0].id;
-    $('roomSel').onchange();
-  }
-  // Back to the page's own list when the window grows past a phone.
-  function wizRestoreRooms() {
-    $('roomSel').innerHTML = ROOM_TYPES.map(function (r) {
-      return '<option value="' + r.id + '">' + r.name + '</option>';
-    }).join('');
-    var keep = ROOM_TYPES.filter(function (r) { return r.id === room.id; })[0];
-    $('roomSel').value = keep ? keep.id : ROOM_TYPES[0].id;
-    $('roomSel').onchange();
-  }
-  function wizSummary() {
-    var n = shots.length || (currentPhotoBlob ? 1 : 0);
-    var items = [
-      ['setting', wiz.setting === 'business' ? 'Business' : 'Home'],
-      ['depth', depth.name], ['room', room.name], ['look', style.name],
-      ['change', focusSel.length + (focusSel.length === 1 ? ' change' : ' changes')],
-      ['materials', matSel.length ? matSel.length + (matSel.length === 1 ? ' material' : ' materials') : 'No materials'],
-      ['photos', n + (n === 1 ? ' photo' : ' photos')]
-    ];
-    $('wizSum').innerHTML = items.map(function (it) {
-      return '<button type="button" data-step="' + it[0] + '">' + it[1] + '</button>';
-    }).join('');
   }
   function wizSync() {
     // refresh() can run before this block has set `wiz` up.
-    if (!wiz || !wiz.on) return;
+    if (!wiz) return;
     var dots = '';
     for (var k = 0; k < WIZ_STEPS.length; k++) {
       dots += '<i' + (k <= wiz.i ? ' class="on"' : '') + '></i>';
@@ -5050,18 +4796,20 @@
     $('wizProg').innerHTML = '<span>' + (wiz.i + 1) + ' of ' + WIZ_STEPS.length +
       '</span><span class="wiz-dots">' + dots + '</span>';
     $('photoQHint').textContent = depth.id === 'renovate'
-      ? 'Two to four, from different corners of the room.'
-      : 'One photo is plenty.';
-    if (wizStep() === 'final') wizSummary();
+      ? 'One is enough. Add other corners if you have them.'
+      : 'One photo, taken from a corner, with the lights on.';
+    $('wizSum').innerHTML = [['room', room.name.split(' — ')[0]], ['depth', depth.name], ['look', style.plain ? 'We choose the look' : style.name]]
+      .map(function (it) { return '<button type="button" data-step="' + it[0] + '">' + it[1] + '</button>'; }).join('');
+    if (!$('pane').parentNode.classList.contains('has-run')) { studioRoom(); }
   }
   function wizShow(scroll) {
     var c = $('controls'), cur = wizStep();
     c.setAttribute('data-cur', cur);
     Array.prototype.forEach.call(c.querySelectorAll('.step'), function (el) {
       el.classList.toggle('cur', el.getAttribute('data-g') === cur);
+      el.scrollTop = 0;
     });
     wizSync();
-    Array.prototype.forEach.call(c.querySelectorAll('.step.cur'), function (el) { el.scrollTop = 0; });
     // Only move the page when the card or its buttons are off screen.
     if (scroll) {
       var top = c.getBoundingClientRect().top, end = $('wizNext').parentNode.getBoundingClientRect().bottom;
@@ -5075,78 +4823,42 @@
   function wizLoad() {
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem(WIZ_KEY) || 'null'); } catch (e) {}
-    if (!saved) return;
-    wiz.loading = true;
-    if (saved.setting === 'business') wiz.setting = 'business';
-    pillRow($('settingPills'), SETTINGS,
-            SETTINGS.filter(function (x) { return x.id === wiz.setting; })[0],
-            wizPickSetting, true);
-    var d = DEPTHS.filter(function (x) { return x.id === saved.depth; })[0];
-    if (d && d.id !== depth.id) {
-      $('depthPills').querySelector('[data-id="' + d.id + '"]').click();
-    }
-    var l = LOOKS.filter(function (x) { return x.id === saved.look; })[0];
-    if (l) { style = l; pillRow($('stylePills'), LOOKS, style, pickLook, true); }
-    wizFillRooms();
-    if (wizRooms().some(function (r) { return r.id === saved.room; })) {
-      wizSetRoom(saved.room);
-    }
-    wiz.loading = false;
+    saved = saved || {};
+    function pick(list, id) { return list.filter(function (x) { return x.id === id; })[0]; }
+    room = pick(ROOM_TYPES, saved.room) || room;
+    $('roomSel').value = room.id;
+    style = pick(STYLES, saved.look) || style;
+    setDepth(pick(DEPTHS, saved.depth) || depth);
+    setLook(style);
   }
-  function wizPickSetting(x) {
-    wiz.setting = x.id;
-    wizFillRooms();
-    wizSave();
-  }
-  function wizApply() {
-    wiz.on = Boolean(MQ && MQ.matches);
-    $('controls').classList.toggle('wiz', wiz.on);
-    wizFillRooms();
-    if (wiz.on) { wizShow(false); }
-    wiz.filled = wiz.on;
-  }
-  // Results above the questions, so nobody scrolls to find what they asked
-  // for. The class is inert above 760px (its CSS lives in the phone query).
+  // The questions step aside once a run starts, so nobody scrolls to find
+  // what they asked for.
   function markRun() {
-    $('pane').parentNode.classList.add('has-run');
-    if (wiz.on) {
-      setTimeout(function () {
-        $('pane').scrollIntoView({ behavior: 'smooth', block: 'start' });
-      }, 60);
+    var body = $('pane').parentNode;
+    body.classList.add('has-run');
+    body.classList.remove('asking');
+    if (body.getBoundingClientRect().top < 0 || window.innerWidth <= 760) {
+      setTimeout(function () { body.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
     }
   }
-
-  pillRow($('settingPills'), SETTINGS, SETTINGS[0], wizPickSetting, true);
-  $('depthPills').addEventListener('click', function (e) {
-    if (wiz.on && e.target.closest('[data-id]')) { wizSave(); }
-  });
-  $('roomSel').addEventListener('change', wizSave);
-  $('stylePills').addEventListener('click', function (e) {
-    if (wiz.on && e.target.closest('[data-id]')) { wizSave(); }
-  });
+  function askAgain(on) {
+    customOpen(false);
+    $('pane').parentNode.classList.toggle('asking', on);
+    if (on) { wizGo(0); }
+  }
+  $('changeAnswers').onclick = function () { askAgain(true); };
+  $('wizOut').onclick = function () { askAgain(false); };
+  $('roomSel').addEventListener('change', function () { wizSave(); wizSync(); });
   $('wizSum').onclick = function (e) {
     var b = e.target.closest('[data-step]');
     if (b) wizGo(WIZ_STEPS.indexOf(b.getAttribute('data-step')));
   };
   $('wizBack').onclick = function () { say(''); wizGo(wiz.i - 1); };
-  $('wizNext').onclick = function () {
-    // Never a dead button: if the photos are not enough, say so right here.
-    if (wizStep() === 'photos' && !haveEnough()) {
-      say(shots.length || currentPhotoBlob
-        ? 'A full redesign needs two photos from different corners. Add one more, or go back and pick Light restyle.'
-        : 'Add a photo of the room first.', true);
-      return;
-    }
-    say('');
-    wizGo(wiz.i + 1);
-  };
-  if (MQ) {
-    if (MQ.addEventListener) { MQ.addEventListener('change', wizApply); }
-    else if (MQ.addListener) { MQ.addListener(wizApply); }
-  }
-  wiz.on = Boolean(MQ && MQ.matches);
-  if (wiz.on) wizLoad();
-  wizApply();
+  $('wizNext').onclick = function () { say(''); wizGo(wiz.i + 1); };
+  $('controls').classList.add('wiz');
+  drawCustom();
+  wizLoad();
+  wizShow(false);
 
   check();
   refresh();

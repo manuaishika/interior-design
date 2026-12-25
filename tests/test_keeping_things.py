@@ -284,9 +284,4 @@ class TestTheConversationIsNotBuriedAtTheBottom:
     def test_a_conversation_can_end_in_a_new_picture(self):
         html = open("static/showcase.html", encoding="utf-8").read()
         assert 'id="redraw"' in html
-        assert "Draw it again with this" in html
-
-    def test_follow_ups_are_one_click(self):
-        html = open("static/showcase.html", encoding="utf-8").read()
-        assert "var QUICK = [" in html
-        assert 'id="quick"' in html
+        assert "Start again with this" in html

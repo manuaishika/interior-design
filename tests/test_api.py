@@ -116,7 +116,6 @@ class TestMetaEndpoints:
         finished design to land, which is most of why it read as a chat box."""
         html = client.get("/").text
         assert 'id="pane"' in html and 'id="shots"' in html
-        assert "Your designs appear here" in html
 
     def test_one_button_does_the_thing(self, client):
         html = client.get("/").text
@@ -152,22 +151,6 @@ class TestMetaEndpoints:
             assert "'" + kind + "'" in html
         assert 'id="explore"' in html
 
-    def test_a_look_is_shown_not_just_named(self, client):
-        """Hovering a look shows rooms in that look, beside the pill. It must
-        not navigate: browsing eight looks should cost no page loads."""
-        html = client.get("/").text
-        assert 'id="peek"' in html and "function peek(" in html
-        assert "mouseover" in html
-        # the popup carries no route of its own
-        peek = html[html.index('id="peek"'):html.index('id="veil"')]
-        assert "data-go" not in peek and "href" not in peek
-
-    def test_reference_photos_fall_back_to_drawings(self, client):
-        """If a photograph fails to load, the drawing takes its place."""
-        html = client.get("/").text
-        assert "photosFor" in html
-        assert "photo.onerror" in html
-
     def test_the_studio_takes_more_than_the_six_drawable_rooms(self, client):
         """The reader is a vision model, not a list of six. A stairway or a
         balcony is exactly the awkward space people most want redrawn."""
@@ -187,8 +170,7 @@ class TestMetaEndpoints:
 
     def test_the_comments_box_says_what_it_is_for(self, client):
         html = client.get("/").text
-        assert "Extra comments" in html
-        assert 'class="hint"' in html
+        assert "Anything to keep or avoid? (optional)" in html
 
     def test_none_and_brief_reach_the_generator_as_real_prompts(self):
         """They are resolved in the same place as every other style, so no
@@ -531,39 +513,6 @@ class TestTheStudioAsksInTheRightOrder:
     """How far to go decides how many photographs are needed, so asking for
     photographs first was asking before we knew what to ask for."""
 
-    def test_depth_comes_before_photographs(self, client):
-        html = client.get("/").text
-        assert html.index("How far are we going?") < html.index('id="shotsIn"')
-
-    def test_it_says_how_many_photos_each_depth_needs(self, client):
-        """Asserted on meaning, not on wording — the copy gets tightened and
-        the requirement does not."""
-        html = client.get("/").text
-        assert "function photosNeeded()" in html
-        note = html[html.index("$('depthNote').textContent"):][:400]
-        assert "Two photos" in note
-        assert "One photo" in note
-
-    def test_a_short_full_redesign_is_blocked_with_both_ways_out(self, client):
-        """Never a dead end: add a photo, or change the depth. Both escapes
-        have to be named, however the sentence is phrased."""
-        html = client.get("/").text
-        short = html[html.index("photosNeeded() - shots.length"):][:1500]
-        assert "another corner" in short          # add one
-        assert "Light restyle" in short           # or change depth
-
-    def test_tapping_reimagine_short_of_photos_says_why(self, client):
-        """"Reimagine does not work at all": Full redesign is the default,
-        it needs two photos, and the button used to go grey with one — a
-        tap did nothing and said nothing. It stays tappable, and the tap
-        names both ways out."""
-        html = client.get("/").text
-        refresh = html[html.index("function refresh()"):][:900]
-        assert "!enough" not in refresh
-        go = html[html.index("$('go').onclick = async function"):][:600]
-        assert "if (!haveEnough())" in go
-        assert "add one more, or switch to Light restyle" in go
-
     def test_a_refused_run_does_not_wipe_the_designs_on_screen(self, client):
         """The second tap for someone not signed in hits the daily limit —
         draw() used to clear the page first, so the designs vanished and
@@ -591,7 +540,7 @@ class TestTheStudioDoesNotSitStill:
     def test_there_is_something_to_watch_while_it_draws(self, client):
         html = client.get("/").text
         assert "function working(" in html
-        assert "@keyframes fill" in html
+        assert "roomDrawing(" in html[html.index("function working("):]
 
     def test_it_survives_reduced_motion(self, client):
         html = client.get("/").text

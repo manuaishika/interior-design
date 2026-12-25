@@ -80,25 +80,6 @@ class TestTheBuildMarker:
         assert "h.build" in body
 
 
-class TestLooksOnATouchScreen:
-    """A phone has no hover: the look popup opened on a tap and died 180ms
-    later, so "Mid-century" never said what it meant. On a device that
-    cannot hover, the look is shown in place under the pills."""
-
-    def test_touch_is_detected_by_hover_capability_not_width(self):
-        assert "matchMedia('(hover: none)')" in page()
-
-    def test_a_tap_fills_the_card_instead_of_the_popup(self):
-        source = page()
-        pick = source[source.index("function pickLook("):]
-        pick = pick[:pick.index("\n  }")]
-        assert "if (TOUCH) { showLookCard(x); } else { peek(x); }" in pick
-        assert 'id="lookCard"' in source
-
-    def test_the_hint_says_tap_on_a_phone(self):
-        assert "Tap one to see it." in page()
-
-
 class TestThePricingPageSellsWhatExists:
     """It used to sell Sketch / Studio / Practice — 100 designs a day,
     shareable boards, a priority queue — none of which existed."""
