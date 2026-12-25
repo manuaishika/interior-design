@@ -177,11 +177,11 @@ class TestTheWordsDoTheWork:
         prompt = build_prompt("none", depth="renovate")
         assert "add real storage" in prompt
 
-    def test_a_light_restyle_still_bans_new_furniture_on_its_own_terms(self):
-        """restyle's own clause already said this unconditionally — removing
-        the blanket ban from PRESERVE must not weaken restyle's."""
+    def test_minor_changes_never_touch_the_building(self):
+        """New furnishings and fitted woodwork, yes. Building work, no."""
         prompt = build_prompt("none", depth="restyle")
-        assert "Do not replace the pieces themselves" in prompt
+        assert "without building work" in prompt
+        assert "Anything the client has asked to keep stays" in prompt
 
     def test_every_style_carries_it(self):
         """Including "None", which is what was selected when this went wrong."""
@@ -234,7 +234,7 @@ class TestHowFarToGoActuallyChangesTheCeiling:
 
         assert "ceiling" in DEPTHS["restyle"].lower()
         low = DEPTHS["restyle"].lower()
-        assert "leave the ceiling" in low or "ceiling stays" in low
+        assert "the ceiling and the flooring stay exactly as they are" in low
 
     def test_ceiling_height_stays_fixed_either_way(self):
         """The depth only ever governs finish. Height is PRESERVE's job, on

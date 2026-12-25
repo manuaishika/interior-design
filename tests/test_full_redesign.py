@@ -83,9 +83,9 @@ class TestTheInstructionLeadsAndSaysWhatFailureIs:
     def test_a_nearly_empty_room_is_furnished(self):
         assert "If the room is nearly empty, furnish it fully." in DEPTHS["renovate"]
 
-    def test_a_light_restyle_is_unchanged(self):
+    def test_minor_changes_say_what_they_are(self):
         prompt = build_prompt("japandi", depth="restyle")
-        assert "Do not replace the pieces themselves" in prompt
+        assert "MINOR CHANGES" in prompt
         assert "FULL REDESIGN" not in prompt
 
     def test_other_photos_are_explained_not_imitated(self):

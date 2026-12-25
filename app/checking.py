@@ -55,8 +55,8 @@ Answer as JSON only:
 - unchanged_layers: which of these look essentially as they were in the original
   (only name ones you can see clearly): "walls" (colour AND any design on
   them), "ceiling", "floor", "lighting", "window dressing" (curtains or
-  blinds), "soft furnishings". Empty if each visibly changed. For a light
-  restyle leave this empty.
+  blinds), "soft furnishings". Empty if each visibly changed. For
+  minor changes leave this empty.
 - changed_base: "ceiling" if the ceiling's shape or finish differs from the
   original, "floor" if the flooring itself (not a rug on it) is a different
   material or colour. Different light on them does not count. Empty if both
@@ -77,7 +77,7 @@ _FOCUS_LAYERS = {
     "wall-colour": "walls", "wallpaper": "walls", "panelling": "walls",
     "floor": "floor", "rug": "floor",
     "warm-light": "lighting", "fixtures": "lighting",
-    "curtains": "window dressing",
+    "curtains": "window dressing", "headboard": "walls",
 }
 
 
@@ -96,8 +96,9 @@ def _expected(depth: str, plan_text: str, focus=None, furniture: str = "",
         if plan_text.strip():
             out += f"The plan it was meant to follow:\n{plan_text.strip()}\n"
         return out
-    return ("This was a LIGHT restyle: the furniture was meant to stay, with new "
-            "finishes, textiles and light. Do not list unchanged_pieces.\n")
+    return ("This was MINOR CHANGES: new furnishings, lights and wall woodwork, "
+            "with the ceiling and the flooring left as they were. Do not list "
+            "unchanged_pieces.\n")
 
 
 def verdict(raw: dict | None, depth: str, focus=None, furniture: str = "",

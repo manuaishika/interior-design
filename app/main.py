@@ -31,7 +31,8 @@ from urllib.parse import quote, unquote
 
 from .config import (DEFAULT_TIER, LOCK_PROFILES, Settings, TIERS,
                      get_settings, resolve_backend)
-from .generation import FURNITURE, RETIRED_STYLES, STYLES, GenerationError, tidy_focus, tidy_materials
+from .generation import (RETIRED_STYLES, STYLES, GenerationError, custom_brief,
+                         preset, tidy_materials, with_colour)
 from .imaging import load_mask
 from .models import AnalyzeResponse, GenerateResponse
 from .pipeline import analyze_room, edit_design, prepare_image, run_pipeline
@@ -900,6 +901,7 @@ async def generate_endpoint(
     focus: str = Form(""),
     furniture: str = Form(""),
     materials: str = Form(""),
+    colour: str = Form(""),
 ):
     """Upload -> analyze -> masked generation.
 
@@ -918,12 +920,13 @@ async def generate_endpoint(
             parsed_items = None
     except json.JSONDecodeError:
         parsed_items = None
+    asked, furniture = preset(profile or "", room_type, style, focus, furniture)
     try:
         analysis, generations = await run_pipeline(
             data,
             style,
             settings,
-            extra_prompt=extra_prompt,
+            extra_prompt=with_colour(extra_prompt, colour),
             seed=seed,
             variants=variants,
             variant_offset=variant_offset,
@@ -937,8 +940,8 @@ async def generate_endpoint(
             profile=profile,
             keep_mask_ids=_parse_ids(keep_mask_ids),
             replace_mask_ids=_parse_ids(replace_mask_ids),
-            focus=tidy_focus(focus),
-            furniture=furniture if furniture in FURNITURE else "",
+            focus=asked,
+            furniture=furniture,
             materials=tidy_materials(materials),
         )
     except ValueError as exc:
@@ -958,12 +961,16 @@ async def generate_endpoint(
 async def edit_endpoint(
     request: Request,
     design: UploadFile = File(...),
-    instruction: str = Form(...),
+    instruction: str = Form(""),
     mask: UploadFile | None = File(None),
     x: float | None = Form(None),
     y: float | None = Form(None),
     w: float | None = Form(None),
     h: float | None = Form(None),
+    focus: str = Form(""),
+    furniture: str = Form(""),
+    materials: str = Form(""),
+    colour: str = Form(""),
 ):
     """A follow-up edits the design already on screen — see
     pipeline.edit_design for why this is not just another /api/generate
@@ -978,6 +985,9 @@ async def edit_endpoint(
     everywhere else. Takes priority over x/y/w/h below when both somehow
     arrive, since a drawing says more than four numbers can.
 
+    focus, furniture, materials, colour: the Customise panel's answers, in
+    the same ids /api/generate takes. They join the instruction.
+
     x, y, w, h: the coarser fallback, a rectangle as fractions of the
     design (0-1). All four or none — a partial rectangle is not a
     smaller one, it is a broken request.
@@ -986,7 +996,7 @@ async def edit_endpoint(
     auth.guard(request, settings)
     tier = await _tier_for(request, settings)
     usage_key = await _usage_gate(request, settings, tier)
-    instruction = instruction.strip()
+    instruction = custom_brief(instruction, focus, furniture, materials, colour)
     if not instruction:
         raise HTTPException(400, "Say what to change.")
 

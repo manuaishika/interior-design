@@ -223,8 +223,8 @@ PRESERVE = (
     "Whether a genuinely new piece — a wardrobe where there was none, a "
     "reading chair a brief asked for — belongs here is the redesign "
     "instruction's call, below, not this one's: a full redesign is allowed "
-    "to add what the room actually needs; a light restyle is not, and says "
-    "so itself.\n\n"
+    "to add what the room actually needs; minor changes add only what "
+    "their own instruction names.\n\n"
     "None of this freezes finish, only structure. The wall surfaces, the "
     "ceiling's own treatment — a false ceiling, cove lighting, coving, a "
     "different colour — and the floor covering are all fair game; only "
@@ -265,6 +265,21 @@ DECOR_RESTRAINT = (
     "ornaments, vases and cushions: a few, chosen, never a styled-showroom "
     "pile. If the original photograph has plants, keep them as they are; do "
     "not multiply them."
+)
+
+
+# The standing instructions a designer types every time, so nobody has to know
+# to type them. Applied to every drawing, however short the client's brief is.
+HOUSE_STANDARD = (
+    "Always, whatever the brief: the picture is bright, clear and evenly lit, "
+    "with detail in the corners and no gloomy areas. Fittings are layered and "
+    "switched on, and the main light is a well-chosen piece that suits the "
+    "look. Woodwork is made to measure for this wall: floor to ceiling where "
+    "it can be, crisp joints and shadow gaps, concealed lighting, real grain, "
+    "handles and edges you could build from. Fabrics, stone and metal look "
+    "like the real material close up. Pieces are in proportion to the room and "
+    "to each other, with a clear way to walk through. No soft toys, novelty "
+    "objects, people, pets, text or logos."
 )
 
 
@@ -312,11 +327,15 @@ DEPTHS: dict[str, str] = {
         "as an afterthought."
     ),
     "restyle": (
-        "Keep the furniture that is there and change how it is finished: new "
-        "upholstery, new bedding and textiles, a new wall colour, better "
-        "lighting, tidier surfaces. Do not replace the pieces themselves, and "
-        "leave the ceiling exactly as it is — this is not the pass that adds "
-        "a false ceiling or new coving."
+        "This is MINOR CHANGES: everything here can be done without building "
+        "work. The ceiling and the flooring stay exactly as they are, and so "
+        "do the doors, the windows and every fixed service. What changes is "
+        "the furnishing (seating, tables, fabrics, curtains, a rug, lamps and "
+        "light fittings, artwork) and the main wall, which gets made-to-measure "
+        "woodwork fitted onto it: a wall panel, a TV unit, shelving, whatever "
+        "suits the room. Anything the client has asked to keep stays. The "
+        "result must be clearly different from the photograph at a glance, "
+        "not the same room tidied."
     ),
 }
 
@@ -405,12 +424,17 @@ FOCUS: dict[str, str] = {
     "panelling": "wall panelling or fluted / slatted wood on the main wall",
     "tv-unit": "a built-in TV unit in fine woodwork, with concealed lighting",
     "storage": "built-in storage and wardrobes in matching woodwork",
+    "bookshelf": "a full-height built-in bookshelf in fine woodwork",
+    "crockery-unit": "a built-in crockery unit with glass-fronted display and closed storage",
+    "bar-unit": "a built-in bar unit with bottle storage and concealed lighting",
+    "headboard": "a full-width headboard wall in panelling or upholstery, with built-in bedside units",
     "shelving": "built-in shelving or display niches with integrated lighting",
     "floor": "new flooring",
     "rug": "a new large rug",
     "warm-light": "warmer, layered lighting (lamps and wall lights)",
     "fixtures": "new light fittings (pendant or chandelier)",
     "curtains": "new curtains or blinds",
+    "art": "new artwork and a few chosen decor pieces",
 }
 FURNITURE: dict[str, str] = {
     "keep": ("Keep every piece of loose furniture exactly as it is: the same "
@@ -422,6 +446,94 @@ FURNITURE: dict[str, str] = {
     "replace": ("Replace the loose furniture with new pieces that suit the "
                 "scheme, sized for the room and placed where the old ones were."),
 }
+
+
+# What a designer from the firm would do if the client says nothing more than
+# "this room, this look". Most people never write a good prompt, so everyone
+# starts from this one, and whatever they do say is added to it. Fitted
+# woodwork leads, because it is what the firm makes and what cannot be bought
+# off a shelf from the picture.
+#
+# Minor changes need no building work, so the ceiling and floor are never in
+# them; major changes are where those belong.
+CIVIL = ("false-ceiling", "cove-light", "floor")
+ROOM_WOODWORK: dict[str, tuple[str, ...]] = {
+    "living": ("panelling", "tv-unit", "shelving"),
+    "open-plan": ("panelling", "tv-unit", "bar-unit"),
+    "studio-flat": ("panelling", "tv-unit", "storage"),
+    "dining": ("panelling", "crockery-unit"),
+    "bedroom": ("headboard", "storage"),
+    "nursery": ("wall-colour", "storage"),
+    "study": ("bookshelf", "panelling"),
+    "kitchen": ("storage",),
+    "utility": ("storage",),
+    "bathroom": ("storage",),
+    "hallway": ("panelling", "storage"),
+    "stairway": ("panelling",),
+    "gym": ("panelling", "storage"),
+    "balcony": (),
+}
+_NO_CURTAINS = {"kitchen", "bathroom", "utility", "hallway", "stairway", "gym",
+                "balcony"}
+
+
+def preset(depth: str, room: str, style: str, focus, furniture: str) -> tuple[list[str], str]:
+    """(focus, furniture) with the firm's own brief filled in where the client
+    left it empty. A choice the client did make is never added to or changed,
+    except that minor changes never include building work."""
+    focus = tidy_focus(focus)
+    furniture = (furniture or "").strip().lower()
+    furniture = furniture if furniture in FURNITURE else ""
+    depth = (depth or "").strip().lower()
+    minor = depth == "restyle"
+    if minor:
+        focus = [f for f in focus if f not in CIVIL]
+    if depth not in ("restyle", "renovate") or focus or furniture \
+            or (style or "").strip().lower() == "brief":
+        return focus, furniture
+    room = (room or "").strip().lower()
+    wanted = list(ROOM_WOODWORK.get(room, ("panelling", "shelving")))
+    wanted += ["warm-light", "fixtures", "art"]
+    if room not in _NO_CURTAINS:
+        wanted += ["curtains", "rug"]
+    if not minor:
+        wanted += list(CIVIL)
+    return tidy_focus(wanted), "replace"
+
+
+# The one colour question worth asking. Everything finer is a material.
+COLOURS: dict[str, str] = {
+    "neutral": ("Colour: completely neutral. Whites, creams, greys, beiges and "
+                "natural wood only, with no accent colour anywhere."),
+    "accent": ("Colour: neutral walls and base, with one clear accent colour "
+               "carried by the furniture and repeated once or twice."),
+    "colourful": ("Colour: confidently colourful. Colour on a wall and on the "
+                  "furniture, two or three shades that belong together."),
+}
+
+
+def with_colour(words: str, colour: str) -> str:
+    """The client's own words, with the colour answer in front of them."""
+    note = COLOURS.get((colour or "").strip().lower(), "")
+    return " ".join(x for x in (note, (words or "").strip()) if x)
+
+
+def custom_brief(words: str = "", focus=None, furniture: str = "",
+                 materials=None, colour: str = "") -> str:
+    """The Customise panel as one instruction for changing a finished design."""
+    parts = []
+    focus, materials = tidy_focus(focus), tidy_materials(materials)
+    if focus:
+        parts.append("Change or add these, each one obvious at a glance: "
+                     + "; ".join(FOCUS[f] for f in focus) + ".")
+    if (furniture or "").strip().lower() in FURNITURE:
+        parts.append("Furniture: " + FURNITURE[furniture.strip().lower()])
+    if materials:
+        parts.append("Bring in these materials where they make sense, each one "
+                     "clearly visible: "
+                     + "; ".join(MATERIALS[m] for m in materials) + ".")
+    parts.append(with_colour(words, colour))
+    return " ".join(p for p in parts if p).strip()
 
 
 # The studio's materials board. The page shows each as a close-up; this is what
@@ -577,7 +689,8 @@ def build_prompt(
                 "moved slightly — but every one of them must be clearly present "
                 "and usable in the result. Do not remove or substitute them."
             )
-    prompt += " Tidy and uncluttered.\n\n" + PHOTO_FINISH + "\n\n" + DECOR_RESTRAINT
+    prompt += " Tidy and uncluttered.\n\n" + PHOTO_FINISH + "\n\n" + HOUSE_STANDARD
+    prompt += "\n\n" + DECOR_RESTRAINT
     if views:
         prompt += (
             "\n\nSeveral photographs are supplied. The first is the view to "

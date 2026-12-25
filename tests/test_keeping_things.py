@@ -235,11 +235,9 @@ class TestHowFarToGoActuallyDoesSomething:
         # but the room itself still cannot move
         assert "What stays: the structure and fixed items" in prompt
 
-    def test_a_light_restyle_keeps_them(self):
-        from app.generation import build_prompt
-
+    def test_minor_changes_keep_the_ceiling_and_floor(self):
         prompt = build_prompt("modern-luxury", depth="restyle")
-        assert "Do not replace the pieces themselves" in prompt
+        assert "The ceiling and the flooring stay exactly as they are" in prompt
 
     def test_an_unknown_depth_says_nothing(self):
         from app.generation import build_prompt

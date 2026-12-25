@@ -56,7 +56,7 @@ subject names what is being changed, in a few words.
 """
 
 EDIT = """\
-This picture is a finished interior design. Make exactly one change to it:
+This picture is a finished interior design. Make exactly this change to it, and no other:
 {instruction}
 
 Everything else stays exactly as it is in this picture. Every piece of

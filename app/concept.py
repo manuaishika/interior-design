@@ -126,10 +126,13 @@ each. Leave out anything that is not changing.
 
 NUDGES = (
     "",
-    "\nThis is a SECOND option for the same look. Use a clearly different wall "
-    "design and a different sofa colour from the obvious first answer.",
-    "\nThis is a THIRD option for the same look. Make built-in shelving or "
-    "storage the focal point, with no artwork, in a quieter palette.",
+    "\nThis is a SECOND option for the same look, shown beside the first. "
+    "Someone comparing them must see two different designs at a glance: a "
+    "different wall design in a different hero material, a different woodwork "
+    "layout, a different sofa shape and colour, different lights.",
+    "\nThis is a THIRD option for the same look, shown beside the first two. "
+    "Make built-in shelving or storage the focal point, with no artwork, in a "
+    "quieter palette, and with different furniture shapes from the obvious ones.",
     "\nThis is a FOURTH option for the same look. Lead with the lighting and "
     "one bold accent colour.",
 )
