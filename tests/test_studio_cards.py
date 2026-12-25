@@ -102,3 +102,18 @@ def test_the_drawn_room_has_every_part(part):
 def test_minor_changes_leave_the_drawn_ceiling_and_floor_out():
     body = between("function roomParts(", "}\n")
     assert body.rstrip().endswith("{ shell: 1, wood: 1, light: 1, furn: 1 };")
+
+
+HOME = SOURCE[SOURCE.index('id="v-home"'):SOURCE.index('id="v-studio"')]
+
+
+def test_home_builds_a_room_as_you_scroll_and_names_no_other_product():
+    assert 'id="buildRoom"' in HOME and "Pick a look" not in HOME
+    for name in ("ChatGPT", "Gemini", "Midjourney"):
+        assert name not in SOURCE
+    assert "prefers-reduced-motion: reduce) { .build { height: auto; }" in SOURCE
+
+
+def test_how_it_works_explains_minor_and_major():
+    how = SOURCE[SOURCE.index('id="v-how"'):SOURCE.index('id="v-pricing"')]
+    assert 'data-depth="restyle"' in how and 'data-depth="renovate"' in how

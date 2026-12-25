@@ -132,7 +132,7 @@ class TestMetaEndpoints:
         """A swatch of four colours still leaves "Japandi" as a word. Each look
         is drawn as a room — that is the part a client can actually judge."""
         html = client.get("/").text
-        assert 'id="looks"' in html
+        assert 'id="lookTiles"' in html
         assert "function scene(" in html
         assert "viewBox=\"0 0 300 220\"" in html
         assert html.count("scene: {") == 5
@@ -600,10 +600,12 @@ class TestTheSurfaceAnswersBack:
         assert ".tier:hover .price" in html
 
     def test_nothing_is_hidden_behind_an_animation(self, client):
-        """Everything meant to be read is visible at rest. No element parked
-        at opacity 0 waiting for a scroll observer."""
+        """Everything meant to be read is visible at rest. The one scroll
+        observer only draws the two rooms beside words already on the page."""
         html = client.get("/").text
-        assert "IntersectionObserver" not in html
+        assert html.count("new IntersectionObserver") == 1
+        block = html[html.index("Array.prototype.forEach.call($('mm').children"):][:900]
+        assert "new IntersectionObserver" in block and "opacity" not in block
 
     def test_motion_can_be_switched_off(self, client):
         """Decoration must never cost somebody motion sickness."""

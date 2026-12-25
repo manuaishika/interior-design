@@ -1059,6 +1059,7 @@
   .rm.tinted .floor .f2 { fill: var(--c4); fill-opacity: calc(var(--p) * .3); }
   .rm.tinted .wood .l, .rm.tinted .furn .l, .rm.tinted .top .l { stroke: #141414; }
   .rm.tinted .furn .q:first-child { stroke: currentColor; }
+  .build .rm .l { transition: fill .7s, stroke .7s; }
   .rm.ease .l, .rm.ease .th { transition: stroke-dashoffset 1.1s ease, opacity .3s, fill .6s, fill-opacity .9s .25s, stroke .6s; }
   .rm.ease .g { transition: opacity .9s .5s; }
 
@@ -1172,27 +1173,36 @@
     .cat-do .cta { width: 100%; }
   }
 
-  /* ---------- looks on the first page ---------- */
-  /* One picture, chosen from five colour cards. Every box has a fixed size, so
-     picking a look changes the picture and nothing on the page moves. */
-  .lks { display: grid; grid-template-columns: minmax(0, 27rem) minmax(0, 1fr); gap: 1.4rem clamp(1.6rem, 4vw, 3.4rem); align-items: center; }
-  .lk-pic { position: relative; aspect-ratio: 4/5; border-radius: 14px; overflow: hidden; background: var(--card); }
-  .lk-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity .6s; }
-  .lk-pic img.on { opacity: 1; }
-  .lk-say { min-height: 7.2rem; }
-  .lk-say b { display: block; font-family: var(--display); font-weight: var(--display-weight); font-size: 1.7rem; letter-spacing: -.02em; }
-  .lk-say p { margin: .25rem 0 0; }
-  .lk-say small { display: block; font-size: .86rem; color: var(--muted); margin-top: .2rem; }
-  .lk-cards { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: .9rem .8rem; margin-bottom: 1.4rem; }
-  .lk-cards .lk { grid-column: span 2; } .lk-cards .lk:nth-child(n+4) { grid-column: span 3; }
-  .lk { display: block; min-width: 0; text-align: left; background: none; border: 0; padding: 0; font: inherit; color: var(--muted); cursor: pointer; }
-  .lk-pal { display: flex; height: 74px; border-radius: 10px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
-  .lk-pal i { flex: 1; } .lk-pal i:first-child { flex: 2; }
-  .lk span + span { display: block; font-size: .82rem; margin-top: .45rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .lk:hover { color: var(--ink); }
-  .lk.on { color: var(--ink); font-weight: 600; }
-  .lk.on .lk-pal { box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--ink); }
-  .lk:focus-visible, .mat:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
+  /* ---------- the room that builds itself as you scroll ----------
+     The stage stays put while the section scrolls behind it. */
+  .build { height: 460vh; border-top: 1px solid var(--line); margin-top: 3.4rem; }
+  .build-in { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); display: grid; align-items: center;
+    grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); max-width: 1440px; margin: 0 auto;
+    padding: 0 clamp(1.1rem, 4vw, 3rem); }
+  .build-say h2 { font-size: clamp(1.8rem, 3.4vw, 3rem); min-height: 2.3em; }
+  .build-say h2 + p { margin: .8rem 0 1.4rem; color: var(--muted); min-height: 3em; max-width: 34ch; }
+  .build-dots { display: flex; gap: .35rem; margin-bottom: 1.6rem; max-width: 18rem; }
+  .build-dots i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+  .build-dots i.on { background: var(--ink); }
+  .build-pic .rm { max-height: calc(100svh - var(--hdr) - 2rem); }
+  @media (max-width: 780px) {
+    .build { height: 400vh; margin-top: 2rem; }
+    .build-in { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.2rem; }
+    .build-pic { order: -1; margin: 0 -1.1rem; }
+    .build-say h2 { min-height: 0; }
+    .build-say h2 + p { margin: .5rem 0 1rem; min-height: 3em; }
+  }
+  @media (prefers-reduced-motion: reduce) { .build { height: auto; } .build-in { position: static; height: auto; padding-top: 2rem; padding-bottom: 2rem; } }
+
+  /* ---------- minor or major, drawn ---------- */
+  .mm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin: 1.6rem 0 3.4rem; }
+  .mm article { border: 1px solid var(--line); border-radius: 16px; overflow: hidden; background: var(--raise); }
+  .mm .rm { --rm: var(--raise); padding: 1rem 1rem 0; }
+  .mm div { padding: 1.1rem 1.3rem 1.4rem; }
+  .mm h3 { font-size: 1.5rem; }
+  .mm p { margin: .45rem 0 0; color: var(--muted); max-width: 44ch; }
+  @media (max-width: 780px) { .mm { grid-template-columns: minmax(0, 1fr); gap: 1rem; margin-bottom: 2.4rem; } .mm h3 { font-size: 1.3rem; } }
+  .mat:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; }
 
   /* ---------- what a chat app leaves to you ---------- */
   .vs { margin-top: 1.4rem; }
@@ -1206,7 +1216,7 @@
     .vs-top { display: none; }
     .vs-row { grid-template-columns: 1fr; gap: .3rem; padding: .95rem 0; }
     .vs-row span, .vs-row b { font-size: .88rem; }
-    .vs-row span::before { content: 'ChatGPT and similar: '; }
+    .vs-row span::before { content: 'AI chat tools: '; }
     .vs-row span + span::before { content: 'Room apps: '; }
     .vs-row b::before { content: 'Second Draft: '; font-weight: 700; }
   }
@@ -1241,15 +1251,6 @@
   .cs-note b { color: inherit; font-weight: 600; }
   .on-dark .cs-list { columns: 1; }
   @media (max-width: 780px) {
-    .lks { grid-template-columns: minmax(0, 1fr); gap: 1rem; }
-    .lk-pic { aspect-ratio: 1/1; }
-    .lk-say { min-height: 6.9rem; }
-    .lk-say b { font-size: 1.35rem; }
-    .lk-say p, .lk-say small { font-size: .82rem; }
-    .lk-pal { height: 52px; }
-    .lk span + span { font-size: .72rem; line-height: 1.25; min-height: 2.5em; white-space: normal; }
-    .lk-cards { gap: .5rem .6rem; margin-bottom: .8rem; }
-    .lks .cta { width: 100%; }
     .csheet { padding: 1rem; }
     .cs-pal { gap: .35rem; }
     .cs-pal i { height: 40px; }
@@ -1346,29 +1347,26 @@
 
   <div class="wrap"><hr class="rule"></div>
 
-  <div class="wrap">
-    <div class="sec-head">
-      <h2 class="sec">Pick a look</h2>
-    </div>
-    <p class="lede" style="max-width:56ch;margin-top:-.6rem;margin-bottom:1.6rem">
-       Tap a set of colours to see a room in it.</p>
-    <div class="lks" id="looks">
-      <div class="lk-pic" id="lkPic"></div>
-      <div>
-        <div class="lk-cards" id="lkCards" role="group" aria-label="Looks"></div>
-        <div class="lk-say" id="lkSay" aria-live="polite"></div>
-        <button class="cta" type="button" id="lkGo" data-go="studio">Use this look</button>
+  <section class="build" id="buildRoom" aria-label="A room being built, step by step">
+    <div class="build-in">
+      <div class="build-say">
+        <p class="kick">From bare walls to home</p>
+        <h2 id="buildH">Start with an empty room.</h2>
+        <p id="buildP">Your walls, doors and windows stay where they are.</p>
+        <div class="build-dots" id="buildDots" aria-hidden="true"></div>
+        <button class="cta" type="button" data-go="studio">Try it with my room</button>
       </div>
+      <div class="build-pic" id="buildPic"></div>
     </div>
-  </div>
+  </section>
 
   <div class="wrap"><hr class="rule"></div>
 
   <div class="wrap">
     <h2 class="sec">Others give you a picture. We give you a plan.</h2>
     <div class="vs">
-      <div class="vs-row vs-top"><span></span><span>ChatGPT, Gemini, Midjourney</span><span>Room design apps and others</span><b>Second Draft</b></div>
-      <div class="vs-row"><h3>The brief</h3><span>You write the prompt, then rewrite it.</span><span>You pick a room type and a style.</span><b>We ask what a designer would: ceiling, walls, woodwork, light, materials.</b></div>
+      <div class="vs-row vs-top"><span></span><span>AI chat tools</span><span>Room design apps</span><b>Second Draft</b></div>
+      <div class="vs-row"><h3>The brief</h3><span>You write the prompt, then rewrite it.</span><span>You pick a room type and a style.</span><b>Four quick questions. We write the designer's brief for you.</b></div>
       <div class="vs-row"><h3>Your room</h3><span>Doors and windows can move.</span><span>It varies. Checking is left to you.</span><b>Checked against your photo, and redrawn if something moved.</b></div>
       <div class="vs-row"><h3>The cost</h3><span>Not part of the picture.</span><span>A few give one. Most do not.</span><b>Estimated line by line, beside the design.</b></div>
       <div class="vs-row"><h3>Getting it built</h3><span>You start again with a contractor.</span><span>Most end at the picture.</span><b>Contact us, and the same design goes to a team that can build it.</b></div>
@@ -1629,7 +1627,7 @@
             <li class="rstep"><span class="n">02</span><h3>It reads the room</h3><p>It finds every window, door and piece of furniture and counts them, so nothing structural moves.</p></li>
             <li class="rstep"><span class="n">03</span><h3>It plans every layer</h3><p>Walls, ceiling, floor, lighting, curtains and furniture, one by one, in the look you picked.</p></li>
             <li class="rstep"><span class="n">04</span><h3>It redraws the photograph</h3><p>A new design of your own room, checked against your photo and redrawn if a door moved or a second bed appeared.</p></li>
-            <li class="rstep"><span class="n">05</span><h3>Compare, then change anything</h3><p>Drag the line to compare. Circle a spot or type a change, and only that spot changes.</p></li>
+            <li class="rstep"><span class="n">05</span><h3>Compare, then change anything</h3><p>Drag the line to compare. Then press Customise for colours, woodwork, furniture and materials.</p></li>
           </ol>
           <div class="demo-ctl"><button type="button" id="demoPlay">Pause</button><button type="button" id="demoReplay">Replay</button><span id="demoStep">Step 1 of 5</span></div>
         </div>
@@ -1648,34 +1646,42 @@
   </section>
 
   <div class="wrap">
+    <h2 class="sec">Minor or major?</h2>
+    <div class="mm" id="mm">
+      <article data-depth="restyle"><div><h3>Minor changes</h3><p>Sofa, curtains, colours, lights, art and decor, plus fitted woodwork such as a TV unit or wall panels. The ceiling and floor stay. No building work.</p></div></article>
+      <article data-depth="renovate"><div><h3>Major changes</h3><p>All of that, plus building work: a false ceiling with hidden light, new flooring and new walls. Doors and windows still stay where they are.</p></div></article>
+    </div>
+  </div>
+
+  <div class="wrap">
     <h2 class="sec pcd-h">It works like a conversation.</h2>
     <div class="pcds" id="pcds">
       <article class="pcd">
         <div class="pcd-t"><span class="n">01</span><h3>It reads the room</h3><p>It notes the furniture, the doors and the windows before it draws anything.</p></div>
         <div class="talk">
           <p class="you pic"><img src="static/examples/apartment/before.jpg" alt="The living room as it was" loading="lazy">This is my living room.</p>
-          <p class="us">I see a checked sofa, a marble table, a tall window and a dark floor. What should change?</p>
+          <p class="us">I see a checked sofa, a marble table, a tall window and a dark floor. How much should change?</p>
         </div>
       </article>
       <article class="pcd">
         <div class="pcd-t"><span class="n">02</span><h3>You say what stays</h3><p>Keep what you love. Doors, windows and the view never move.</p></div>
         <div class="talk">
-          <p class="you">Keep the ceiling and the floor. Change the main wall, the sofa and the light.</p>
-          <p class="us">Noted. The ceiling and the floor stay as they are.</p>
+          <p class="you">Minor changes. Keep the ceiling and the floor.</p>
+          <p class="us">Noted. A new main wall, sofa and light, and no building work.</p>
         </div>
       </article>
       <article class="pcd">
-        <div class="pcd-t"><span class="n">03</span><h3>You pick a look</h3><p>Choose a look, and up to three materials you like.</p></div>
+        <div class="pcd-t"><span class="n">03</span><h3>You pick a look</h3><p>Choose from photographs, or leave it to us.</p></div>
         <div class="talk">
-          <p class="us">Which look, and which materials?</p>
-          <p class="you">Contemporary modern, with travertine and walnut.</p>
+          <p class="us">Which look do you like?</p>
+          <p class="you">Contemporary modern.</p>
         </div>
       </article>
       <article class="pcd">
         <div class="pcd-t"><span class="n">04</span><h3>It redraws the whole photograph</h3><p>Each design is checked against your photo, and redrawn if a door moved.</p></div>
         <div class="talk">
           <p class="us pic"><img src="static/examples/apartment/contemporary-modern.jpg" alt="The same living room in the Contemporary modern look" loading="lazy">Here it is. Same room, new wall, sofa and light.</p>
-          <p class="you">I love the wall.</p>
+          <p class="you">I love the wall. Now show me walnut woodwork.</p>
         </div>
       </article>
       <article class="pcd">
@@ -2133,37 +2139,6 @@
   }
 
   /* ---- what goes where ---- */
-  /* The looks on the first page: five colour cards and one picture. A tap
-     changes the picture; the button takes that look to the studio. */
-  var lkNow = null;
-  function lkShow(id) {
-    var s = STYLES.filter(function (x) { return x.id === id; })[0]; if (!s || lkNow === s) return;
-    lkNow = s;
-    var img = $('lkPic').querySelector('[data-pic="' + id + '"]');
-    if (!img) {
-      img = document.createElement('img'); img.setAttribute('data-pic', id);
-      img.alt = 'A living room in the ' + s.name + ' look'; $('lkPic').appendChild(img);
-      img.onload = function () { if (lkNow === s) lkFront(img); }; img.src = s.photos[0];
-    } else { lkFront(img); }
-    Array.prototype.forEach.call($('lkCards').children, function (b) {
-      var on = b.getAttribute('data-pick') === id;
-      b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on));
-    });
-    $('lkSay').innerHTML = '<b>' + s.name + '</b><p>' + s.names.join(' · ') + '</p><small>' + s.made + '</small>';
-  }
-  function lkFront(img) {
-    Array.prototype.forEach.call($('lkPic').children, function (x) { x.classList.toggle('on', x === img); });
-  }
-  $('lkCards').innerHTML = STYLES.map(function (s) {
-    return '<button type="button" class="lk" data-pick="' + s.id + '"><span class="lk-pal">' +
-      s.colours.map(function (c) { return '<i style="background:' + c + '"></i>'; }).join('') +
-      '</span><span>' + s.name + '</span></button>';
-  }).join('');
-  $('lkCards').onclick = function (e) {
-    var b = e.target.closest('[data-pick]'); if (b) lkShow(b.getAttribute('data-pick'));
-  };
-  lkShow(STYLES[1].id);
-
   /* ---- pricing: monthly / yearly, and getting in touch ---- */
   (function () {
     var yearly = false;
@@ -3012,12 +2987,12 @@
     ]).then(function (results) {
       var chats = (results[0].conversations || []).map(function (c) {
         return { kind: 'chat', id: c.id, title: c.title || 'Untitled',
-                sub: [c.room, c.style].filter(Boolean).join(' · '),
+                sub: [c.room, c.style].filter(function (x) { return x && !/^none$/i.test(x); }).join(' · '),
                 date: c.updated_at, thumb: '/api/conversations/' + c.id + '/photo' };
       });
       var designs = (results[1].designs || []).map(function (d) {
         return { kind: 'design', id: d.id, title: d.title || 'Design',
-                sub: [d.room, d.style].filter(Boolean).join(' · '),
+                sub: [d.room, d.style].filter(function (x) { return x && !/^none$/i.test(x); }).join(' · '),
                 date: d.created_at, thumb: d.url };
       });
       var items = chats.concat(designs).sort(function (a, b) {
@@ -3604,7 +3579,7 @@
 
   /* Marking a spot on a design with an actual brush and saying what should
      change there, rather than describing the whole photograph in words —
-     the same shape as ChatGPT's own image markup, a pencil that goes
+     a pencil that goes
      wherever the person drags it rather than a box. The mask this paints
      is the one place in the whole app a mask is the right tool:
      everywhere else it would be a demolition order for whatever the model
@@ -4531,13 +4506,66 @@
     if (c) c.forEach(function (hex, i) { svg.style.setProperty('--c' + (i + 1), hex); });
   }
 
+  /* The first page: scrolling builds the room. How far down the section you
+     are is how far along the building is, both ways. */
+  (function () {
+    var STAGES = [
+      ['shell', 'Start with an empty room.', 'Your walls, doors and windows stay where they are.'],
+      ['wire',  'The electrics go in.', 'A point for every light, before the walls are closed.'],
+      ['ceil',  'The ceiling goes up.', 'A false ceiling, with light hidden in its edge.'],
+      ['floor', 'The floor goes down.', 'New flooring, wall to wall.'],
+      ['wood',  'The woodwork is fitted.', 'Wall panels and shelving, made to measure.'],
+      ['light', 'The lights come on.', 'Warm, layered and easy on the eyes.'],
+      ['furn',  'The furniture arrives.', 'And it looks like somebody lives there.']
+    ];
+    var box = $('buildRoom'), svg, shown = -1, raf = 0;
+    $('buildPic').innerHTML = roomDrawing('An empty room being wired, panelled, lit and furnished');
+    svg = $('buildPic').firstChild;
+    $('buildDots').innerHTML = STAGES.map(function () { return '<i></i>'; }).join('');
+    function paintAt(t) {          // t: 0 to 1 along the section
+      var x = t * (STAGES.length + .6) + .55, parts = {};
+      STAGES.forEach(function (st, i) { parts[st[0]] = Math.max(0, Math.min(1, (x - i) * 1.35)); });
+      parts.wire *= 1 - parts.light;           // the cables end up inside the walls
+      roomBuild(svg, parts, x > STAGES.length + .1 ? 'contemporary-modern' : '');
+      var k = Math.min(STAGES.length - 1, Math.floor(x));
+      if (k === shown) return;
+      shown = k;
+      $('buildH').textContent = STAGES[k][1]; $('buildP').textContent = STAGES[k][2];
+      Array.prototype.forEach.call($('buildDots').children, function (d, i) { d.classList.toggle('on', i <= k); });
+    }
+    function go() {
+      raf = 0;
+      var r = box.getBoundingClientRect(), run = r.height - window.innerHeight;
+      if (!r.height || r.top > window.innerHeight || r.bottom < 0) return;
+      paintAt(run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 1);
+    }
+    function ask() { if (!raf) raf = requestAnimationFrame(go); }
+    paintAt(0);
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paintAt(1); return; }
+    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('resize', ask);
+  })();
+
+  /* How it works: the same room twice, showing what each choice covers. It
+     draws itself when it comes into view. */
+  Array.prototype.forEach.call($('mm').children, function (card) {
+    card.insertAdjacentHTML('afterbegin', roomDrawing(card.querySelector('h3').textContent));
+    var svg = card.firstChild; svg.classList.add('ease');
+    function build() { roomBuild(svg, roomParts(card.getAttribute('data-depth') === 'renovate'), 'contemporary-modern'); }
+    roomBuild(svg, { shell: 1 }, '');
+    if (!window.IntersectionObserver) { build(); return; }
+    new IntersectionObserver(function (es, o) {
+      if (es[0].isIntersecting) { o.disconnect(); setTimeout(build, 250); }
+    }, { threshold: .5 }).observe(card);
+  });
+
   /* The panel beside the questions: the same drawn room, showing what the
      answers so far would touch. */
   function roomParts(major) {
     return major ? { shell: 1, ceil: 1, floor: 1, wood: 1, light: 1, furn: 1 } : { shell: 1, wood: 1, light: 1, furn: 1 };
   }
   function studioRoom() {
-    var pane = $('paneEmpty'), svg = pane.querySelector('svg.rm.ease'), cur = wizStep();
+    var pane = $('paneEmpty'), svg = pane.querySelector('.rm-say') && pane.querySelector('svg'), cur = wizStep();
     if (!svg) {
       pane.innerHTML = roomDrawing('A room being put together from your answers') + '<p class="rm-say"></p>';
       svg = pane.querySelector('svg'); svg.classList.add('ease');
@@ -4761,13 +4789,6 @@
     drawMats();
   });
   drawMats();
-
-  /* "Use this look" on the first page takes that look to the studio. */
-  $('lkGo').addEventListener('click', function () {
-    var l = lkNow; if (!l) return;
-    setLook(l);
-    wizSave();
-  });
 
   /* ------------------------------------------------------------------
      Question cards: which room, how much, what look, then the photo. One at

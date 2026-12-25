@@ -133,7 +133,7 @@ def test_the_first_page_says_what_a_chat_app_leaves_to_you():
     from pathlib import Path
     text = (Path(__file__).resolve().parent.parent / 'static' / 'showcase.html').read_text()
     home = text[text.index('id="v-home"'):text.index('id="v-studio"')]
-    for part in ('ChatGPT', 'The brief', 'Your room', 'The cost', 'Getting it built', 'Contact us'):
+    for part in ('AI chat tools', 'Room design apps', 'The brief', 'Your room', 'The cost', 'Getting it built', 'Contact us'):
         assert part in home, part
 
 
