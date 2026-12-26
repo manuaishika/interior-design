@@ -126,3 +126,8 @@ def test_the_studio_has_its_own_drawing_with_a_room_for_every_answer():
         assert re.search(rf"'?{room}'?: \[", house), room
     assert "houseDrawing(" in between("function studioRoom(", "function working(")
     assert "roomDrawing(" not in between("function studioRoom(", "/* One button.")
+
+
+def test_the_room_on_the_first_page_never_unbuilds():
+    paint = between("function paintAt(t)", "function go()")
+    assert "if (t <= far) return;" in paint
