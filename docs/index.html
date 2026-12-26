@@ -1084,18 +1084,22 @@
   .rm.marked .planes, .rm.marked .tag { opacity: 0; transition: opacity .9s .5s; }
   .rm.marked .tag { transition-delay: 1.3s; }
   .rm.marked.built .planes, .rm.marked.built .tag { opacity: 1; }
-  .rm.marked .plank { fill: none; stroke: #141414; stroke-opacity: .28; }
+  .rm.marked { --w1: #6E665C; --w2: #35312D; --k1: #7B746A; --k2: #45413C; --o1: #7A6A5A; --o2: #3E362F; --edge: rgba(245,245,245,.32); }
+  :root[data-theme="light"] .rm.marked { --w1: #F3EFE8; --w2: #DCD5CA; --k1: #FBF9F5; --k2: #ECE7DF; --o1: #D9CBB8; --o2: #C2B19B; --edge: rgba(20,20,20,.4); }
+  .wl1, .wr1 { stop-color: var(--w1); } .wl2, .wr2 { stop-color: var(--w2); }
+  .cl1 { stop-color: var(--k1); } .cl2 { stop-color: var(--k2); } .fl1 { stop-color: var(--o1); } .fl2 { stop-color: var(--o2); }
+  .rm.marked .g { opacity: calc(var(--p) * .55); }
+  .rm.marked:not(.major) ellipse.g { clip-path: polygon(0 100px, 880px 100px, 880px 560px, 0 560px); clip-path: view-box polygon(0 25.3%, 100% 25.3%, 100% 100%, 0 100%); }
+  .rm.marked .plank { fill: none; stroke: var(--edge); stroke-opacity: .5; }
+  .rm.marked .pane-glass { fill: #171B20; } .rm.marked .leaf { fill: #4B4038; }
   .rm.marked.major .floor { display: none; }
-  .rm.marked.major.built .shell .l, .rm.marked.major.built .ceil .l, .rm.marked.major.built .furn .l { stroke: #141414; }
-  .tag text { font-size: 24px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
-  .tag path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
-  .tag.both rect { fill: #F5F5F5; stroke: #141414; } .tag.both text { fill: #141414; }
-  .tag.both path { stroke: #F5F5F5; }
-  .tag.only rect { fill: #FFC24D; } .tag.only text { fill: #141414; } .tag.only path { stroke: #FFC24D; }
-  .tag.stays rect { fill: none; stroke: currentColor; stroke-opacity: .6; stroke-dasharray: 6 6; }
-  .tag.stays text { fill: currentColor; } .tag.stays path { stroke: currentColor; stroke-opacity: .6; stroke-dasharray: 6 6; }
-  .tag .edge { stroke: #141414 !important; stroke-width: 7; } .tag.stays .edge { display: none; }
-  @media (max-width: 760px) { .tag text { font-size: 32px; } .tag path { stroke-width: 4; } .tag .edge { stroke-width: 9; } }
+  .rm.marked.major.built .shell .l, .rm.marked.major.built .ceil .l { stroke: var(--edge); }
+  .tag text { font-size: 23px; font-weight: 500; text-anchor: middle; dominant-baseline: central; fill: currentColor; }
+  .tag path { fill: none; stroke: currentColor; stroke-width: 1.5; }
+  .tag circle { fill: #FFFFFF; stroke: #141414; stroke-width: 1.5; }
+  .tag.quiet text { fill: var(--muted); font-weight: 400; } .tag.quiet path { stroke: var(--muted); stroke-dasharray: 3 5; }
+  .tag.quiet circle { fill: var(--raise); stroke: var(--muted); }
+  @media (max-width: 760px) { .tag text { font-size: 32px; } .tag path { stroke-width: 2.5; } .tag circle { r: 8px; stroke-width: 2.5; } }
   .rm.ease .l, .rm.ease .th { transition: stroke-dashoffset 1.1s ease, opacity .3s, fill .6s, fill-opacity .9s .25s, stroke .6s; }
   .rm.ease .g { transition: opacity .9s .5s; }
 
@@ -4606,41 +4610,33 @@
       window.addEventListener(n, function (e) { touching = e.touches.length > 0; rest(); }, { passive: true }); });
   })();
 
-  /* What tells the two rooms apart: major paints every surface new, and both
-     carry labels with arrows. Yellow is what only major changes. */
+  /* What tells the two rooms apart: major finishes every surface, with soft
+     light falling from the ceiling, and thin lines name what changes. */
   function markRoom(svg, major) {
-    var planks = '', i;
+    var planks = '', i, id = 'mk' + (++rmCount);
     for (i = 230; i < 680; i += 30) planks += 'M' + i + ' 380L' + Math.round(i + (i - 440) * 2.24) + ' 560';
+    function fade(n, x1, y1, x2, y2) {
+      return '<linearGradient id="' + id + n + '" gradientUnits="userSpaceOnUse" x1="' + x1 + '" y1="' + y1 + '" x2="' + x2 + '" y2="' + y2 + '">' +
+        '<stop offset="0" class="' + n + '1"/><stop offset="1" class="' + n + '2"/></linearGradient>';
+    }
+    function P(n, d) { return '<path fill="url(#' + id + n + ')" d="' + d + '"/>'; }
     if (major) {
       svg.classList.add('major');
+      svg.querySelector('defs').insertAdjacentHTML('beforeend', fade('wl', 200, 140, 0, 420) + fade('wr', 680, 140, 880, 420) + fade('cl', 440, 100, 440, 0) + fade('fl', 440, 380, 440, 560));
       svg.querySelector('defs').insertAdjacentHTML('afterend', '<g class="planes">' +
-        '<path fill="#EFE6D6" d="M200 100H680L865 0H15Z"/><path fill="#C9A98A" d="M200 100V380L0 447V0H15ZM680 100V380L880 447V0H865Z"/>' +
-        '<path fill="#D9C2A6" d="M200 100H680V380H200Z"/><path fill="#B9854F" d="M200 380H680L880 447V560H0V447Z"/>' +
-        '<path fill="#1B2430" d="M60 103L160 137V358L60 404Z"/><path fill="#7A5C46" d="M730 411V145L800 125V455Z"/>' +
-        '<path class="plank" d="' + planks + 'M170 390H710M95 415H785M0 455H880M0 505H880"/></g>');
+        P('cl', 'M200 100H680L865 0H15Z') + P('wl', 'M200 100V380L0 447V0H15Z') + P('wr', 'M680 100V380L880 447V0H865Z') +
+        P('wl', 'M200 100H680V380H200Z') + P('fl', 'M200 380H680L880 447V560H0V447Z') +
+        '<path class="pane-glass" d="M60 103L160 137V358L60 404Z"/><path class="leaf" d="M730 411V145L800 125V455Z"/>' +
+        '<path class="plank" d="' + planks + '"/></g>');
     }
-    function tag(kind, words, x, y, arrow) {
-      return '<g class="tag ' + kind + '"><path class="edge" d="' + arrow + '"/><path d="' + arrow + '"/><text x="' + x + '" y="' + y + '">' + words + '</text></g>';
+    function tag(words, x, y, to, quiet) {   // a word, a thin line, a dot on the thing itself
+      return '<g class="tag' + (quiet ? ' quiet' : '') + '"><path d="M' + x + ' ' + (y < 0 ? y + 24 : y - 24) + 'V' + to + '"/><circle cx="' + x + '" cy="' + to + '" r="5"/>' +
+        '<text x="' + x + '" y="' + y + '">' + words + '</text></g>';
     }
     svg.setAttribute('viewBox', '0 -84 880 728');
-    svg.insertAdjacentHTML('beforeend',
-      (major ? tag('only', 'New walls', 104, -44, 'M104 -18V84M94 70L104 84L114 70') : '') +
-      tag(major ? 'only' : 'stays', major ? 'New ceiling' : 'Ceiling stays', 440, -44, 'M440 -18V44M430 30L440 44L450 30') +
-      tag('both', 'New woodwork', 738, -44, 'M738 -18V20L652 128M653 111L652 128L668 122') +
-      tag('both', 'New furniture', 172, 606, 'M172 580V545L262 412M246 418L262 412L264 429') +
-      tag(major ? 'only' : 'stays', major ? 'New floor' : 'Floor stays', 640, 606, 'M640 580V528M630 542L640 528L650 542'));
-    // A pill behind each label, measured from the words so it fits any font.
-    function pills() {
-      Array.prototype.forEach.call(svg.querySelectorAll('.tag text'), function (t) {
-        var b = t.getBBox(); if (!b.width) return;
-        var box = t.previousSibling.nodeName === 'rect' ? t.previousSibling : document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-        [['x', b.x - 16], ['y', b.y - 7], ['width', b.width + 32], ['height', b.height + 14], ['rx', b.height / 2 + 7]]
-          .forEach(function (a) { box.setAttribute(a[0], a[1]); });
-        t.parentNode.insertBefore(box, t);
-      });
-    }
-    svg.pills = pills;
-    window.addEventListener('resize', pills);
+    svg.insertAdjacentHTML('beforeend', major
+      ? tag('New walls', 90, -46, 78) + tag('New ceiling', 330, -46, 52) + tag('New floor', 110, 604, 522)
+      : tag('Ceiling stays', 330, -46, 52, true) + tag('New woodwork', 640, -46, 126) + tag('Floor stays', 110, 604, 522, true) + tag('New furniture', 652, 604, 470));
   }
 
   /* How it works: the same room twice, showing what each choice covers. It
@@ -4650,7 +4646,7 @@
     var svg = card.firstChild, major = card.getAttribute('data-depth') === 'renovate';
     svg.classList.add('ease', 'marked');
     markRoom(svg, major);
-    function build() { svg.pills(); roomBuild(svg, roomParts(major), 'contemporary-modern'); svg.classList.add('built'); }
+    function build() { roomBuild(svg, roomParts(major), 'contemporary-modern'); svg.classList.add('built'); }
     roomBuild(svg, { shell: 1 }, '');
     if (!window.IntersectionObserver) { build(); return; }
     new IntersectionObserver(function (es, o) {

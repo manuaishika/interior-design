@@ -134,7 +134,7 @@ def test_the_room_on_the_first_page_plays_both_ways_and_faster_once_seen():
     assert "classList.add('seen')" in between("function shorten()", "function rest()")
 
 
-def test_minor_and_major_pictures_are_labelled_with_arrows():
-    marks = between("function markRoom(", "function pills()")
+def test_minor_and_major_pictures_say_what_changes():
+    marks = between("function markRoom(", "function build()")
     for words in ("Ceiling stays", "Floor stays", "New ceiling", "New floor", "New walls", "New woodwork", "New furniture"):
         assert words in marks
