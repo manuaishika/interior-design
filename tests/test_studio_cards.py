@@ -111,7 +111,7 @@ def test_home_builds_a_room_as_you_scroll_and_names_no_other_product():
     assert 'id="buildRoom"' in HOME and "Pick a look" not in HOME
     for name in ("ChatGPT", "Gemini", "Midjourney"):
         assert name not in SOURCE
-    assert "prefers-reduced-motion: reduce) { .build { height: auto; }" in SOURCE
+    assert "prefers-reduced-motion: reduce) { .build, .build.seen { height: auto; }" in SOURCE
 
 
 def test_how_it_works_explains_minor_and_major():
@@ -128,6 +128,7 @@ def test_the_studio_has_its_own_drawing_with_a_room_for_every_answer():
     assert "roomDrawing(" not in between("function studioRoom(", "/* One button.")
 
 
-def test_the_room_on_the_first_page_never_unbuilds():
-    paint = between("function paintAt(t)", "function go()")
-    assert "if (t <= far) return;" in paint
+def test_the_room_on_the_first_page_plays_both_ways_and_faster_once_seen():
+    assert "far" not in between("function paintAt(t)", "function go()").split("roomBuild")[0]
+    assert ".build { height: 460vh;" in SOURCE and ".build.seen { height: 203vh; }" in SOURCE
+    assert "classList.add('seen')" in between("function shorten()", "function rest()")

@@ -1195,7 +1195,8 @@
 
   /* ---------- the room that builds itself as you scroll ----------
      The stage stays put while the section scrolls behind it. */
-  .build { height: 340vh; border-top: 1px solid var(--line); margin-top: 3.4rem; }
+  .build { height: 460vh; border-top: 1px solid var(--line); margin-top: 3.4rem; }
+  .build.seen { height: 203vh; }   /* the scroll inside it, 360vh, divided by 3.5 */
   .build-in { position: sticky; top: var(--hdr); height: calc(100svh - var(--hdr)); display: grid; align-items: center;
     grid-template-columns: minmax(0, 24rem) minmax(0, 1fr); gap: clamp(1.5rem, 4vw, 4rem); max-width: 1440px; margin: 0 auto;
     padding: 0 clamp(1.1rem, 4vw, 3rem); }
@@ -1206,13 +1207,14 @@
   .build-dots i.on { background: var(--ink); }
   .build-pic .rm { max-height: calc(100svh - var(--hdr) - 2rem); }
   @media (max-width: 780px) {
-    .build { height: 300vh; margin-top: 2rem; }
+    .build { height: 400vh; margin-top: 2rem; }
+    .build.seen { height: 186vh; }
     .build-in { grid-template-columns: minmax(0, 1fr); align-content: center; gap: 1.2rem; }
     .build-pic { order: -1; margin: 0 -1.1rem; }
     .build-say h2 { min-height: 0; }
     .build-say h2 + p { margin: .5rem 0 1rem; min-height: 3em; }
   }
-  @media (prefers-reduced-motion: reduce) { .build { height: auto; } .build-in { position: static; height: auto; padding-top: 2rem; padding-bottom: 2rem; } }
+  @media (prefers-reduced-motion: reduce) { .build, .build.seen { height: auto; } .build-in { position: static; height: auto; padding-top: 2rem; padding-bottom: 2rem; } }
 
   /* ---------- minor or major, drawn ---------- */
   .mm { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.4rem; margin: 1.6rem 0 3.4rem; }
@@ -4527,8 +4529,8 @@
   }
 
   /* The first page: scrolling builds the room. How far down the section you
-     are is how far along the building is. It only ever goes forward: scrolling
-     back up finds the room as finished as you left it. */
+     are is how far along the building is, both ways. Once it has been seen to
+     the end the section gets shorter, so going back runs 3.5 times faster. */
   (function () {
     var STAGES = [
       ['shell', 'Start with an empty room.', 'Your walls, doors and windows stay where they are.'],
@@ -4539,13 +4541,11 @@
       ['light', 'The lights come on.', 'Warm, layered and easy on the eyes.'],
       ['furn',  'The furniture arrives.', 'And it looks like somebody lives there.']
     ];
-    var box = $('buildRoom'), svg, shown = -1, raf = 0, far = -1;
+    var box = $('buildRoom'), svg, shown = -1, raf = 0, at = 0, seen = false, touching = false, idle = 0;
     $('buildPic').innerHTML = roomDrawing('An empty room being wired, panelled, lit and furnished');
     svg = $('buildPic').firstChild;
     $('buildDots').innerHTML = STAGES.map(function () { return '<i></i>'; }).join('');
     function paintAt(t) {          // t: 0 to 1 along the section
-      if (t <= far) return;
-      far = t;
       var x = t * (STAGES.length + .6) + .55, parts = {};
       STAGES.forEach(function (st, i) { parts[st[0]] = Math.max(0, Math.min(1, (x - i) * 1.35)); });
       parts.wire *= 1 - parts.light;           // the cables end up inside the walls
@@ -4560,13 +4560,33 @@
       raf = 0;
       var r = box.getBoundingClientRect(), run = r.height - window.innerHeight;
       if (!r.height || r.top > window.innerHeight || r.bottom < 0) return;
-      paintAt(run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 1);
+      at = run > 0 ? Math.max(0, Math.min(1, -r.top / run)) : 1;
+      if (at > .9 && !seen) { seen = true; rest(); }
+      paintAt(at);
     }
+    /* Only while the page is at rest, and moving the page by the same amount,
+       so nothing on the screen shifts when the section gets shorter. */
+    function shorten() {
+      if (!seen || touching || box.classList.contains('seen')) return;
+      var r = box.getBoundingClientRect(), run = r.height - window.innerHeight, root = document.documentElement;
+      if (!r.height || run <= 0) return;
+      var t = -r.top / run;
+      root.style.overflowAnchor = 'none';      // or the browser would correct it a second time
+      box.classList.add('seen');
+      var n = box.getBoundingClientRect(), left = n.height - window.innerHeight;
+      var want = t <= 0 ? r.top : t >= 1 ? r.bottom - n.height : -t * left;
+      window.scrollBy({ top: n.top - want, behavior: 'instant' });
+      setTimeout(function () { root.style.overflowAnchor = ''; }, 200);
+    }
+    function rest() { clearTimeout(idle); if (seen) idle = setTimeout(shorten, 140); }
     function ask() { if (!raf) raf = requestAnimationFrame(go); }
     paintAt(0);
     if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) { paintAt(1); return; }
-    window.addEventListener('scroll', ask, { passive: true });
+    window.addEventListener('scroll', function () { ask(); rest(); }, { passive: true });
     window.addEventListener('resize', ask);
+    window.addEventListener('touchstart', function () { touching = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(function (n) {
+      window.addEventListener(n, function (e) { touching = e.touches.length > 0; rest(); }, { passive: true }); });
   })();
 
   /* How it works: the same room twice, showing what each choice covers. It
