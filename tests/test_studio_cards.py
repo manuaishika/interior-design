@@ -138,3 +138,7 @@ def test_minor_and_major_pictures_say_what_changes():
     marks = between("function markRoom(", "function build()")
     for words in ("Ceiling stays", "Floor stays", "New ceiling", "New floor", "New walls", "New woodwork", "New furniture"):
         assert words in marks
+
+
+def test_the_minor_room_never_shows_ceiling_light():
+    assert ".rm.marked:not(.major) .cove," in SOURCE

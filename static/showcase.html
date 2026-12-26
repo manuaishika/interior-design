@@ -1089,7 +1089,8 @@
   .wl1, .wr1 { stop-color: var(--w1); } .wl2, .wr2 { stop-color: var(--w2); }
   .cl1 { stop-color: var(--k1); } .cl2 { stop-color: var(--k2); } .fl1 { stop-color: var(--o1); } .fl2 { stop-color: var(--o2); }
   .rm.marked .g { opacity: calc(var(--p) * .55); }
-  .rm.marked:not(.major) ellipse.g { clip-path: polygon(0 100px, 880px 100px, 880px 560px, 0 560px); clip-path: view-box polygon(0 25.3%, 100% 25.3%, 100% 100%, 0 100%); }
+  /* minor has no new ceiling: no light hidden in it, no lamp glow across it */
+  .rm.marked:not(.major) .cove, .rm.marked:not(.major) .cove + ellipse { display: none; }
   .rm.marked .plank { fill: none; stroke: var(--edge); stroke-opacity: .5; }
   .rm.marked .pane-glass { fill: #171B20; } .rm.marked .leaf { fill: #4B4038; }
   .rm.marked.major .floor { display: none; }
