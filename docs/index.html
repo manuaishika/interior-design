@@ -1080,6 +1080,22 @@
   .rm.tinted .wood .l, .rm.tinted .furn .l, .rm.tinted .top .l { stroke: #141414; }
   .rm.tinted .furn .q:first-child { stroke: currentColor; }
   .build .rm .l { transition: fill .7s, stroke .7s; }
+  /* How it works: labels, and every surface painted in the major room (markRoom) */
+  .rm.marked .planes, .rm.marked .tag { opacity: 0; transition: opacity .9s .5s; }
+  .rm.marked .tag { transition-delay: 1.3s; }
+  .rm.marked.built .planes, .rm.marked.built .tag { opacity: 1; }
+  .rm.marked .plank { fill: none; stroke: #141414; stroke-opacity: .28; }
+  .rm.marked.major .floor { display: none; }
+  .rm.marked.major.built .shell .l, .rm.marked.major.built .ceil .l, .rm.marked.major.built .furn .l { stroke: #141414; }
+  .tag text { font-size: 24px; font-weight: 600; text-anchor: middle; dominant-baseline: central; }
+  .tag path { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+  .tag.both rect { fill: #F5F5F5; stroke: #141414; } .tag.both text { fill: #141414; }
+  .tag.both path { stroke: #F5F5F5; }
+  .tag.only rect { fill: #FFC24D; } .tag.only text { fill: #141414; } .tag.only path { stroke: #FFC24D; }
+  .tag.stays rect { fill: none; stroke: currentColor; stroke-opacity: .6; stroke-dasharray: 6 6; }
+  .tag.stays text { fill: currentColor; } .tag.stays path { stroke: currentColor; stroke-opacity: .6; stroke-dasharray: 6 6; }
+  .tag .edge { stroke: #141414 !important; stroke-width: 7; } .tag.stays .edge { display: none; }
+  @media (max-width: 760px) { .tag text { font-size: 32px; } .tag path { stroke-width: 4; } .tag .edge { stroke-width: 9; } }
   .rm.ease .l, .rm.ease .th { transition: stroke-dashoffset 1.1s ease, opacity .3s, fill .6s, fill-opacity .9s .25s, stroke .6s; }
   .rm.ease .g { transition: opacity .9s .5s; }
 
@@ -4590,12 +4606,51 @@
       window.addEventListener(n, function (e) { touching = e.touches.length > 0; rest(); }, { passive: true }); });
   })();
 
+  /* What tells the two rooms apart: major paints every surface new, and both
+     carry labels with arrows. Yellow is what only major changes. */
+  function markRoom(svg, major) {
+    var planks = '', i;
+    for (i = 230; i < 680; i += 30) planks += 'M' + i + ' 380L' + Math.round(i + (i - 440) * 2.24) + ' 560';
+    if (major) {
+      svg.classList.add('major');
+      svg.querySelector('defs').insertAdjacentHTML('afterend', '<g class="planes">' +
+        '<path fill="#EFE6D6" d="M200 100H680L865 0H15Z"/><path fill="#C9A98A" d="M200 100V380L0 447V0H15ZM680 100V380L880 447V0H865Z"/>' +
+        '<path fill="#D9C2A6" d="M200 100H680V380H200Z"/><path fill="#B9854F" d="M200 380H680L880 447V560H0V447Z"/>' +
+        '<path fill="#1B2430" d="M60 103L160 137V358L60 404Z"/><path fill="#7A5C46" d="M730 411V145L800 125V455Z"/>' +
+        '<path class="plank" d="' + planks + 'M170 390H710M95 415H785M0 455H880M0 505H880"/></g>');
+    }
+    function tag(kind, words, x, y, arrow) {
+      return '<g class="tag ' + kind + '"><path class="edge" d="' + arrow + '"/><path d="' + arrow + '"/><text x="' + x + '" y="' + y + '">' + words + '</text></g>';
+    }
+    svg.setAttribute('viewBox', '0 -84 880 728');
+    svg.insertAdjacentHTML('beforeend',
+      (major ? tag('only', 'New walls', 104, -44, 'M104 -18V84M94 70L104 84L114 70') : '') +
+      tag(major ? 'only' : 'stays', major ? 'New ceiling' : 'Ceiling stays', 440, -44, 'M440 -18V44M430 30L440 44L450 30') +
+      tag('both', 'New woodwork', 738, -44, 'M738 -18V20L652 128M653 111L652 128L668 122') +
+      tag('both', 'New furniture', 172, 606, 'M172 580V545L262 412M246 418L262 412L264 429') +
+      tag(major ? 'only' : 'stays', major ? 'New floor' : 'Floor stays', 640, 606, 'M640 580V528M630 542L640 528L650 542'));
+    // A pill behind each label, measured from the words so it fits any font.
+    function pills() {
+      Array.prototype.forEach.call(svg.querySelectorAll('.tag text'), function (t) {
+        var b = t.getBBox(); if (!b.width) return;
+        var box = t.previousSibling.nodeName === 'rect' ? t.previousSibling : document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        [['x', b.x - 16], ['y', b.y - 7], ['width', b.width + 32], ['height', b.height + 14], ['rx', b.height / 2 + 7]]
+          .forEach(function (a) { box.setAttribute(a[0], a[1]); });
+        t.parentNode.insertBefore(box, t);
+      });
+    }
+    svg.pills = pills;
+    window.addEventListener('resize', pills);
+  }
+
   /* How it works: the same room twice, showing what each choice covers. It
      draws itself when it comes into view. */
   Array.prototype.forEach.call($('mm').children, function (card) {
     card.insertAdjacentHTML('afterbegin', roomDrawing(card.querySelector('h3').textContent));
-    var svg = card.firstChild; svg.classList.add('ease');
-    function build() { roomBuild(svg, roomParts(card.getAttribute('data-depth') === 'renovate'), 'contemporary-modern'); }
+    var svg = card.firstChild, major = card.getAttribute('data-depth') === 'renovate';
+    svg.classList.add('ease', 'marked');
+    markRoom(svg, major);
+    function build() { svg.pills(); roomBuild(svg, roomParts(major), 'contemporary-modern'); svg.classList.add('built'); }
     roomBuild(svg, { shell: 1 }, '');
     if (!window.IntersectionObserver) { build(); return; }
     new IntersectionObserver(function (es, o) {
