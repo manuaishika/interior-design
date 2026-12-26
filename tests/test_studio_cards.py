@@ -117,3 +117,12 @@ def test_home_builds_a_room_as_you_scroll_and_names_no_other_product():
 def test_how_it_works_explains_minor_and_major():
     how = SOURCE[SOURCE.index('id="v-how"'):SOURCE.index('id="v-pricing"')]
     assert 'data-depth="restyle"' in how and 'data-depth="renovate"' in how
+
+
+def test_the_studio_has_its_own_drawing_with_a_room_for_every_answer():
+    house = between("var HOUSE = {", "};")
+    ids = set(re.findall(r"id: '([a-z-]+)'", between("var ROOM_TYPES = [", "];")))
+    for room in ids - {"other", "open-plan"}:   # those two light the whole house, or two rooms
+        assert re.search(rf"'?{room}'?: \[", house), room
+    assert "houseDrawing(" in between("function studioRoom(", "function working(")
+    assert "roomDrawing(" not in between("function studioRoom(", "/* One button.")

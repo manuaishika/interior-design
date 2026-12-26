@@ -300,11 +300,10 @@
   .panel-body.has-run:not(.asking) .controls { display: none; }
   .panel-body.has-run { overflow-anchor: none; }
   .panel-body { scroll-margin-top: 4.6rem; }
-  .pane .rm { color: #F5F5F5; --rm: var(--dark); }
   #v-studio .pane-tab .empty { width: min(100%, 780px); max-width: none; }
   .working { width: 100%; }
   #v-studio .working p { margin: 0; }
-  .working .rm { max-width: 780px; }
+  .working .house { max-width: 780px; max-height: max(230px, calc(100svh - 25rem)); }
   #v-studio .pane-tab .rm-say { margin: .9rem auto 0; max-width: 46ch; min-height: 3em; font-size: .92rem; line-height: 1.5; color: #B5B5B5; text-align: center; }
   @media (min-width: 860px) {
     .panel-body { grid-template-columns: minmax(400px, 34rem) minmax(0, 1fr); }
@@ -335,7 +334,7 @@
     .controls.wiz { border-right: 0; }
     .panel-body:not(.has-run) .pane { order: -1; min-height: 0; }
     .panel-body:not(.has-run) .pane-scroll { padding: .8rem 1rem; }
-    .panel-body:not(.has-run) .rm { width: auto; height: 9.5rem; margin: 0 auto; }
+    .panel-body:not(.has-run) .house { width: auto; height: 9.5rem; max-width: 100%; margin: 0 auto; }
     .panel-body:not(.has-run) .rm-say { display: none; }
     .panel-body.asking .pane { display: none; }
     .controls.wiz .step.cur { flex: none; height: 27rem; }
@@ -343,7 +342,7 @@
   @media (max-width: 760px) {
     .controls.wiz { padding: 1rem .9rem .9rem; }
     .panel-body { scroll-margin-top: 6rem; }
-    .panel-body:not(.has-run) .rm { height: 8.5rem; }
+    .panel-body:not(.has-run) .house { height: 8.5rem; }
     .controls.wiz .step.cur { height: clamp(15rem, calc(100svh - 33rem), 27rem); }
     .controls .q { font-size: 1.3rem; }
     .controls .qhint { font-size: .88rem; margin-bottom: .8rem; }
@@ -1041,6 +1040,27 @@
     .mark-btns button { padding: .65rem .4rem; font-size: .88rem; }
     .shots figure { scroll-margin-top: 4rem; }
   }
+
+  /* ---------- the cutaway house in the studio (see houseDrawing) ---------- */
+  .house { display: block; width: 100%; height: auto; overflow: hidden; color: #F5F5F5; }
+  .house .hz { transform-origin: 0 0; transition: transform 1.3s cubic-bezier(.45, 0, .2, 1); }
+  .house .l { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke;
+    transition: fill .7s, stroke .7s; }
+  @media (max-width: 760px) { .house .l, .house .roof { stroke-width: 1; } }
+  .house .q { stroke-opacity: .45; }
+  .house .roof { stroke-width: 2; }
+  .house .hr { opacity: .3; transition: opacity .7s; }
+  .house .hr.lit { opacity: .8; } .house .hr.on { opacity: 1; }
+  .house .warm { fill: #FFC979; opacity: 0; transition: opacity .8s; }
+  .house .hr.on .warm { opacity: .26; } .house .hr.lit .warm { opacity: .2; }
+  .house .hr.on .bulb, .house .hr.lit .bulb { fill: #FFE3B5; }
+  .house .slab { fill: #FFC979; opacity: 0; transition: opacity .7s, fill .7s; }
+  .house.major .hr.on .slab { opacity: .95; }
+  .house.tinted .hr.on .f1 { fill: var(--c1); } .house.tinted .hr.on .f2 { fill: var(--c2); } .house.tinted .hr.on .f3 { fill: var(--c3); }
+  .house.tinted .hr.on .f4 { fill: var(--c4); } .house.tinted .hr.on .f5 { fill: var(--c5); }
+  .house.tinted .hr.on .l { stroke: #141414; }
+  .house.tinted .hr.on .warm { opacity: .14; }
+  .house.tinted.major .hr.on .slab { fill: var(--c4); stroke: #141414; }
 
   /* ---------- the drawn room (see roomDrawing in the script) ---------- */
   .rm { display: block; width: 100%; height: auto; color: var(--ink); --rm: var(--bg); }
@@ -4560,53 +4580,122 @@
     }, { threshold: .5 }).observe(card);
   });
 
-  /* The panel beside the questions: the same drawn room, showing what the
-     answers so far would touch. */
+  // What each choice covers, for the drawing on How it works.
   function roomParts(major) {
     return major ? { shell: 1, ceil: 1, floor: 1, wood: 1, light: 1, furn: 1 } : { shell: 1, wood: 1, light: 1, furn: 1 };
   }
+  /* ------------------------------------------------------------------
+     The studio's own drawing: a house cut open, one room for every room on
+     the list. The room you pick lights up, the view moves into it, major
+     changes light its ceiling and floor too, and the look colours it in.
+     (The first page has its own drawing, roomDrawing; they share nothing.)
+     ------------------------------------------------------------------ */
+  var HOUSE = {   // x, y, width, height of each room in the drawing
+    hallway: [150, 460, 150, 130], stairway: [300, 460, 140, 130], utility: [440, 460, 140, 130], gym: [580, 460, 150, 130],
+    living: [150, 330, 240, 130], kitchen: [390, 330, 170, 130], dining: [560, 330, 170, 130],
+    bedroom: [150, 200, 230, 130], bathroom: [380, 200, 160, 130], nursery: [540, 200, 190, 130], balcony: [730, 200, 110, 130],
+    study: [285, 60, 155, 140], 'studio-flat': [440, 60, 155, 140]
+  };
+  // From the front door up: the order the lights come on in while it draws.
+  var HOUSE_ORDER = ['hallway', 'stairway', 'living', 'kitchen', 'dining', 'utility', 'gym', 'bedroom', 'bathroom', 'nursery', 'balcony', 'study', 'studio-flat'];
+  function houseRooms(id) { return id === 'open-plan' ? ['living', 'kitchen'] : HOUSE[id] ? [id] : []; }
+
+  function houseDrawing(label) {
+    function L(d, c) { return '<path class="' + (c || 'l') + '" d="' + d + '"/>'; }
+    function R(x, y, w, h, c, r) { return '<rect class="l ' + (c || '') + '" x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="' + (r || 0) + '"/>'; }
+    function C(x, y, r, c, ry) { return '<ellipse class="l ' + (c || '') + '" cx="' + x + '" cy="' + y + '" rx="' + r + '" ry="' + (ry || r) + '"/>'; }
+    function pendant(x, y) { return L('M' + x + ' 7V' + y) + L('M' + (x - 11) + ' ' + (y + 10) + 'C' + (x - 11) + ' ' + (y - 3) + ' ' + (x + 11) + ' ' + (y - 3) + ' ' + (x + 11) + ' ' + (y + 10) + 'Z', 'l bulb'); }
+    function slats(x, y, w, h, gap) { var d = ''; for (var k = x + gap; k < x + w; k += gap) d += 'M' + k + ' ' + y + 'v' + h; return R(x, y, w, h, 'f2') + L(d, 'l q'); }
+    // Each room is drawn from its own top left corner; the floor is at 123.
+    var inside = {
+      hallway: R(16, 45, 40, 78, 'f2') + C(48, 86, 2, 'bulb') + R(76, 84, 54, 39, 'f3') + L('M103 84v39') + C(103, 54, 17, 'f4') + pendant(80, 20),
+      stairway: L('M12 123V109H32V95H52V81H72V67H92V53H112V39H130') + L('M12 86L112 16M12 86v23M32 72v23M52 58v23M72 44v23M92 30v23M112 16v23', 'l q') + R(94, 84, 30, 39, 'f2') + R(20, 22, 20, 26, 'f4'),
+      utility: R(12, 72, 42, 51, 'f4', 3) + C(33, 98, 13, 'f1') + R(58, 72, 42, 51, 'f4', 3) + C(79, 98, 13, 'f1') + R(12, 24, 88, 24, 'f2') + L('M41 24v24M70 24v24') + R(108, 40, 22, 83, 'f3'),
+      gym: R(14, 28, 58, 66, 'f4', 2) + L('M20 60L44 34M30 72L62 38', 'l q') + L('M88 118H140M92 118L100 62H112') + R(84, 114, 56, 9, 'f3', 4) + L('M20 112H52M20 104v16M26 104v16M46 104v16M52 104v16') + pendant(110, 18),
+      living: slats(14, 16, 112, 107, 9) + R(38, 34, 62, 36, 'f4', 2) + R(30, 76, 92, 32, 'f3', 9) + R(22, 88, 16, 30, 'f3', 6) + R(114, 88, 16, 30, 'f3', 6) + R(38, 98, 76, 14, 'f3', 3) + R(44, 82, 18, 17, 'f5', 3) + L('M32 118v5M120 118v5') +
+        C(152, 107, 19, 'f2', 4) + L('M143 110v13M161 110v13') + R(182, 16, 46, 107, 'f2') + L('M182 40h46M182 62h46M182 84h46') + R(188, 24, 5, 16, 'f5') + R(195, 27, 6, 13, 'f4') + C(214, 53, 7, 'f5', 8) + R(190, 72, 18, 5, 'f4') + L('M205 84v39', 'l q') + pendant(152, 24),
+      kitchen: R(12, 20, 60, 30, 'f2') + L('M42 20v30') + R(82, 20, 28, 12, 'f5') + L('M96 7v13') + R(12, 76, 104, 47, 'f2') + L('M12 84h104M46 84v39M82 84v39') + L('M30 76v-12h9v5') + R(88, 88, 22, 22, 'f1', 2) + R(126, 26, 34, 97, 'f4', 2) + L('M126 66h34M132 48v10M132 74v14') ,
+      dining: R(30, 30, 38, 30, 'f4', 1) + C(85, 88, 56, 'f2', 6) + L('M78 94v24M92 94v24M66 123h38') + L('M20 66v57M20 94h20v29M150 66v57M150 94h-20v29') + R(17, 62, 6, 34, 'f3', 3) + R(147, 62, 6, 34, 'f3', 3) + R(20, 90, 22, 7, 'f3', 3) + R(128, 90, 22, 7, 'f3', 3) + C(85, 79, 9, 'f5', 5) + pendant(85, 34) + R(120, 24, 34, 30, 'f2', 1),
+      bedroom: slats(12, 30, 128, 62, 9) + R(28, 66, 96, 26, 'f3', 7) + R(24, 88, 104, 28, 'f4', 5) + R(36, 78, 32, 14, 'f1', 5) + R(84, 78, 32, 14, 'f1', 5) + R(24, 98, 104, 18, 'f5', 4) + L('M30 116v7M122 116v7') + R(136, 98, 18, 25, 'f2') + L('M145 98V84') + L('M137 84L141 72H149L153 84Z', 'l bulb') + R(168, 18, 50, 105, 'f2') + L('M193 18v105M189 66v14M197 66v14'),
+      bathroom: C(44, 46, 19, 'f4') + R(18, 80, 52, 26, 'f2', 2) + C(44, 78, 15, 'f1', 5) + L('M44 73v-9h7') + L('M84 94H148C148 116 142 119 132 119H100C90 119 84 116 84 94Z', 'l f1') + L('M94 119v4M138 119v4') + L('M142 94V34h-18') + C(121, 37, 7, 'bulb', 3) + R(88, 22, 26, 34, 'f5', 1),
+      nursery: R(14, 78, 74, 34, 'f1', 3) + L('M26 80v30M38 80v30M50 80v30M62 80v30M74 80v30') + L('M14 72v51M88 72v51') + R(17, 98, 68, 12, 'f3', 3) + R(120, 40, 54, 83, 'f2') + L('M120 68h54M120 96h54') + R(126, 50, 6, 18, 'f5') + R(134, 54, 8, 14, 'f4') + C(160, 60, 8, 'f3') + R(126, 104, 18, 13, 'f4') + R(150, 104, 18, 13, 'f5') + L('M50 7v18M34 30h32M34 30v10M50 25v17M66 30v10', 'l q') + C(34, 44, 4, 'f5') + C(50, 46, 4, 'f3') + C(66, 44, 4, 'f5') + pendant(104, 18),
+      balcony: L('M0 84H106V123M12 84v39M26 84v39M40 84v39M54 84v39M68 84v39M82 84v39M96 84v39') + R(22, 88, 30, 7, 'f3', 3) + L('M24 95l-3 28M50 95l3 28M52 90l8-28') + C(80, 104, 14, 'f2', 3) + L('M80 107v16') + L('M4 26C36 44 70 44 104 26', 'l q') + C(24, 36, 3, 'bulb') + C(54, 41, 3, 'bulb') + C(84, 36, 3, 'bulb'),
+      study: R(18, 98, 76, 6, 'f2') + L('M24 104v29M88 104v29') + R(40, 74, 32, 20, 'f5', 2) + L('M56 94v4') + R(62, 106, 24, 7, 'f3', 3) + R(80, 82, 7, 26, 'f3', 3) + L('M74 113v14M64 131h20') + R(106, 58, 38, 75, 'f2') + L('M106 82h38M106 108h38') + R(112, 66, 6, 16, 'f5') + R(120, 69, 6, 13, 'f4') + R(112, 94, 16, 5, 'f3') + L('M28 98V86l10-8') + L('M34 80l9-6 4 8-9 5z', 'l bulb'),
+      'studio-flat': R(12, 58, 40, 75, 'f2') + L('M12 84h40M12 108h40') + R(18, 68, 6, 16, 'f4') + R(28, 66, 6, 18, 'f5') + R(64, 100, 74, 22, 'f3', 6) + R(64, 110, 74, 14, 'f4', 4) + R(110, 92, 24, 14, 'f1', 4) + L('M70 124v9M132 124v9') + L('M80 74V46') + L('M70 82C70 68 90 68 90 82Z', 'l bulb')
+    };
+    var rooms = HOUSE_ORDER.map(function (id) {
+      var r = HOUSE[id], w = r[2], h = r[3], attic = r[1] < 100, wall, ceil;
+      if (id === 'study') { wall = 'M0 140V65.5L155 -20V140Z'; ceil = 'M0 65.5L155 -20V-12L0 73.5Z'; }
+      else if (attic) { wall = 'M0 140V-20L155 65.5V140Z'; ceil = 'M0 -20L155 65.5V73.5L0 -12Z'; }
+      else { wall = 'M0 0H' + w + 'V' + h + 'H0Z'; ceil = 'M0 0H' + w + 'V7H0Z'; }
+      return '<g class="hr" data-r="' + id + '" transform="translate(' + r[0] + ' ' + r[1] + ')">' +
+        (id === 'balcony' ? '' : L(wall, 'l wall f1')) + '<path class="warm" d="' + (id === 'balcony' ? 'M0 20H108V123H0Z' : wall) + '"/>' +
+        (id === 'balcony' ? '' : '<path class="slab" d="' + ceil + '"/>') + '<path class="slab" d="M0 ' + (h - 7) + 'H' + w + 'V' + h + 'H0Z"/>' + inside[id] + '</g>';
+    }).join('');
+    return '<svg class="house" viewBox="0 0 880 620" role="img" aria-label="' + label + '"><g class="hz">' +
+      L('M-900 590H1780', 'l q') + L('M118 208L440 28L762 208', 'l roof') + L('M590 111V62H626V131', 'l roof') + L('M730 330H840', 'l') + rooms + '</g></svg>';
+  }
+  /* o: the rooms picked, whether the view moves in, major or not, the look. */
+  function houseShow(svg, o) {
+    var pick = o.pick || [], lit = o.lit || [], c = RM_TINT[o.look], all = !pick.length;
+    Array.prototype.forEach.call(svg.querySelectorAll('.hr'), function (g) {
+      var id = g.getAttribute('data-r'), on = pick.indexOf(id) >= 0;
+      g.classList.toggle('on', on || (all && !o.lit));
+      g.classList.toggle('lit', lit.indexOf(id) >= 0);
+    });
+    svg.classList.toggle('major', Boolean(o.major));
+    svg.classList.toggle('tinted', Boolean(c));
+    if (c) c.forEach(function (hex, i) { svg.style.setProperty('--c' + (i + 1), hex); });
+    var t = 'translate(0px, 0px) scale(1)';
+    if (o.near && pick.length) {
+      var x0 = 1e4, y0 = 1e4, x1 = 0, y1 = 0;
+      pick.forEach(function (id) { var r = HOUSE[id]; x0 = Math.min(x0, r[0]); y0 = Math.min(y0, r[1]); x1 = Math.max(x1, r[0] + r[2]); y1 = Math.max(y1, r[1] + r[3]); });
+      var k = Math.min(3, 820 / (x1 - x0), 470 / (y1 - y0));
+      t = 'translate(' + (440 - k * (x0 + x1) / 2).toFixed(1) + 'px, ' + (310 - k * (y0 + y1) / 2).toFixed(1) + 'px) scale(' + k.toFixed(3) + ')';
+    }
+    svg.querySelector('.hz').style.transform = t;
+  }
+
+  /* Beside the questions: the house, following the answers. */
   function studioRoom() {
     var pane = $('paneEmpty'), svg = pane.querySelector('.rm-say') && pane.querySelector('svg'), cur = wizStep();
     if (!svg) {
-      pane.innerHTML = roomDrawing('A room being put together from your answers') + '<p class="rm-say"></p>';
-      svg = pane.querySelector('svg'); svg.classList.add('ease');
-      svg.getBoundingClientRect();   // so the first change is drawn, not jumped to
+      pane.innerHTML = houseDrawing('A house cut open, with your room lit') + '<p class="rm-say"></p>';
+      svg = pane.querySelector('svg');
     }
-    var major = depth.id === 'renovate';
-    roomBuild(svg, cur === 'room' ? { shell: 1 } : roomParts(major), cur === 'look' || cur === 'final' ? style.id : '');
+    var major = depth.id === 'renovate', pick = houseRooms(room.id);
+    houseShow(svg, { pick: pick, near: cur === 'depth' || cur === 'look', major: major && cur !== 'room',
+      look: cur === 'look' || cur === 'final' ? style.id : '' });
     pane.querySelector('.rm-say').textContent = {
-      room: 'Your room, as it is today.',
+      room: pick.length ? 'This is the room we will work on.' : 'Any corner of the house. Tell us which in the comments.',
       depth: major ? 'The ceiling, floor, walls and woodwork change too.' : 'New furniture, lights and fitted woodwork. The ceiling and floor stay.',
       look: style.plain ? 'We pick the colours and materials that suit your room.' : style.names.join(' · '),
       final: 'Add your photo and this becomes your own room.'
     }[cur];
   }
 
-  /* While it draws, the room is built in front of you: electrics, ceiling,
-     walls, lights, furniture. A panel that does not move reads as a hang. */
+  /* While it draws, the lights come on around the house, from the front door
+     up, and end in your room. A panel that does not move reads as a hang. */
   var workTimer = null;
   function working(on, note) {
     var pane = $('paneEmpty');
     clearInterval(workTimer);
     if (!on) { pane.classList.add('hidden'); return; }
     pane.classList.remove('hidden');
-    pane.innerHTML = '<div class="working">' + roomDrawing('A room being built while your design is drawn') + '<b></b><p></p></div>';
+    pane.innerHTML = '<div class="working">' + houseDrawing('Lights coming on around a house while your design is drawn') + '<b></b><p></p></div>';
     pane.querySelector('b').textContent = note || 'Drawing your room';
-    var svg = pane.querySelector('svg'), line = pane.querySelector('p'), major = depth.id === 'renovate';
-    svg.classList.add('ease');
-    var order = major ? ['shell', 'wire', 'ceil', 'floor', 'wood', 'light', 'furn'] : ['shell', 'wire', 'wood', 'light', 'furn'];
-    var names = { shell: 'Measuring up', wire: 'Electrics in', ceil: 'Ceiling up', floor: 'Floor down', wood: 'Woodwork fitted', light: 'Lights on', furn: 'Furniture in' };
-    var at = 0;
+    var svg = pane.querySelector('svg'), line = pane.querySelector('p'), major = depth.id === 'renovate', pick = houseRooms(room.id);
+    var says = ['Checking the doors and windows', major ? 'Planning the ceiling and floor' : 'Planning the main wall', 'Fitting the woodwork', 'Choosing the colours', 'Putting the lights on'];
+    var order = HOUSE_ORDER.filter(function (id) { return pick.indexOf(id) < 0; }), at = 0, end = order.length;
     function step() {
-      var parts = {};
-      order.forEach(function (n, i) { parts[n] = i <= at ? 1 : 0; });
-      if (at >= order.indexOf('light')) { parts.wire = 0; }   // the cables end up inside the wall
-      roomBuild(svg, parts, at >= order.length ? style.id : '');
-      line.textContent = (names[order[Math.min(at, order.length - 1)]]) + '. Most designs take under a minute.';
-      at = at > order.length + 1 ? 0 : at + 1;
+      // Lights on one by one, then into your room, then round again.
+      var home = at > end;
+      houseShow(svg, { pick: home ? pick : [], lit: home ? [] : order.slice(0, at), near: home, major: major && home, look: home ? style.id : '' });
+      line.textContent = says[Math.min(says.length - 1, Math.floor(at / (end + 1) * says.length))] + '. Most designs take under a minute.';
+      at = at > end + 5 ? 0 : at + 1;
     }
     var still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (still) { at = order.length; step(); } else { step(); workTimer = setInterval(step, 1700); }
+    if (still) { at = end + 1; step(); } else { step(); workTimer = setInterval(step, 800); }
     $('shots').classList.add('hidden');
     $('shotTabs').classList.add('hidden');
     customOpen(false);

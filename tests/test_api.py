@@ -540,7 +540,7 @@ class TestTheStudioDoesNotSitStill:
     def test_there_is_something_to_watch_while_it_draws(self, client):
         html = client.get("/").text
         assert "function working(" in html
-        assert "roomDrawing(" in html[html.index("function working("):]
+        assert "houseDrawing(" in html[html.index("function working("):]
 
     def test_it_survives_reduced_motion(self, client):
         html = client.get("/").text
